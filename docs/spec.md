@@ -77,7 +77,7 @@ Each concern has a proposed answer. The rest of the spec follows these proposals
 - **Funnel:** for deals created in the last 12 months, the value that reached each stage from New to Won (concern 4). A tapered funnel, one band per stage, each labelled with its stage, value and its share of the previous stage.
 - **Pipeline by stage:** one horizontal bar of the open stages, each segment sized by value and labelled. Clicking it opens the Pipeline.
 - **Follow-ups:** overdue first, then due today and in the next 7 days. Each one shows its contact or deal with a link, and a checkbox marks it done.
-- **Recent activity:** the latest 10 entries of any type, stage changes included, each linking to its contact or deal.
+- **Recent activity:** the latest 20 entries of any type, stage changes included, each linking to its contact or deal.
 - Every chart has a hover tooltip with exact figures and a "Table" toggle that shows its numbers.
 - Follow-ups and recent activity show 8 entries, then "Show more".
 - Figures come from the current data, so a deal marked Won or a new follow-up shows as soon as the dashboard is opened.
@@ -144,6 +144,10 @@ frontend/ (React, Vite, TypeScript)  --JSON over HTTP-->  backend/ (FastAPI)  --
 | Forms and validation | React Hook Form with Zod |
 | Dates | date-fns |
 | Fonts | Fontsource: Instrument Sans, Instrument Serif, JetBrains Mono |
+| Dialogs and the slide-over panel | Radix UI Dialog |
+| Searchable pickers | Downshift |
+| Save confirmations | Sonner |
+| Icons | lucide-react |
 | Backend | FastAPI, Uvicorn, SQLAlchemy Core, Pydantic |
 | Running both servers | concurrently |
 
@@ -164,7 +168,7 @@ All under `/api`, JSON in and out.
 | `GET /{organizations, contacts, deals}/{id}/delete-impact` | The counts for the delete dialog. |
 | `GET /{organizations, contacts, deals}/{id}/timeline` | The timelines described above. |
 | `POST /activities`<br>`PATCH, DELETE /activities/{id}` | Log, edit (including done) and delete. Refused for stage_change. |
-| `GET /pipeline` | Open deals, plus Won and Lost from the last 30 days, grouped by stage and in position order, with totals. |
+| `GET /pipeline` | Open deals, plus Won and Lost from the last 30 days, grouped by stage and in position order. The browser works out the totals from the cards, so they change the moment a card drops. |
 | `POST /deals/{id}/move` | Takes `{stage, before_id, after_id}`. Sets stage, probability and position, and logs the stage change. |
 | `GET /dashboard` | Every dashboard figure in one response. |
 

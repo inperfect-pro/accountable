@@ -1,4 +1,4 @@
 # Status
 
-- **Done:** agent setup (permissions, brand skill, Playwright MCP); Plan stage, `docs/intent.md` agreed; `docs/spec.md` written, with 12 concerns to answer; three mockups in `docs/mockups/`, mockup 2 (Focus) chosen and recorded in the spec.
-- **Next:** answer the concerns in the spec, then Build: write `docs/plan.md`. No code yet, so nothing to run.
+- **Done:** agent setup; Plan (`docs/intent.md`); Design (`docs/spec.md` with 12 open concerns, mockup 2 Focus chosen); `docs/plan.md` written, nine phases, code grouped by business module (`crm`).
+- **Next:** question the plan, then build it in a fresh session. No code yet, so nothing to run.

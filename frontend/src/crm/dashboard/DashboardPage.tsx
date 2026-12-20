@@ -3,7 +3,7 @@ import { useState } from "react";
 import { EmptyState } from "../../components/EmptyState";
 import { PageHeader } from "../../components/PageHeader";
 import { today } from "../../lib/dates";
-import { formatLongDate, formatMoney, formatPercent, formatShortMoney, plural } from "../../lib/format";
+import { formatLongDate, formatMoney, formatPercent, formatShortMoney } from "../../lib/format";
 import { ActivityForm } from "../activities/ActivityForm";
 import { DealForm } from "../deals/DealForm";
 import { type Dashboard, useDashboard } from "./api";
@@ -95,7 +95,9 @@ export function DashboardPage() {
               <p className={`num ${styles.big}`} title={formatMoney(data.open.value_cents)}>
                 {headline(data.open.value_cents)}
               </p>
-              <p className={styles.heroNote}>{plural(data.open.count, "open deal")}</p>
+              <p className={styles.heroNote}>
+                <b className="num">{data.open.count}</b> open {data.open.count === 1 ? "deal" : "deals"}
+              </p>
               <p className={styles.heroNote}>
                 <b className="num">{formatMoney(data.open.expected_cents)}</b> expected revenue
               </p>

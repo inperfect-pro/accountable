@@ -9,7 +9,7 @@ import { DealForm } from "../deals/DealForm";
 import type { Stage } from "../deals/stages";
 import { useBoard, useMoveCard } from "./api";
 import { totals } from "./board";
-import { Column, type Slot } from "./Column";
+import { Column, type Gap, type Slot } from "./Column";
 import styles from "./PipelinePage.module.css";
 
 /** Measures where a card would land, from the heights of the cards above the drop point. */
@@ -19,8 +19,10 @@ function slotAt(dealId: string, to: DraggableLocation): (Slot & { stage: Stage }
   if (!dragged || !list) return;
   const gap = parseFloat(getComputedStyle(dragged).marginBottom);
   const others = [...list.querySelectorAll<HTMLElement>("[data-rfd-draggable-id]")].filter((card) => card !== dragged);
-  const top = others.slice(0, to.index).reduce((height, card) => height + card.offsetHeight + gap, 0);
-  return { stage: to.droppableId as Stage, top, height: dragged.offsetHeight };
+  // Exact heights: offsetHeight rounds, which leaves the cards a pixel out.
+  const heightOf = (card: HTMLElement) => card.getBoundingClientRect().height;
+  const top = others.slice(0, to.index).reduce((height, card) => height + heightOf(card) + gap, 0);
+  return { stage: to.droppableId as Stage, top, height: heightOf(dragged) };
 }
 
 export function PipelinePage() {
@@ -29,10 +31,12 @@ export function PipelinePage() {
   const navigate = useNavigate();
   const [adding, setAdding] = useState<Stage>();
   const [slot, setSlot] = useState<ReturnType<typeof slotAt>>();
+  const [origin, setOrigin] = useState<Gap & { stage: Stage }>();
   const open = useCallback((id: number) => navigate(`/deals/${id}`), [navigate]);
 
   function drop({ draggableId, source, destination }: DropResult) {
     setSlot(undefined);
+    setOrigin(undefined);
     if (!destination) return;
     if (destination.droppableId === source.droppableId && destination.index === source.index) return;
     move(Number(draggableId), destination.droppableId as Stage, destination.index);
@@ -58,7 +62,11 @@ export function PipelinePage() {
         </button>
       </PageHeader>
       <DragDropContext
-        onDragStart={({ draggableId, source }) => setSlot(slotAt(draggableId, source))}
+        onDragStart={({ draggableId, source }) => {
+          const from = slotAt(draggableId, source);
+          setSlot(from);
+          setOrigin(from && { ...from, index: source.index });
+        }}
         onDragUpdate={({ draggableId, destination }) =>
           setSlot(destination ? slotAt(draggableId, destination) : undefined)
         }
@@ -71,6 +79,7 @@ export function PipelinePage() {
               column={column}
               totals={figures.byStage[column.stage]}
               slot={slot?.stage === column.stage ? slot : undefined}
+              gap={origin?.stage === column.stage && slot?.stage !== column.stage ? origin : undefined}
               onAdd={() => setAdding(column.stage)}
               onOpen={open}
             />

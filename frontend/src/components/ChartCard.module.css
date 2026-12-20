@@ -7,6 +7,15 @@
   min-width: 0;
 }
 
+.bare .header {
+  margin-bottom: 12px;
+}
+
+/* No subtitle here, so the toggle mustn't make the title row taller than its text. */
+.bare .controls {
+  margin: -5px 0 -6px;
+}
+
 .header {
   display: flex;
   justify-content: space-between;

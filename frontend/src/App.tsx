@@ -1,4 +1,4 @@
-import { Building2, KanbanSquare, LayoutDashboard, Tag, User } from "lucide-react";
+import { LayoutDashboard, Tag, User } from "lucide-react";
 import { Route, Routes } from "react-router";
 import { AppShell } from "./components/AppShell";
 import { PipelinePage } from "./crm/pipeline/PipelinePage";
@@ -10,14 +10,15 @@ import { DealsPage } from "./crm/deals/DealsPage";
 import { OrganizationPage } from "./crm/organizations/OrganizationPage";
 import { OrganizationsPage } from "./crm/organizations/OrganizationsPage";
 import { Placeholder } from "./pages/Placeholder";
+import { OrganizationIcon, PipelineIcon } from "./navIcons";
 
 // Each section adds one line here and one route below.
 const sections = [
   { path: "/", label: "Dashboard", icon: LayoutDashboard },
-  { path: "/pipeline", label: "Pipeline", icon: KanbanSquare },
+  { path: "/pipeline", label: "Pipeline", icon: PipelineIcon },
   { path: "/deals", label: "Deals", icon: Tag },
   { path: "/contacts", label: "Contacts", icon: User },
-  { path: "/organizations", label: "Organizations", icon: Building2 },
+  { path: "/organizations", label: "Organizations", icon: OrganizationIcon },
 ];
 
 export function App() {

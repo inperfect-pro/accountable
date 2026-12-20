@@ -30,7 +30,7 @@ export function FollowUps({ groups }: { groups: Dashboard["follow_ups"] }) {
           const date = item.follow_up_date!;
           const tone = date < now ? styles.overdue : date === now ? styles.today : "";
           return (
-            <li key={item.id} className={styles.row}>
+            <li key={item.id} className={`${styles.row} ${styles.followUp}`}>
               <input
                 type="checkbox"
                 className={styles.check}

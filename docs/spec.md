@@ -187,7 +187,7 @@ What it sets:
   - follow-ups beside recent activity
 - **Pipeline:**
   - total value and expected revenue as two figures in the header, next to "New deal"
-  - each column starts with a white header panel: stage dot and name, count, total value, expected revenue (or "Closed in the last 30 days" for Won and Lost), and an "Add deal" button
+  - each column starts with a header panel tinted with its stage color: stage dot and name, count, total value, expected revenue (or "Closed in the last 30 days" for Won and Lost), and an "Add deal" button
   - cards show the deal name, organization, value, a probability pill (open stages only), and the close date with a calendar icon and a "Late" tag
   - while a card is dragged, it lifts and tilts slightly, its old place shows as a faint gap and the place it will land as a pale Sea Green slot
 

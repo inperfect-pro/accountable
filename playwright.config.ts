@@ -3,6 +3,8 @@ import { API_PORT, E2E_DATABASE_URL, WEB_PORT } from "./e2e/settings";
 
 export default defineConfig({
   testDir: "e2e",
+  // A stray test.only would skip the other tests and still pass.
+  forbidOnly: true,
   // One worker: the specs share one database.
   workers: 1,
   reporter: "list",

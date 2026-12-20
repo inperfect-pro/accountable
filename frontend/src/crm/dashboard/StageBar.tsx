@@ -25,7 +25,11 @@ export function StageBar({ stages }: { stages: StageTotals[] }) {
   const middle = hovered && total ? ((before + hovered.value_cents / 2) / total) * 100 : 0;
 
   return (
-    <ChartCard title="Pipeline by stage" table={table} bare action={<Link to="/pipeline">Open pipeline</Link>}>
+    <ChartCard title="Pipeline by stage" table={table} bare action={
+      <Link to="/pipeline" className={styles.open}>
+        Open pipeline
+      </Link>
+    }>
       <div className={styles.holder}>
         <Link to="/pipeline" className={styles.bar} aria-label="Open the pipeline">
           {stages.map((stage) => (

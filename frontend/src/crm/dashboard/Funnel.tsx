@@ -6,7 +6,7 @@ import { STAGE_COLORS, STAGE_LABELS } from "../deals/stages";
 import type { FunnelBand } from "./api";
 import styles from "./DashboardPage.module.css";
 
-const HEIGHT = 230;
+const HEIGHT = 222;
 
 const share = (band: FunnelBand) => (band.share === null ? null : `${formatPercent(band.share)} of previous`);
 
@@ -42,9 +42,9 @@ export function Funnel({ bands }: { bands: FunnelBand[] }) {
         <EmptyState message="No deals created in the last 12 months." />
       ) : (
         <div className={styles.funnel}>
-          <FunnelChart responsive style={{ width: "100%", height: HEIGHT }} margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
+          <FunnelChart responsive style={{ width: "100%", height: HEIGHT }} margin={{ top: 0, right: 7, bottom: 0, left: 7 }}>
             <Tooltip content={Point} />
-            <Bands dataKey="value_cents" data={data} lastShapeType="rectangle" stroke="#fff" strokeWidth={5} isAnimationActive={false} />
+            <Bands dataKey="value_cents" data={data} lastShapeType="rectangle" stroke="#fff" strokeWidth={6} isAnimationActive={false} />
           </FunnelChart>
           {/* One label beside each band. */}
           <ul>

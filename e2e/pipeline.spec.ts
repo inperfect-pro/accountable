@@ -158,3 +158,83 @@ test("Enter on a card that isn't being moved opens the deal", async ({ page }) =
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1, name: "CRM migration" })).toBeVisible();
 });
+
+test("while a card is over another column, its old place shows as a faint gap", async ({ page }) => {
+  await page.goto("/pipeline");
+  const old = (await card(page, "Field service app").boundingBox())!;
+  const below = card(page, "POS upgrade");
+  const belowY = async () => Math.round((await below.boundingBox())!.y);
+  const before = await belowY();
+  const to = (await card(page, "Claims dashboard").boundingBox())!;
+  const gap = column(page, "Proposal").locator("[data-gap]");
+
+  await page.mouse.move(old.x + old.width / 2, old.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(old.x + old.width / 2, old.y + 35, { steps: 3 });
+  await page.mouse.move(to.x + to.width / 2, to.y + 30, { steps: 20 });
+  await expect(gap).toBeVisible();
+  expect((await gap.boundingBox())!.y).toBeCloseTo(old.y, 0);
+  await page.waitForTimeout(400); // any sliding has finished
+  expect(await belowY()).toBe(before);
+
+  await page.mouse.move(old.x + old.width / 2, old.y + 35, { steps: 20 });
+  await expect(gap).toHaveCount(0);
+  await page.waitForTimeout(400);
+  expect(await belowY()).toBe(before);
+
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+});
+
+const STAGE_COLOURS = {
+  New: [255, 193, 69],
+  Qualified: [17, 138, 178],
+  Proposal: [247, 140, 107],
+  Negotiation: [7, 59, 76],
+  Won: [6, 214, 160],
+  Lost: [125, 149, 157],
+};
+
+/** The header's colour as painted, and the contrast of each piece of text in it. */
+const paint = (header: Locator) =>
+  header.evaluate((element) => {
+    const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+    const lay = (...colours: string[]) => {
+      for (const colour of colours) {
+        canvas.fillStyle = colour;
+        canvas.fillRect(0, 0, 1, 1);
+      }
+      return [...canvas.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+    };
+    const light = (colour: number[]) =>
+      colour
+        .map((channel) => channel / 255)
+        .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+        .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+    const surface = getComputedStyle(element).backgroundColor;
+    const contrasts = [...element.querySelectorAll("h2, p, button, h2 + span")].map((text) => {
+      const style = getComputedStyle(text);
+      const behind = lay(surface, style.backgroundColor);
+      const front = lay(surface, style.backgroundColor, style.color);
+      const [high, low] = [light(behind), light(front)].sort((a, b) => b - a);
+      return (high + 0.05) / (low + 0.05);
+    });
+    return { background: lay("white", surface), contrasts };
+  });
+
+test("each column header is tinted its stage colour, and its text stays readable", async ({ page }) => {
+  await page.goto("/pipeline");
+
+  for (const [stage, colour] of Object.entries(STAGE_COLOURS)) {
+    const { background, contrasts } = await paint(column(page, stage).locator("header"));
+    // A see-through wash of the stage colour over white: how strong is it?
+    const widest = colour.indexOf(Math.min(...colour));
+    const strength = (255 - background[widest]) / (255 - colour[widest]);
+    expect(strength, stage).toBeGreaterThan(0.15);
+    expect(strength, stage).toBeLessThan(0.5);
+    background.forEach((channel, i) =>
+      expect(Math.abs(channel - (255 - strength * (255 - colour[i]))), stage).toBeLessThanOrEqual(3),
+    );
+    expect(Math.min(...contrasts), stage).toBeGreaterThanOrEqual(4.5);
+  }
+});

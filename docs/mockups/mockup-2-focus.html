@@ -105,10 +105,10 @@ a{color:#037A58;font-weight:600;text-decoration:none}
   .col{display:flex;flex-direction:column;gap:10px}
   .ch{padding:14px 14px 12px}
   .cn{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
-  .cn .cnt{margin-left:auto}
+  .cn .cnt{margin-left:auto;background:rgba(255,255,255,.7)}
   .cv{font-size:20px;font-weight:600;margin-top:10px;letter-spacing:-.02em}
-  .ce{font-size:11.5px;color:#4E727D;margin-top:2px}
-  .addb{margin-top:12px;width:100%;height:32px;border:0;border-radius:8px;background:#EEF3F4;color:#073B4C;font:600 12.5px 'Instrument Sans';display:flex;align-items:center;justify-content:center;gap:6px}
+  .ce{font-size:11.5px;margin-top:2px}
+  .addb{margin-top:12px;width:100%;height:32px;border:0;border-radius:8px;background:rgba(255,255,255,.7);color:#073B4C;font:600 12.5px 'Instrument Sans';display:flex;align-items:center;justify-content:center;gap:6px}
   .cards{display:flex;flex-direction:column;gap:8px}
   .dc{padding:13px 13px 12px}
   .dname{font-size:13.5px;font-weight:600;line-height:1.3}
@@ -245,7 +245,7 @@ a{color:#037A58;font-weight:600;text-decoration:none}
       <div class="chips"><div class="chip"><span>Total value</span><b class="num">$771,000</b></div><div class="chip"><span>Expected revenue</span><b class="num">$319,650</b></div>
       <button class="btn btn-primary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg>New deal</button></div></header>
     <div class="board"><div class="col">
-      <div class="panel ch"><div class="cn"><i class="dot" style="background:#FFC145;width:10px;height:10px"></i>New<span class="cnt">5</span></div>
+      <div class="panel ch" style="background:color-mix(in srgb,#FFC145 35%,#fff)"><div class="cn"><i class="dot" style="background:#FFC145;width:10px;height:10px"></i>New<span class="cnt">5</span></div>
         <div class="cv num">$96,000</div>
         <div class="ce">Expected <span class="num">$4,800</span></div>
         <button class="addb"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg>Add deal</button></div>
@@ -265,7 +265,7 @@ a{color:#037A58;font-weight:600;text-decoration:none}
     <div class="dname">Asset library</div><div class="dorg">Brightline Studio</div>
     <div class="drow"><span class="num dval">$9,800</span><span class="prob num">5%</span></div>
     <div class="ddate "><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="num">Jan 29, 2027</span></div></div></div></div><div class="col">
-      <div class="panel ch"><div class="cn"><i class="dot" style="background:#118AB2;width:10px;height:10px"></i>Qualified<span class="cnt">5</span></div>
+      <div class="panel ch" style="background:color-mix(in srgb,#118AB2 22%,#fff)"><div class="cn"><i class="dot" style="background:#118AB2;width:10px;height:10px"></i>Qualified<span class="cnt">5</span></div>
         <div class="cv num">$172,500</div>
         <div class="ce">Expected <span class="num">$34,500</span></div>
         <button class="addb"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg>Add deal</button></div>
@@ -285,7 +285,7 @@ a{color:#037A58;font-weight:600;text-decoration:none}
     <div class="dname">Shelf labels</div><div class="dorg">Orchard Grocers</div>
     <div class="drow"><span class="num dval">$22,000</span><span class="prob num">20%</span></div>
     <div class="ddate "><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="num">Feb 5, 2027</span></div></div></div></div><div class="col">
-      <div class="panel ch"><div class="cn"><i class="dot" style="background:#F78C6B;width:10px;height:10px"></i>Proposal<span class="cnt">4</span></div>
+      <div class="panel ch" style="background:color-mix(in srgb,#F78C6B 32%,#fff)"><div class="cn"><i class="dot" style="background:#F78C6B;width:10px;height:10px"></i>Proposal<span class="cnt">4</span></div>
         <div class="cv num">$238,000</div>
         <div class="ce">Expected <span class="num">$95,200</span></div>
         <button class="addb"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg>Add deal</button></div>
@@ -299,7 +299,7 @@ a{color:#037A58;font-weight:600;text-decoration:none}
     <div class="dname">Safety training platform</div><div class="dorg">Granite Works</div>
     <div class="drow"><span class="num dval">$49,500</span><span class="prob num">40%</span></div>
     <div class="ddate late-date"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="num">Dec 10, 2026</span><span class="tag-late">Late</span></div></div></div></div><div class="col">
-      <div class="panel ch"><div class="cn"><i class="dot" style="background:#073B4C;width:10px;height:10px"></i>Negotiation<span class="cnt">4</span></div>
+      <div class="panel ch" style="background:color-mix(in srgb,#073B4C 22%,#fff)"><div class="cn"><i class="dot" style="background:#073B4C;width:10px;height:10px"></i>Negotiation<span class="cnt">4</span></div>
         <div class="cv num">$264,500</div>
         <div class="ce">Expected <span class="num">$185,150</span></div>
         <button class="addb"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg>Add deal</button></div>
@@ -316,7 +316,7 @@ a{color:#037A58;font-weight:600;text-decoration:none}
     <div class="dname">Studio management suite</div><div class="dorg">Brightline Studio</div>
     <div class="drow"><span class="num dval">$45,000</span><span class="prob num">70%</span></div>
     <div class="ddate late-date"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="num">Dec 19, 2026</span><span class="tag-late">Late</span></div></div></div></div><div class="col">
-      <div class="panel ch"><div class="cn"><i class="dot" style="background:#06D6A0;width:10px;height:10px"></i>Won<span class="cnt">3</span></div>
+      <div class="panel ch" style="background:color-mix(in srgb,#06D6A0 28%,#fff)"><div class="cn"><i class="dot" style="background:#06D6A0;width:10px;height:10px"></i>Won<span class="cnt">3</span></div>
         <div class="cv num">$122,600</div>
         <div class="ce">Closed in the last 30 days</div>
         <button class="addb"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg>Add deal</button></div>
@@ -330,7 +330,7 @@ a{color:#037A58;font-weight:600;text-decoration:none}
     <div class="dname">Listing site rebuild</div><div class="dorg">Vantage Realty</div>
     <div class="drow"><span class="num dval">$54,200</span></div>
     <div class="ddate "><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="num">Nov 24, 2026</span></div></div></div></div><div class="col">
-      <div class="panel ch"><div class="cn"><i class="dot" style="background:#7D959D;width:10px;height:10px"></i>Lost<span class="cnt">2</span></div>
+      <div class="panel ch" style="background:color-mix(in srgb,#7D959D 22%,#fff)"><div class="cn"><i class="dot" style="background:#7D959D;width:10px;height:10px"></i>Lost<span class="cnt">2</span></div>
         <div class="cv num">$38,000</div>
         <div class="ce">Closed in the last 30 days</div>
         <button class="addb"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg>Add deal</button></div>

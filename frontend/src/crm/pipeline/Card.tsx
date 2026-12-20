@@ -9,9 +9,9 @@ import { isLate, isOpen } from "../deals/stages";
 import type { Card as Deal } from "./board";
 import styles from "./Card.module.css";
 
-type Props = { deal: Deal; index: number; onOpen: (id: number) => void };
+type Props = { deal: Deal; index: number; held?: number; onOpen: (id: number) => void };
 
-export const Card = memo(function Card({ deal, index, onOpen }: Props) {
+export const Card = memo(function Card({ deal, index, held, onOpen }: Props) {
   const late = isLate(deal, today());
   return (
     <Draggable draggableId={String(deal.id)} index={index}>
@@ -20,6 +20,7 @@ export const Card = memo(function Card({ deal, index, onOpen }: Props) {
           ref={drag.innerRef}
           {...drag.draggableProps}
           {...drag.dragHandleProps}
+          style={held ? { ...drag.draggableProps.style, transform: `translate(0px, ${held}px)` } : drag.draggableProps.style}
           className={styles.holder}
           onClick={() => onOpen(deal.id)}
           // During a keyboard drag the library claims Enter, which then doesn't open the deal.

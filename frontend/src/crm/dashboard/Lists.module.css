@@ -9,7 +9,7 @@
 }
 
 .subtitle {
-  margin: 2px 0 var(--space-2);
+  margin: 2px 0 14px;
   color: var(--ink-soft);
   font-size: 12px;
 }
@@ -19,6 +19,10 @@
   align-items: flex-start;
   gap: var(--space-3);
   padding: 9px 0;
+}
+
+.followUp {
+  padding: 10px 0;
 }
 
 .check {

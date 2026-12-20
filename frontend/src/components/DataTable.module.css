@@ -1,0 +1,76 @@
+/* Rows are set apart by spacing and a faint hover, with no ruled lines. */
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 2px;
+}
+
+.table th {
+  padding: 0 var(--space-3) var(--space-2);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.table th[aria-sort] button {
+  color: var(--ink);
+}
+
+.table td {
+  padding: 11px var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.table tbody tr {
+  cursor: pointer;
+}
+
+.table tbody tr:hover td {
+  background: var(--hover);
+}
+
+.table td:first-child {
+  border-radius: var(--radius-small) 0 0 var(--radius-small);
+}
+
+.table td:last-child {
+  border-radius: 0 var(--radius-small) var(--radius-small) 0;
+}
+
+.table .numeric {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table .actions {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.actions button {
+  display: inline-flex;
+  padding: 6px;
+  border-radius: var(--radius-small);
+  color: var(--ink-soft);
+}
+
+.actions button:hover {
+  background: var(--field);
+  color: var(--ink);
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

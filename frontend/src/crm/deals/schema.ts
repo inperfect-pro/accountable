@@ -1,0 +1,37 @@
+import { z } from "zod";
+import { parseDollars } from "../../lib/format";
+import { STAGES } from "./stages";
+
+const picked = z.object({ id: z.number(), name: z.string() }).nullable();
+
+export const dealSchema = z
+  .object({
+    name: z.string().trim().min(1, "This field is required."),
+    organization: picked,
+    contact: picked,
+    stage: z.enum(STAGES),
+    value: z.string().transform((text, context) => {
+      const cents = parseDollars(text);
+      if (cents === null) {
+        const message = text.trim() === "" ? "This field is required." : "Enter an amount of 0 or more, such as 12,500.";
+        context.addIssue({ code: "custom", message });
+        return z.NEVER;
+      }
+      return cents;
+    }),
+    probability: z
+      .string()
+      .trim()
+      .refine((text) => /^\d+$/.test(text) && Number(text) <= 100, "Enter a whole number from 0 to 100.")
+      .transform(Number),
+    close_date: z.string().min(1, "This field is required."),
+  })
+  .transform(({ organization, contact, value, ...deal }) => ({
+    ...deal,
+    organization_id: organization?.id ?? null,
+    contact_id: contact?.id ?? null,
+    value_cents: value,
+  }));
+
+export type DealFields = z.input<typeof dealSchema>;
+export type DealData = z.output<typeof dealSchema>;

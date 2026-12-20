@@ -1,0 +1,95 @@
+.card {
+  min-width: 0;
+  padding: var(--space-5) 22px;
+}
+
+.bare {
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: 14px;
+}
+
+.title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.subtitle {
+  margin-top: 2px;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.scroll {
+  max-height: 236px;
+  overflow-y: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table th {
+  padding: 4px var(--space-2);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.table td {
+  padding: 4px var(--space-2);
+  text-align: right;
+}
+
+.table th:first-child,
+.table td:first-child {
+  text-align: left;
+}
+
+.tooltip {
+  min-width: 140px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-lifted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.tooltip p {
+  color: var(--ink-soft);
+}
+
+.tooltip div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.tooltip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.tooltip b {
+  margin-left: auto;
+  padding-left: var(--space-3);
+  font-size: 13px;
+}

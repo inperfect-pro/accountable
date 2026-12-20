@@ -1,0 +1,88 @@
+.panel {
+  min-width: 0;
+  padding: var(--space-5) 22px;
+}
+
+.title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.subtitle {
+  margin: 2px 0 var(--space-2);
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: 9px 0;
+}
+
+.check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border: 1.6px solid var(--stage-lost);
+  border-radius: 50%;
+  appearance: none;
+  cursor: pointer;
+}
+
+.check:hover {
+  background: var(--sea-green-pale);
+}
+
+.check:checked {
+  border-color: var(--sea-green);
+  background: var(--sea-green);
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+}
+
+.what {
+  font-size: 13.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.where {
+  margin-top: 2px;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.when {
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.overdue {
+  color: var(--raspberry-ink);
+  font-weight: 600;
+}
+
+.today {
+  color: var(--marigold-ink);
+  font-weight: 600;
+}
+
+.more {
+  margin-top: 6px;
+  color: var(--sea-green-ink);
+  font-size: 13px;
+  font-weight: 600;
+}

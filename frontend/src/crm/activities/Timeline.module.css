@@ -1,0 +1,74 @@
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.entry {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: 10px var(--space-2);
+  border-radius: var(--radius-small);
+}
+
+.entry:hover {
+  background: var(--hover);
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+.description {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: 3px;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.overdue {
+  color: var(--raspberry-ink);
+  font-weight: 600;
+}
+
+.done {
+  color: var(--sea-green-ink);
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: var(--radius-small);
+  color: var(--ink-soft);
+}
+
+.actions button:hover {
+  background: var(--field);
+  color: var(--ink);
+}
+
+.actions .markDone {
+  color: var(--sea-green-ink);
+  font-size: 12px;
+  font-weight: 600;
+}

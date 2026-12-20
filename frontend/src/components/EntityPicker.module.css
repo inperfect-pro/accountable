@@ -1,0 +1,71 @@
+.picker {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: var(--space-4);
+}
+
+.picker label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.picker input {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px var(--space-3);
+  border: 0;
+  border-radius: var(--radius-small);
+  background: var(--field);
+}
+
+.picker input[aria-invalid] {
+  outline: 2px solid var(--raspberry-ink);
+}
+
+.menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: var(--space-1);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-lifted);
+}
+
+.closed {
+  display: none;
+}
+
+.menu li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 8px var(--space-3);
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+
+.menu li span {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.menu li.highlighted {
+  background: var(--sea-green-pale);
+}
+
+.menu li.none {
+  color: var(--ink-soft);
+  cursor: default;
+}
+
+.error {
+  color: var(--raspberry-ink);
+  font-size: 12.5px;
+}

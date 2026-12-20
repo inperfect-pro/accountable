@@ -1,0 +1,65 @@
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.panel {
+  padding: var(--space-5);
+}
+
+.panelHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 38px;
+  margin-bottom: var(--space-3);
+}
+
+.panelTitle {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.details dt {
+  margin-bottom: 2px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.details dd {
+  overflow-wrap: anywhere;
+}
+
+.none {
+  color: var(--ink-soft);
+}
+
+/* Short lists of linked records. */
+.list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 9px 0;
+}
+
+/* The quieter second line. No rule on every span: a late date and its tag keep their own colors. */
+.meta {
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}

@@ -1,0 +1,39 @@
+import { defineConfig } from "@playwright/test";
+import { API_PORT, E2E_DATABASE_URL, WEB_PORT } from "./e2e/settings";
+
+export default defineConfig({
+  testDir: "e2e",
+  // One worker: the specs share one database.
+  workers: 1,
+  reporter: "list",
+  use: {
+    baseURL: `http://localhost:${WEB_PORT}`,
+    channel: "chrome",
+    viewport: { width: 1440, height: 900 },
+    trace: "retain-on-failure",
+  },
+  projects: [
+    { name: "app", testIgnore: "speed.spec.ts" },
+    { name: "large", testMatch: "speed.spec.ts", dependencies: ["app"] },
+  ],
+  webServer: [
+    {
+      name: "api",
+      // Servers start before any global setup, so the sample data is loaded here.
+      command: `uv run python -m backend.seed && uv run uvicorn backend.main:app --host 127.0.0.1 --port ${API_PORT}`,
+      url: `http://127.0.0.1:${API_PORT}/api/health`,
+      env: { DATABASE_URL: E2E_DATABASE_URL },
+      reuseExistingServer: false,
+      timeout: 30_000,
+    },
+    {
+      name: "web",
+      // --bypass-lock: Vite allows one dev server a project, and the tests must run beside `npm run dev`.
+      command: `npm run dev --workspace frontend -- --port ${WEB_PORT} --bypass-lock`,
+      url: `http://localhost:${WEB_PORT}`,
+      env: { API_PORT: String(API_PORT) },
+      reuseExistingServer: false,
+      timeout: 30_000,
+    },
+  ],
+});

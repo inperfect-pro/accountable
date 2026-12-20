@@ -1,0 +1,58 @@
+.rail {
+  position: sticky;
+  top: 0;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 92px;
+  height: 100vh;
+  padding: 22px 0;
+  background: var(--surface);
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-card);
+  background: var(--sea-green);
+  color: var(--ink);
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: var(--space-6);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 80px;
+  padding: 9px 0 7px;
+  border-radius: var(--radius-panel);
+  color: var(--ink-soft);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.item:hover {
+  background: var(--hover);
+  text-decoration: none;
+}
+
+.active,
+.active:hover {
+  background: var(--sea-green-pale);
+  color: var(--ink);
+}
+
+.active svg {
+  color: var(--sea-green-ink);
+}

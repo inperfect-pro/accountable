@@ -1,0 +1,39 @@
+import { Building2, KanbanSquare, LayoutDashboard, Tag, User } from "lucide-react";
+import { Route, Routes } from "react-router";
+import { AppShell } from "./components/AppShell";
+import { PipelinePage } from "./crm/pipeline/PipelinePage";
+import { ContactPage } from "./crm/contacts/ContactPage";
+import { ContactsPage } from "./crm/contacts/ContactsPage";
+import { DashboardPage } from "./crm/dashboard/DashboardPage";
+import { DealPage } from "./crm/deals/DealPage";
+import { DealsPage } from "./crm/deals/DealsPage";
+import { OrganizationPage } from "./crm/organizations/OrganizationPage";
+import { OrganizationsPage } from "./crm/organizations/OrganizationsPage";
+import { Placeholder } from "./pages/Placeholder";
+
+// Each section adds one line here and one route below.
+const sections = [
+  { path: "/", label: "Dashboard", icon: LayoutDashboard },
+  { path: "/pipeline", label: "Pipeline", icon: KanbanSquare },
+  { path: "/deals", label: "Deals", icon: Tag },
+  { path: "/contacts", label: "Contacts", icon: User },
+  { path: "/organizations", label: "Organizations", icon: Building2 },
+];
+
+export function App() {
+  return (
+    <AppShell items={sections}>
+      <Routes>
+        <Route path="/" element={<DashboardPage />} />
+        <Route path="/pipeline" element={<PipelinePage />} />
+        <Route path="/deals" element={<DealsPage />} />
+        <Route path="/deals/:id" element={<DealPage />} />
+        <Route path="/contacts" element={<ContactsPage />} />
+        <Route path="/contacts/:id" element={<ContactPage />} />
+        <Route path="/organizations" element={<OrganizationsPage />} />
+        <Route path="/organizations/:id" element={<OrganizationPage />} />
+        <Route path="*" element={<Placeholder title="Page not found" />} />
+      </Routes>
+    </AppShell>
+  );
+}

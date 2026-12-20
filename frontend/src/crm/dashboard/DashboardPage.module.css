@@ -1,0 +1,150 @@
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+  gap: 40px;
+  padding: var(--space-6) 30px;
+}
+
+.label {
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.big {
+  margin: 10px 0 var(--space-3);
+  font-size: 46px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.heroNote {
+  margin-top: var(--space-1);
+  color: var(--ink-soft);
+}
+
+.heroNote b {
+  color: var(--ink);
+}
+
+.top {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.tiles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.tile {
+  flex: 1;
+  padding: var(--space-5) 22px;
+}
+
+.figure {
+  margin: var(--space-2) 0;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--space-1);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}
+
+.up,
+.down {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 700;
+}
+
+.up {
+  color: var(--sea-green-ink);
+}
+
+.meter {
+  overflow: hidden;
+  height: 8px;
+  margin-bottom: var(--space-2);
+  border-radius: 4px;
+  background: var(--field);
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--sea-green);
+}
+
+.halves {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.legend {
+  display: flex;
+  gap: var(--space-4);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.funnel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.funnel li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.funnel p {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.funnel span {
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+
+.funnel b {
+  font-size: 13px;
+  font-weight: 600;
+}

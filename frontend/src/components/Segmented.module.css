@@ -1,0 +1,21 @@
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-small);
+  background: var(--field);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* On the page background, the group needs to stand out as a surface. */
+.segmented button {
+  padding: 4px 10px;
+  border-radius: 6px;
+  color: var(--ink-soft);
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(7, 59, 76, 0.12);
+}

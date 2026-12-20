@@ -1,0 +1,51 @@
+# Acceptance walk-through
+
+Dec 20, 2026. Chrome at 1440x900 through the Playwright MCP server, on a database created by `npm run dev`.
+
+**No failures.** The only console errors were two 404s from deliberately opening a deal that doesn't exist. No requests left the computer.
+
+| Section | Check | Result |
+|---|---|---|
+| Organizations | Saving an empty form shows field errors | Pass |
+| Organizations | Add | Pass |
+| Organizations | Search with no match shows an empty state | Pass |
+| Organizations | Search and edit | Pass |
+| Organizations | Sort by a column | Pass |
+| Contacts | Add a lead linked to an organization | Pass |
+| Contacts | Filter by status | Pass |
+| Contacts | Change status | Pass |
+| Contacts | Open the record page and its organization link | Pass |
+| Deals | Add through the pickers; the contact fills in the organization | Pass |
+| Deals | Search, open and change the stage on the deal page | Pass |
+| Activities | Log a call with a follow-up | Pass |
+| Activities | Edit it and mark the follow-up done | Pass |
+| Activities | Delete an entry | Pass |
+| Pipeline | Add a deal in a column | Pass |
+| Pipeline | Drag a card to another column, kept after a refresh | Pass |
+| Pipeline | Move a card with the keyboard, with a visible focus ring | Pass |
+| Pipeline | Open a deal from its card | Pass |
+| Dashboard | Tooltip and table on all four charts | Pass |
+| Dashboard | Log an activity and start a deal from the header | Pass |
+| Dashboard | Mark a follow-up done; show more | Pass |
+| Dashboard | Stage bar opens the pipeline | Pass |
+| Navigation | Back button and refresh | Pass |
+| Deletes | Delete a deal, a contact and an organization | Pass |
+| Errors | A missing record says so | Pass |
+
+## Fixed during the screen check
+
+- The latest revenue figure on the line chart was crossed by the line.
+- "Late" tags and dates lost their colors on organization and contact pages.
+- The contact status filter's track didn't show against the page.
+- Pressing Enter while moving a card with the keyboard left the board.
+- With no data, the revenue axis repeated "$0" and the sales funnel was a blank space.
+
+## Screenshots
+
+Screens: [dashboard](dashboard.png), [pipeline](pipeline.png), [deals](deals.png), [contacts](contacts.png), [organizations](organizations.png), [organization](organization-record.png), [contact](contact-record.png), [deal](deal-record.png).
+
+Details: [form errors](form-errors.png), [no search results](empty-search.png), [deal form](deal-form.png), [dragging](pipeline-dragging.png), [keyboard focus](focus-ring.png), [chart tooltip](chart-tooltip.png), [delete dialog](delete-confirm.png), [missing record](missing-record.png).
+
+With an empty database: [dashboard](empty-dashboard.png), [pipeline](empty-pipeline.png), [deals](empty-deals.png), [contacts](empty-contacts.png), [organizations](empty-organizations.png). No console errors.
+
+Still to do: your own check of the app.

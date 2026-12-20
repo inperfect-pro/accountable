@@ -1,0 +1,55 @@
+.holder {
+  position: relative;
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  overflow: hidden;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--field);
+}
+
+.bar span {
+  flex-basis: 0;
+}
+
+.bar span:hover {
+  filter: brightness(1.08);
+}
+
+.tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  z-index: 2;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+  margin-top: 18px;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.value {
+  margin-top: 6px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.note {
+  margin-top: 2px;
+  color: var(--ink-soft);
+  font-size: 12px;
+}

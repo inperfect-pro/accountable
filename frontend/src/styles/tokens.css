@@ -1,0 +1,53 @@
+:root {
+  /* Brand */
+  --sea-green: #06d6a0;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --raspberry: #ef476f;
+  --midnight: #073b4c;
+
+  /* Darker shades for small text on white */
+  --sea-green-ink: #037a58;
+  --marigold-ink: #8a5a00;
+  --raspberry-ink: #c21f4a;
+
+  /* Stages */
+  --stage-new: var(--marigold);
+  --stage-qualified: var(--cerulean);
+  --stage-proposal: var(--coral);
+  --stage-negotiation: var(--midnight);
+  --stage-won: var(--sea-green);
+  --stage-lost: #7d959d;
+
+  /* Surfaces */
+  --page: #f0f4f5;
+  --surface: #ffffff;
+  --field: #eef3f4;
+  --hover: #f5f8f9;
+  --sea-green-pale: #ddf8ef;
+  --gridline: #e3eaec;
+
+  --ink: var(--midnight);
+  --ink-soft: #4e727d;
+
+  --radius-panel: 12px;
+  --radius-card: 10px;
+  --radius-small: 8px;
+
+  --shadow-panel: 0 1px 2px rgba(7, 59, 76, 0.04), 0 6px 20px rgba(7, 59, 76, 0.05);
+  --shadow-card: 0 1px 2px rgba(7, 59, 76, 0.05), 0 3px 10px rgba(7, 59, 76, 0.04);
+  --shadow-lifted: 0 18px 40px rgba(7, 59, 76, 0.22), 0 2px 6px rgba(7, 59, 76, 0.1);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 28px;
+  --space-7: 32px;
+
+  --font-body: "Instrument Sans", system-ui, sans-serif;
+  --font-accent: "Instrument Serif", Georgia, serif;
+  --font-numbers: "JetBrains Mono", ui-monospace, monospace;
+}

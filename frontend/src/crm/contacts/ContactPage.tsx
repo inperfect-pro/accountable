@@ -2,7 +2,8 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { PageHeader } from "../../components/PageHeader";
-import { Details, Panel, RecordColumns, RecordMissing } from "../../components/RecordPage";
+import { Details, Panel, PanelPages, RecordColumns, RecordMissing, usePanelPage } from "../../components/RecordPage";
+import { useLastPageGuard } from "../../components/useListParams";
 import { ActivityForm } from "../activities/ActivityForm";
 import { useTimeline } from "../activities/api";
 import { Timeline } from "../activities/Timeline";
@@ -15,7 +16,9 @@ import { DeleteContact } from "./DeleteContact";
 export function ContactPage() {
   const id = Number(useParams().id);
   const { data: contact, error } = useContact(id);
-  const deals = useDeals({ contact_id: id, page_size: 100 });
+  const [dealPage, setDealPage] = usePanelPage(id);
+  const deals = useDeals({ contact_id: id, page: dealPage });
+  useLastPageGuard(deals.data, dealPage, ({ page }) => setDealPage(page));
   const timeline = useTimeline("contacts", id);
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
@@ -58,7 +61,10 @@ export function ContactPage() {
                 ]}
               />
             </Panel>
-            <Panel title="Deals">{deals.data && <DealList deals={deals.data.items} />}</Panel>
+            <Panel title="Deals">
+              {deals.data && <DealList deals={deals.data.items} />}
+              <PanelPages data={deals.data} onPage={setDealPage} />
+            </Panel>
           </>
         }
         right={

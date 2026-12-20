@@ -6,6 +6,7 @@
 - **Mockup check:** dashboard and pipeline now match mockup 2, apart from what the spec requires and the sample history figures (`docs/acceptance/mockup-comparison/`).
 - **Pipeline headers:** each is tinted with its stage color; mockup 2 and the spec updated to match.
 - **Tests:** `npm test` runs all three suites and fails if any test fails or one is left as `.only`.
+- **Review fixes** (`docs/REVIEW.md`): Won and Lost leave out future close dates; record pages page their contacts and deals; the spec allows the 404 a missing record logs.
 - **Next:** the owner checks the app.
 
 ## Run it

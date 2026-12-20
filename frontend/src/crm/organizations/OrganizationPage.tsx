@@ -3,8 +3,9 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { EmptyState } from "../../components/EmptyState";
 import { PageHeader } from "../../components/PageHeader";
-import { Details, Panel, RecordColumns, RecordMissing } from "../../components/RecordPage";
+import { Details, Panel, PanelPages, RecordColumns, RecordMissing, usePanelPage } from "../../components/RecordPage";
 import styles from "../../components/RecordPage.module.css";
+import { useLastPageGuard } from "../../components/useListParams";
 import { useTimeline } from "../activities/api";
 import { Timeline } from "../activities/Timeline";
 import { STATUS_LABELS, useContacts } from "../contacts/api";
@@ -17,8 +18,12 @@ import { OrganizationForm } from "./OrganizationForm";
 export function OrganizationPage() {
   const id = Number(useParams().id);
   const { data: organization, error } = useOrganization(id);
-  const contacts = useContacts({ organization_id: id, page_size: 100 });
-  const deals = useDeals({ organization_id: id, page_size: 100 });
+  const [contactPage, setContactPage] = usePanelPage(id);
+  const [dealPage, setDealPage] = usePanelPage(id);
+  const contacts = useContacts({ organization_id: id, page: contactPage });
+  const deals = useDeals({ organization_id: id, page: dealPage });
+  useLastPageGuard(contacts.data, contactPage, ({ page }) => setContactPage(page));
+  useLastPageGuard(deals.data, dealPage, ({ page }) => setDealPage(page));
   const timeline = useTimeline("organizations", id);
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
@@ -63,8 +68,12 @@ export function OrganizationPage() {
                   </li>
                 ))}
               </ul>
+              <PanelPages data={contacts.data} onPage={setContactPage} />
             </Panel>
-            <Panel title="Deals">{deals.data && <DealList deals={deals.data.items} />}</Panel>
+            <Panel title="Deals">
+              {deals.data && <DealList deals={deals.data.items} />}
+              <PanelPages data={deals.data} onPage={setDealPage} />
+            </Panel>
           </>
         }
         right={<Panel title="Activity">{timeline.data && <Timeline entries={timeline.data} />}</Panel>}

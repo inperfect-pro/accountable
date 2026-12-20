@@ -19,10 +19,11 @@ CLOSED_DAYS = 30
 
 def board(connection: Connection) -> dict:
     """Every stage with its cards, top first. The browser works out the totals."""
-    since = clock.today() - timedelta(days=CLOSED_DAYS)
+    today = clock.today()
+    since = today - timedelta(days=CLOSED_DAYS)
     query = (
         query_deals()
-        .where(or_(deals.c.stage.in_(OPEN_STAGES), deals.c.close_date >= since))
+        .where(or_(deals.c.stage.in_(OPEN_STAGES), deals.c.close_date.between(since, today)))
         .order_by(deals.c.position, deals.c.id)
     )
     columns = {stage: [] for stage in STAGES}

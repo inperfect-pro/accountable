@@ -121,6 +121,7 @@ def test_won_and_lost_show_only_the_last_30_days(client, create, stage):
     create.deal(name="day 0", stage=stage, close_date="2026-06-15")
     create.deal(name="day 30", stage=stage, close_date="2026-05-16")
     create.deal(name="day 31", stage=stage, close_date="2026-05-15")
+    create.deal(name="tomorrow", stage=stage, close_date="2026-06-16")
     create.deal(name="old but open", close_date="2025-01-01")
 
     columns = fetch_board(client)

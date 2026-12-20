@@ -1,7 +1,27 @@
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useId, useState } from "react";
 import { Link } from "react-router";
 import { EmptyState } from "./EmptyState";
+import { Pagination } from "./Pagination";
 import styles from "./RecordPage.module.css";
+
+/** The page of a list in a panel, back at 1 when the page moves to another record. */
+export function usePanelPage(record: number) {
+  const [state, setState] = useState({ record, page: 1 });
+  const page = state.record === record ? state.page : 1;
+  return [page, (next: number) => setState({ record, page: next })] as const;
+}
+
+/** Page controls for a list in a panel, shown only when it has more than one page. */
+export function PanelPages({
+  data,
+  onPage,
+}: {
+  data: { total: number; page: number; page_size: number } | undefined;
+  onPage: (page: number) => void;
+}) {
+  if (!data || data.total <= data.page_size) return null;
+  return <Pagination page={data.page} pageSize={data.page_size} total={data.total} onPage={onPage} />;
+}
 
 /** A titled panel. It is a named region, so it can be found by its title. */
 export function Panel({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {

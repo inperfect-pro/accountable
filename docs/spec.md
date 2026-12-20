@@ -109,7 +109,7 @@ Names, companies and notes are realistic and in plain business English. Deal val
 - **Data:** kept in one SQLite file, `backend/data/accountable.db`, which git ignores. The tests use their own file. Tables are created when the app starts and the file is new. There is no migration tool in the MVP.
 - **Formats:** dates like "Dec 20, 2026", times like "3:45 PM", money like "$12,500", with cents shown only when they aren't zero. Large figures on the dashboard may be shortened ("$1.2M"), with the full amount in the tooltip.
 - **Speed:** with the large data set, every screen shows its data in under a second on a typical laptop, and search, sorting and dragging respond with no visible delay.
-- **Quality:** there are no errors in the browser console on any screen.
+- **Quality:** there are no errors in the browser console on any screen. The one exception is opening a record that doesn't exist: the server answers 404, and Chrome logs that as an error.
 
 ### Acceptance
 

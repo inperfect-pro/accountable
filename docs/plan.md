@@ -33,7 +33,7 @@ The code is grouped by business module, not by kind of file. The MVP has one mod
 | File | What it holds |
 |---|---|
 | `package.json`, `package-lock.json` | The npm scripts, `frontend` as a workspace, and the root dev tools: `concurrently` and `@playwright/test`. Requires Node 24 or later. |
-| `pyproject.toml`, `uv.lock` | The Python 3.12 project: FastAPI, Uvicorn, SQLAlchemy. A dev group with pytest and httpx. pytest settings (`testpaths = backend/tests`, root on the path). |
+| `pyproject.toml`, `uv.lock` | The Python 3.12 project: FastAPI, Uvicorn, SQLAlchemy. A dev group with pytest and httpx2, which Starlette's test client now uses in place of httpx. pytest settings (`testpaths = backend/tests`, root on the path). |
 | `.python-version` | `3.12`, so uv fetches it even when the computer has another Python. |
 | `playwright.config.ts` | The end-to-end settings: installed Chrome, two test servers, one worker, and two projects, `app` and then `large`. |
 
@@ -411,7 +411,7 @@ The `crm` module, in `tests/crm/`:
   - moving back to an open stage keeps the close date
   - every stage change logs one entry with the old and new stage, and the deal goes to the top of its new column
 - `test_pipeline.py`:
-  - the board has open deals in position order, plus Won and Lost only with a close date on or after 30 days ago, with the day-30 and day-31 edges tested
+  - the board has open deals in position order, plus Won and Lost only with a close date on or after 30 days ago, with the day-30 and day-31 edges tested, and a future close date left out
   - a move between two cards, to the top, to the bottom and into an empty column keeps its order when read back
   - 40 drops into the same gap trigger renumbering, and the order stays right
   - a neighbour from another stage is refused
@@ -461,6 +461,7 @@ The `crm` module, in `tests/crm/`:
   - choosing Won fills in today as the close date
   - picking a contact fills in an empty organization and doesn't overwrite a chosen one
 - `components/ChartCard.test.tsx`: the Table toggle shows the chart's numbers.
+- `components/RecordPage.test.tsx`: a record page's contacts and deals page through every row, with no controls when they fit on one page.
 
 ### End-to-end tests (Playwright Test, `e2e/`, installed Chrome)
 

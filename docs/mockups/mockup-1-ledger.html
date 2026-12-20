@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Accountable mockup 1: Ledger</title>
+<meta name="viewport" content="width=1440"><link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Instrument Sans',system-ui,sans-serif;color:#073B4C;background:#D9E2E5;width:1440px;-webkit-font-smoothing:antialiased}
+.cap{padding:22px 32px 14px;display:flex;gap:12px;align-items:baseline;font-size:14px;color:#073B4C}
+.cap b{font-size:16px}
+.cap .serif{font-family:'Instrument Serif',serif;font-size:20px}
+.screen{background:#F0F4F5;width:1440px;min-height:900px;display:flex;position:relative}
+.num,.ax,.lbl,.tt-v,.fn-val{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.ax{font-size:11px;fill:#4E727D}
+.lbl{font-size:12px;font-weight:600;fill:#073B4C}
+.tt-h{font-size:12px;fill:#4E727D;font-family:'Instrument Sans'}
+.tt-v{font-size:15px;font-weight:600;fill:#073B4C}
+.tt-s{font-size:11px;fill:#4E727D;font-family:'Instrument Sans'}
+.fn-name{font-size:13px;font-weight:600;fill:#073B4C}
+.fn-sub{font-size:11px;fill:#4E727D}
+.fn-val{font-size:13px;font-weight:600;fill:#073B4C}
+.panel{background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(7,59,76,.04),0 6px 20px rgba(7,59,76,.05)}
+.dot{display:inline-block;border-radius:50%;flex:none}
+.logo{width:28px;height:28px;border-radius:8px;background:#06D6A0;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.wordmark{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.01em}
+.btn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:10px;font:600 14px 'Instrument Sans';border:0;white-space:nowrap}
+.btn-primary{background:#06D6A0;color:#073B4C}
+.btn-quiet{background:#fff;color:#073B4C;box-shadow:0 1px 2px rgba(7,59,76,.06)}
+.seg{display:inline-flex;background:#EEF3F4;border-radius:8px;padding:3px;font-size:12px;font-weight:600}
+.seg span{padding:4px 10px;border-radius:6px;color:#4E727D}
+.seg .on{background:#fff;color:#073B4C;box-shadow:0 1px 2px rgba(7,59,76,.08)}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.pt{font-size:15px;font-weight:600}
+.ps{font-size:12px;color:#4E727D;margin-top:2px}
+.tag-late{display:inline-block;background:#EF476F;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;letter-spacing:.01em}
+.late-date,.ddate.late-date{color:#C21F4A;font-weight:600}
+.legend{display:flex;gap:16px;font-size:12px;color:#073B4C;font-weight:500}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.stagebar{display:flex;gap:2px;overflow:hidden}
+.stagebar span{display:block}
+.frow{display:grid;grid-template-columns:104px 1fr 64px;align-items:center;gap:10px;font-size:13px}
+.fname{display:flex;align-items:center;gap:8px;font-weight:600}
+.ftrack{height:14px}
+.fbar{height:14px;border-radius:4px}
+.fval{text-align:right;font-size:12.5px;font-weight:600}
+.fconv{font-size:11px;color:#4E727D;padding:3px 0 7px 114px}
+ul{list-style:none}
+.fu{display:flex;align-items:flex-start;gap:12px;padding:10px 0}
+.check{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.6px #7D959D;flex:none;margin-top:1px}
+.fu-main{flex:1;min-width:0}
+.fu-t{font-size:13.5px;font-weight:600}
+.fu-r,.act-r{font-size:12px;color:#4E727D;margin-top:2px}
+a{color:#037A58;font-weight:600;text-decoration:none}
+.fu-due{font-size:12px;color:#4E727D;white-space:nowrap;font-weight:500}
+.fu-due.od{color:#C21F4A;font-weight:600}
+.fu-due.td{color:#8A5A00;font-weight:600}
+.grp{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#4E727D;display:flex;align-items:center;gap:8px;margin-top:6px}
+.cnt{font-family:'JetBrains Mono';font-size:11px;padding:1px 7px;border-radius:10px;background:#EEF3F4;color:#073B4C;letter-spacing:0}
+.cnt.od{background:#EF476F;color:#fff}
+.act{display:flex;gap:12px;padding:9px 0;align-items:flex-start}
+.act-ic{width:30px;height:30px;border-radius:50%;background:#EEF3F4;display:inline-flex;align-items:center;justify-content:center;flex:none;color:#073B4C}
+.act-ic.st{background:#DDF8EF;color:#037A58}
+.act-main{flex:1;min-width:0}
+.act-t{font-size:13.5px;font-weight:600}
+.act-d{font-weight:400;color:#4E727D}
+.act-w{font-size:12px;color:#4E727D;white-space:nowrap}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 2px rgba(7,59,76,.05),0 3px 10px rgba(7,59,76,.04)}
+.muted{opacity:.62}
+
+  .side{width:240px;background:#fff;padding:24px 16px;flex:none}
+  .side nav{margin-top:32px;display:flex;flex-direction:column;gap:4px}
+  .nav{display:flex;align-items:center;gap:12px;height:42px;padding:0 12px;border-radius:10px;font-size:14.5px;font-weight:500;color:#4E727D}
+  .nav svg{color:#4E727D}
+  .nav.on{background:#DDF8EF;color:#073B4C;font-weight:600}
+  .nav.on svg{color:#037A58}
+  .main{flex:1;padding:32px;min-width:0}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px}
+  .date{font-size:13px;color:#4E727D;font-weight:500;margin-bottom:4px}
+  .greet{font-family:'Instrument Serif',serif;font-weight:400;font-size:34px;letter-spacing:-.005em}
+  .h1{font-size:26px;font-weight:700;letter-spacing:-.01em}
+  .actions{display:flex;gap:10px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+  .kpi{padding:20px 22px}
+  .kl{font-size:13px;color:#4E727D;font-weight:600}
+  .kv{font-size:28px;font-weight:600;margin:8px 0 6px;letter-spacing:-.02em}
+  .ks{font-size:12.5px;color:#4E727D;display:flex;align-items:center;gap:6px}
+  .up{display:inline-flex;align-items:center;gap:2px;color:#037A58;font-weight:700}
+  .row{display:grid;gap:16px;margin-bottom:16px}
+  .r21{grid-template-columns:2fr 1fr}.r11{grid-template-columns:1fr 1fr}
+  .pad{padding:20px 22px}
+  .funnel{margin-top:6px}
+  .lnk{font-size:13px}
+  .stg{width:100%;border-collapse:collapse;margin-top:18px;font-size:13px}
+  .stg th{text-align:left;font-size:11.5px;color:#4E727D;font-weight:600;padding:0 0 8px}
+  .stg td{padding:7px 0}
+  .stg td:first-child{display:flex;align-items:center;gap:8px;font-weight:600}
+  .stg th:not(:first-child),.stg td:not(:first-child){text-align:right}
+  .sum{display:flex;gap:22px;margin-top:6px;font-size:13.5px;color:#4E727D}
+  .sum b{color:#073B4C;font-weight:600}
+  .board{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;align-items:start}
+  .ch{padding:4px 4px 12px}
+  .cn{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+  .cn .cnt{margin-left:auto}
+  .cv{font-size:16px;font-weight:600;margin-top:8px}
+  .ce{font-size:11.5px;color:#4E727D;margin-top:2px}
+  .cards{display:flex;flex-direction:column;gap:8px}
+  .dc{padding:12px}
+  .dorg{font-size:11.5px;color:#4E727D;font-weight:500}
+  .dname{font-size:13.5px;font-weight:600;margin-top:2px;line-height:1.3}
+  .dfoot{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;gap:6px}
+  .dval{font-size:13px;font-weight:600}
+  .ddate{font-size:11px;color:#4E727D}
+  .add{display:flex;align-items:center;gap:6px;justify-content:center;height:36px;border-radius:10px;font-size:13px;font-weight:600;color:#4E727D;background:rgba(255,255,255,.55)}
+  </style></head><body><div class="cap"><b>Mockup 1</b><span class="serif">Ledger</span><span>· Dashboard</span><span style="color:#4E727D;margin-left:auto">Sidebar, spacious grid, the layout in spec.md</span></div>
+  <section class="screen"><aside class="side">
+    <div class="wordmark"><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#073B4C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg></span>Accountable</div>
+    <nav><div class="nav on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</div><div class="nav "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Pipeline</div><div class="nav "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 12V5a2 2 0 0 1 2-2h7l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg>Deals</div><div class="nav "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Contacts</div><div class="nav "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"/></svg>Organizations</div></nav>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <div><div class="date">Sunday, December 20, 2026</div><h1 class="greet">Good morning. Here's how sales are going.</h1></div>
+      <div class="actions"><button class="btn btn-quiet">Log activity</button><button class="btn btn-primary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg>New deal</button></div>
+    </header>
+    <div class="kpis"><div class="panel kpi"><div class="kl">Open pipeline</div><div class="kv num">$771,000</div><div class="ks">18 open deals</div></div><div class="panel kpi"><div class="kl">Expected revenue</div><div class="kv num">$319,650</div><div class="ks">Value × probability of close</div></div><div class="panel kpi"><div class="kl">Revenue won this month</div><div class="kv num">$68,400</div><div class="ks"><span class="up"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 19V5M6 11l6-6 6 6"/></svg>26%</span> Last month $54,200</div></div><div class="panel kpi"><div class="kl">Win rate, last 90 days</div><div class="kv num">63%</div><div class="ks">5 won, 3 lost</div></div></div>
+    <div class="row r21">
+      <div class="panel pad"><div class="ph"><div><div class="pt">Revenue won</div><div class="ps">By month, last 12 months</div></div><div class="seg"><span class="on">Chart</span><span>Table</span></div></div>
+        <svg width="700" height="250" viewBox="0 0 700 250" class="chart">
+    <defs><linearGradient id="g-m1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#06D6A0" stop-opacity=".30"/><stop offset="1" stop-color="#06D6A0" stop-opacity="0"/></linearGradient>
+    <filter id="sh-m1" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#073B4C" flood-opacity=".14"/></filter></defs>
+    <line x1="52" x2="682" y1="220" y2="220" stroke="#E3EAEC"/><text x="42" y="224" text-anchor="end" class="ax">$0</text><line x1="52" x2="682" y1="171" y2="171" stroke="#E3EAEC"/><text x="42" y="175" text-anchor="end" class="ax">$25K</text><line x1="52" x2="682" y1="122" y2="122" stroke="#E3EAEC"/><text x="42" y="126" text-anchor="end" class="ax">$50K</text><line x1="52" x2="682" y1="73" y2="73" stroke="#E3EAEC"/><text x="42" y="77" text-anchor="end" class="ax">$75K</text><line x1="52" x2="682" y1="24" y2="24" stroke="#E3EAEC"/><text x="42" y="28" text-anchor="end" class="ax">$100K</text>
+    <text x="52" y="242" text-anchor="middle" class="ax">Jan</text><text x="109.27272727272728" y="242" text-anchor="middle" class="ax">Feb</text><text x="166.54545454545456" y="242" text-anchor="middle" class="ax">Mar</text><text x="223.8181818181818" y="242" text-anchor="middle" class="ax">Apr</text><text x="281.0909090909091" y="242" text-anchor="middle" class="ax">May</text><text x="338.3636363636364" y="242" text-anchor="middle" class="ax">Jun</text><text x="395.6363636363636" y="242" text-anchor="middle" class="ax">Jul</text><text x="452.90909090909093" y="242" text-anchor="middle" class="ax">Aug</text><text x="510.1818181818182" y="242" text-anchor="middle" class="ax">Sep</text><text x="567.4545454545455" y="242" text-anchor="middle" class="ax">Oct</text><text x="624.7272727272727" y="242" text-anchor="middle" class="ax">Nov</text><text x="682" y="242" text-anchor="middle" class="ax">Dec</text>
+    <path d="M52.0,173.0 L109.3,220.0 L166.5,144.5 L223.8,194.9 L281.1,100.4 L338.4,131.8 L395.6,175.9 L452.9,31.8 L510.2,158.8 L567.5,64.6 L624.7,113.8 L682.0,85.9 L682.0,220 L52,220 Z" fill="url(#g-m1)"/>
+    <path d="M52.0,173.0 L109.3,220.0 L166.5,144.5 L223.8,194.9 L281.1,100.4 L338.4,131.8 L395.6,175.9 L452.9,31.8 L510.2,158.8 L567.5,64.6 L624.7,113.8 L682.0,85.9" fill="none" stroke="#037A58" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="682" cy="85.93599999999999" r="4.5" fill="#037A58" stroke="#fff" stroke-width="2"/>
+    <text x="674" y="73.93599999999999" text-anchor="end" class="lbl">$68,400</text>
+    
+  </svg></div>
+      <div class="panel pad"><div class="ph"><div><div class="pt">Sales funnel</div><div class="ps">Value reaching each stage, deals created in the last 12 months</div></div></div>
+        <div class="funnel"><div class="frow"><div class="fname"><i class="dot" style="background:#FFC145;width:8px;height:8px"></i>New</div><div class="ftrack"><div class="fbar" style="width:100%;background:#FFC145"></div></div><div class="fval num">$1.64M</div></div><div class="fconv">77% moved on</div><div class="frow"><div class="fname"><i class="dot" style="background:#118AB2;width:8px;height:8px"></i>Qualified</div><div class="ftrack"><div class="fbar" style="width:77.25334957369063%;background:#118AB2"></div></div><div class="fval num">$1.27M</div></div><div class="fconv">82% moved on</div><div class="frow"><div class="fname"><i class="dot" style="background:#F78C6B;width:8px;height:8px"></i>Proposal</div><div class="ftrack"><div class="fbar" style="width:62.971985383678444%;background:#F78C6B"></div></div><div class="fval num">$1.03M</div></div><div class="fconv">79% moved on</div><div class="frow"><div class="fname"><i class="dot" style="background:#073B4C;width:8px;height:8px"></i>Negotiation</div><div class="ftrack"><div class="fbar" style="width:49.470158343483554%;background:#073B4C"></div></div><div class="fval num">$812K</div></div><div class="fconv">66% moved on</div><div class="frow"><div class="fname"><i class="dot" style="background:#06D6A0;width:8px;height:8px"></i>Won</div><div class="ftrack"><div class="fbar" style="width:32.45432399512789%;background:#06D6A0"></div></div><div class="fval num">$533K</div></div></div></div>
+    </div>
+    <div class="row r11">
+      <div class="panel pad"><div class="ph"><div><div class="pt">Deals won and lost</div><div class="ps">By month, last 12 months</div></div><div class="legend"><span><i class="dot" style="background:#06D6A0;width:10px;height:10px"></i>Won</span><span><i class="dot" style="background:#7D959D;width:10px;height:10px"></i>Lost</span></div></div>
+        <svg width="506" height="200" viewBox="0 0 506 200" class="chart">
+    <line x1="30" x2="498" y1="170" y2="170" stroke="#E3EAEC"/><text x="20" y="174" text-anchor="end" class="ax">0</text><line x1="30" x2="498" y1="118.00000000000001" y2="118.00000000000001" stroke="#E3EAEC"/><text x="20" y="122.00000000000001" text-anchor="end" class="ax">1</text><line x1="30" x2="498" y1="66" y2="66" stroke="#E3EAEC"/><text x="20" y="70" text-anchor="end" class="ax">2</text><line x1="30" x2="498" y1="14" y2="14" stroke="#E3EAEC"/><text x="20" y="18" text-anchor="end" class="ax">3</text>
+    <path d="M35.5,170 V122.00000000000001 Q35.5,118.00000000000001 39.5,118.00000000000001 H44.5 Q48.5,118.00000000000001 48.5,122.00000000000001 V170 Z" fill="#06D6A0"/><text x="49.5" y="192" text-anchor="middle" class="ax">Jan</text><path d="M89.5,170 V122.00000000000001 Q89.5,118.00000000000001 93.5,118.00000000000001 H98.5 Q102.5,118.00000000000001 102.5,122.00000000000001 V170 Z" fill="#7D959D"/><text x="88.5" y="192" text-anchor="middle" class="ax">Feb</text><path d="M113.5,170 V122.00000000000001 Q113.5,118.00000000000001 117.5,118.00000000000001 H122.5 Q126.5,118.00000000000001 126.5,122.00000000000001 V170 Z" fill="#06D6A0"/><text x="127.5" y="192" text-anchor="middle" class="ax">Mar</text><path d="M152.5,170 V122.00000000000001 Q152.5,118.00000000000001 156.5,118.00000000000001 H161.5 Q165.5,118.00000000000001 165.5,122.00000000000001 V170 Z" fill="#06D6A0"/><path d="M167.5,170 V122.00000000000001 Q167.5,118.00000000000001 171.5,118.00000000000001 H176.5 Q180.5,118.00000000000001 180.5,122.00000000000001 V170 Z" fill="#7D959D"/><text x="166.5" y="192" text-anchor="middle" class="ax">Apr</text><path d="M191.5,170 V70 Q191.5,66 195.5,66 H200.5 Q204.5,66 204.5,70 V170 Z" fill="#06D6A0"/><text x="205.5" y="192" text-anchor="middle" class="ax">May</text><path d="M230.5,170 V122.00000000000001 Q230.5,118.00000000000001 234.5,118.00000000000001 H239.5 Q243.5,118.00000000000001 243.5,122.00000000000001 V170 Z" fill="#06D6A0"/><path d="M245.5,170 V122.00000000000001 Q245.5,118.00000000000001 249.5,118.00000000000001 H254.5 Q258.5,118.00000000000001 258.5,122.00000000000001 V170 Z" fill="#7D959D"/><text x="244.5" y="192" text-anchor="middle" class="ax">Jun</text><path d="M269.5,170 V122.00000000000001 Q269.5,118.00000000000001 273.5,118.00000000000001 H278.5 Q282.5,118.00000000000001 282.5,122.00000000000001 V170 Z" fill="#06D6A0"/><path d="M284.5,170 V122.00000000000001 Q284.5,118.00000000000001 288.5,118.00000000000001 H293.5 Q297.5,118.00000000000001 297.5,122.00000000000001 V170 Z" fill="#7D959D"/><text x="283.5" y="192" text-anchor="middle" class="ax">Jul</text><path d="M308.5,170 V122.00000000000001 Q308.5,118.00000000000001 312.5,118.00000000000001 H317.5 Q321.5,118.00000000000001 321.5,122.00000000000001 V170 Z" fill="#06D6A0"/><text x="322.5" y="192" text-anchor="middle" class="ax">Aug</text><path d="M347.5,170 V122.00000000000001 Q347.5,118.00000000000001 351.5,118.00000000000001 H356.5 Q360.5,118.00000000000001 360.5,122.00000000000001 V170 Z" fill="#06D6A0"/><path d="M362.5,170 V122.00000000000001 Q362.5,118.00000000000001 366.5,118.00000000000001 H371.5 Q375.5,118.00000000000001 375.5,122.00000000000001 V170 Z" fill="#7D959D"/><text x="361.5" y="192" text-anchor="middle" class="ax">Sep</text><path d="M386.5,170 V70 Q386.5,66 390.5,66 H395.5 Q399.5,66 399.5,70 V170 Z" fill="#06D6A0"/><path d="M401.5,170 V122.00000000000001 Q401.5,118.00000000000001 405.5,118.00000000000001 H410.5 Q414.5,118.00000000000001 414.5,122.00000000000001 V170 Z" fill="#7D959D"/><text x="400.5" y="192" text-anchor="middle" class="ax">Oct</text><path d="M425.5,170 V122.00000000000001 Q425.5,118.00000000000001 429.5,118.00000000000001 H434.5 Q438.5,118.00000000000001 438.5,122.00000000000001 V170 Z" fill="#06D6A0"/><path d="M440.5,170 V122.00000000000001 Q440.5,118.00000000000001 444.5,118.00000000000001 H449.5 Q453.5,118.00000000000001 453.5,122.00000000000001 V170 Z" fill="#7D959D"/><text x="439.5" y="192" text-anchor="middle" class="ax">Nov</text><path d="M464.5,170 V70 Q464.5,66 468.5,66 H473.5 Q477.5,66 477.5,70 V170 Z" fill="#06D6A0"/><path d="M479.5,170 V122.00000000000001 Q479.5,118.00000000000001 483.5,118.00000000000001 H488.5 Q492.5,118.00000000000001 492.5,122.00000000000001 V170 Z" fill="#7D959D"/><text x="478.5" y="192" text-anchor="middle" class="ax">Dec</text>
+  </svg></div>
+      <div class="panel pad"><div class="ph"><div><div class="pt">Open pipeline by stage</div><div class="ps">18 deals · $771,000 · expected $319,650</div></div><a class="lnk">Open pipeline</a></div>
+        <div class="stagebar" style="height:16px;border-radius:8px"><span style="flex:96000;background:#FFC145"></span><span style="flex:172500;background:#118AB2"></span><span style="flex:238000;background:#F78C6B"></span><span style="flex:264500;background:#073B4C"></span></div>
+        <table class="stg"><thead><tr><th>Stage</th><th>Deals</th><th>Value</th><th>Expected</th></tr></thead><tbody>
+        <tr><td><i class="dot" style="background:#FFC145;width:8px;height:8px"></i>New</td><td class="num">5</td><td class="num">$96,000</td><td class="num">$4,800</td></tr><tr><td><i class="dot" style="background:#118AB2;width:8px;height:8px"></i>Qualified</td><td class="num">5</td><td class="num">$172,500</td><td class="num">$34,500</td></tr><tr><td><i class="dot" style="background:#F78C6B;width:8px;height:8px"></i>Proposal</td><td class="num">4</td><td class="num">$238,000</td><td class="num">$95,200</td></tr><tr><td><i class="dot" style="background:#073B4C;width:8px;height:8px"></i>Negotiation</td><td class="num">4</td><td class="num">$264,500</td><td class="num">$185,150</td></tr>
+        </tbody></table></div>
+    </div>
+    <div class="row r11">
+      <div class="panel pad"><div class="ph"><div><div class="pt">Follow-ups</div><div class="ps">Overdue and due in the next 7 days</div></div></div>
+        <div class="grp">Overdue <span class="cnt od">4</span></div><ul><li class="fu">
+  <span class="check"></span>
+  <div class="fu-main"><div class="fu-t">Call back about renewal terms</div><div class="fu-r"><a>Priya Raman</a> · Harbor Logistics</div></div>
+  <div class="fu-due od">4 days overdue</div></li><li class="fu">
+  <span class="check"></span>
+  <div class="fu-main"><div class="fu-t">Email the pricing sheet</div><div class="fu-r"><a>Marcus Bell</a> · Kestrel Foods</div></div>
+  <div class="fu-due od">3 days overdue</div></li><li class="fu">
+  <span class="check"></span>
+  <div class="fu-main"><div class="fu-t">Send the revised proposal</div><div class="fu-r"><a>Fleet tracking rollout</a> · Fleetwise</div></div>
+  <div class="fu-due od">2 days overdue</div></li><li class="fu">
+  <span class="check"></span>
+  <div class="fu-main"><div class="fu-t">Check budget approval</div><div class="fu-r"><a>Expansion to 4 sites</a> · Atlas Dental Group</div></div>
+  <div class="fu-due od">1 day overdue</div></li></ul>
+        <div class="grp">Coming up <span class="cnt">6</span></div><ul><li class="fu">
+  <span class="check"></span>
+  <div class="fu-main"><div class="fu-t">Confirm the demo time</div><div class="fu-r"><a>Lena Ortiz</a> · Brightline Studio</div></div>
+  <div class="fu-due td">Today</div></li><li class="fu">
+  <span class="check"></span>
+  <div class="fu-main"><div class="fu-t">Follow up on the security questionnaire</div><div class="fu-r"><a>Renewal 2027</a> · Northfield Analytics</div></div>
+  <div class="fu-due ">Mon, Dec 21</div></li><li class="fu">
+  <span class="check"></span>
+  <div class="fu-main"><div class="fu-t">Introductory call</div><div class="fu-r"><a>Sam Okafor</a> · Pinecrest Health</div></div>
+  <div class="fu-due ">Tue, Dec 22</div></li><li class="fu">
+  <span class="check"></span>
+  <div class="fu-main"><div class="fu-t">Send the contract draft</div><div class="fu-r"><a>POS upgrade</a> · Cobalt Retail</div></div>
+  <div class="fu-due ">Wed, Dec 23</div></li><li class="fu">
+  <span class="check"></span>
+  <div class="fu-main"><div class="fu-t">Quarterly check-in</div><div class="fu-r"><a>Grace Liu</a> · Meridian Legal</div></div>
+  <div class="fu-due ">Sat, Dec 26</div></li><li class="fu">
+  <span class="check"></span>
+  <div class="fu-main"><div class="fu-t">Share the case study</div><div class="fu-r"><a>Tomás Varga</a> · Summit Outdoor</div></div>
+  <div class="fu-due ">Sun, Dec 27</div></li></ul></div>
+      <div class="panel pad"><div class="ph"><div><div class="pt">Recent activity</div><div class="ps">The latest 10 entries</div></div></div>
+        <ul><li class="act">
+  <span class="act-ic st"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 12h14M13 6l6 6-6 6"/></svg></span>
+  <div class="act-main"><div class="act-t">Moved from Negotiation to Won</div>
+  <div class="act-r"><a>Document portal</a> · Meridian Legal</div></div>
+  <div class="act-w">Today, 10:42 AM</div></li><li class="act">
+  <span class="act-ic "><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span>
+  <div class="act-main"><div class="act-t">Call with Priya Raman<span class="act-d"> · Wants two-year pricing on the warehouse renewal.</span></div>
+  <div class="act-r"><a>Priya Raman</a> · Harbor Logistics</div></div>
+  <div class="act-w">Today, 9:15 AM</div></li><li class="act">
+  <span class="act-ic "><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+  <div class="act-main"><div class="act-t">Email to Lena Ortiz<span class="act-d"> · Sent the demo agenda.</span></div>
+  <div class="act-r"><a>Lena Ortiz</a> · Brightline Studio</div></div>
+  <div class="act-w">Yesterday, 4:30 PM</div></li><li class="act">
+  <span class="act-ic st"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 12h14M13 6l6 6-6 6"/></svg></span>
+  <div class="act-main"><div class="act-t">Moved from Proposal to Negotiation</div>
+  <div class="act-r"><a>Fleet tracking rollout</a> · Fleetwise</div></div>
+  <div class="act-w">Yesterday, 2:05 PM</div></li><li class="act">
+  <span class="act-ic "><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg></span>
+  <div class="act-main"><div class="act-t">Note<span class="act-d"> · Budget sign-off expected next week.</span></div>
+  <div class="act-r"><a>Expansion to 4 sites</a> · Atlas Dental Group</div></div>
+  <div class="act-w">Dec 18, 11:20 AM</div></li><li class="act">
+  <span class="act-ic st"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 12h14M13 6l6 6-6 6"/></svg></span>
+  <div class="act-main"><div class="act-t">Moved from Negotiation to Lost</div>
+  <div class="act-r"><a>Warehouse scanners</a> · Kestrel Foods</div></div>
+  <div class="act-w">Dec 17, 3:40 PM</div></li><li class="act">
+  <span class="act-ic "><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span>
+  <div class="act-main"><div class="act-t">Call with Sam Okafor<span class="act-d"> · Intro call booked for Tuesday.</span></div>
+  <div class="act-r"><a>Sam Okafor</a> · Pinecrest Health</div></div>
+  <div class="act-w">Dec 17, 10:00 AM</div></li><li class="act">
+  <span class="act-ic st"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 12h14M13 6l6 6-6 6"/></svg></span>
+  <div class="act-main"><div class="act-t">Moved from Qualified to Proposal</div>
+  <div class="act-r"><a>Field service app</a> · Lumen Energy</div></div>
+  <div class="act-w">Dec 16, 1:15 PM</div></li><li class="act">
+  <span class="act-ic "><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+  <div class="act-main"><div class="act-t">Email to Kevin Shah<span class="act-d"> · Shared the rollout timeline.</span></div>
+  <div class="act-r"><a>Kevin Shah</a> · Atlas Dental Group</div></div>
+  <div class="act-w">Dec 16, 9:30 AM</div></li><li class="act">
+  <span class="act-ic "><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg></span>
+  <div class="act-main"><div class="act-t">Note<span class="act-d"> · Prefers a call over email.</span></div>
+  <div class="act-r"><a>Nina Petrova</a> · Keystone Insurance</div></div>
+  <div class="act-w">Dec 15, 5:10 PM</div></li></ul></div>
+    </div>
+  </main></section><div class="cap"><b>Mockup 1</b><span class="serif">Ledger</span><span>· Pipeline</span><span style="color:#4E727D;margin-left:auto">Columns on the page background, white cards</span></div>
+  <section class="screen"><aside class="side">
+    <div class="wordmark"><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#073B4C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg></span>Accountable</div>
+    <nav><div class="nav "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</div><div class="nav on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Pipeline</div><div class="nav "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 12V5a2 2 0 0 1 2-2h7l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg>Deals</div><div class="nav "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Contacts</div><div class="nav "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"/></svg>Organizations</div></nav>
+  </aside>
+  <main class="main">
+    <header class="top"><div><h1 class="h1">Pipeline</h1>
+      <div class="sum"><span><b class="num">18</b> open deals</span><span><b class="num">$771,000</b> total value</span><span><b class="num">$319,650</b> expected revenue</span></div></div>
+      <div class="actions"><button class="btn btn-primary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg>New deal</button></div></header>
+    <div class="board"><div class="col">
+      <div class="ch"><div class="cn"><i class="dot" style="background:#FFC145;width:9px;height:9px"></i>New<span class="cnt">5</span></div>
+        <div class="cv num">$96,000</div>
+        <div class="ce">Expected <span class="num">$4,800</span></div></div>
+      <div class="cards"><div class="card dc ">
+          <div class="dorg">Harbor Logistics</div><div class="dname">Route analytics add-on</div>
+          <div class="dfoot"><span class="num dval">$31,200</span><span class="num ddate ">Mar 20, 2027</span></div>
+          </div><div class="card dc ">
+          <div class="dorg">Pinecrest Health</div><div class="dname">Patient intake kiosks</div>
+          <div class="dfoot"><span class="num dval">$28,000</span><span class="num ddate ">Feb 12, 2027</span></div>
+          </div><div class="card dc ">
+          <div class="dorg">Summit Outdoor</div><div class="dname">Loyalty program</div>
+          <div class="dfoot"><span class="num dval">$14,500</span><span class="num ddate ">Mar 3, 2027</span></div>
+          </div><div class="card dc ">
+          <div class="dorg">Juniper Schools</div><div class="dname">Staff scheduling</div>
+          <div class="dfoot"><span class="num dval">$12,500</span><span class="num ddate ">Feb 26, 2027</span></div>
+          </div><div class="card dc ">
+          <div class="dorg">Brightline Studio</div><div class="dname">Asset library</div>
+          <div class="dfoot"><span class="num dval">$9,800</span><span class="num ddate ">Jan 29, 2027</span></div>
+          </div>
+        <div class="add"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg>Add deal</div></div></div><div class="col">
+      <div class="ch"><div class="cn"><i class="dot" style="background:#118AB2;width:9px;height:9px"></i>Qualified<span class="cnt">5</span></div>
+        <div class="cv num">$172,500</div>
+        <div class="ce">Expected <span class="num">$34,500</span></div></div>
+      <div class="cards"><div class="card dc ">
+          <div class="dorg">Meridian Legal</div><div class="dname">Client portal, phase 2</div>
+          <div class="dfoot"><span class="num dval">$46,000</span><span class="num ddate ">Jan 22, 2027</span></div>
+          </div><div class="card dc ">
+          <div class="dorg">Vantage Realty</div><div class="dname">CRM migration</div>
+          <div class="dfoot"><span class="num dval">$41,000</span><span class="num ddate ">Jan 28, 2027</span></div>
+          </div><div class="card dc ">
+          <div class="dorg">Northfield Analytics</div><div class="dname">Renewal 2027</div>
+          <div class="dfoot"><span class="num dval">$38,500</span><span class="num ddate late-date">Dec 15, 2026</span></div>
+          <div style="margin-top:8px"><span class="tag-late">Late</span></div></div><div class="card dc ">
+          <div class="dorg">Redwood Clinics</div><div class="dname">Telehealth pilot</div>
+          <div class="dfoot"><span class="num dval">$25,000</span><span class="num ddate ">Mar 10, 2027</span></div>
+          </div><div class="card dc ">
+          <div class="dorg">Orchard Grocers</div><div class="dname">Shelf labels</div>
+          <div class="dfoot"><span class="num dval">$22,000</span><span class="num ddate ">Feb 5, 2027</span></div>
+          </div>
+        <div class="add"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg>Add deal</div></div></div><div class="col">
+      <div class="ch"><div class="cn"><i class="dot" style="background:#F78C6B;width:9px;height:9px"></i>Proposal<span class="cnt">4</span></div>
+        <div class="cv num">$238,000</div>
+        <div class="ce">Expected <span class="num">$95,200</span></div></div>
+      <div class="cards"><div class="card dc ">
+          <div class="dorg">Atlas Dental Group</div><div class="dname">Expansion to 4 sites</div>
+          <div class="dfoot"><span class="num dval">$72,000</span><span class="num ddate ">Jan 15, 2027</span></div>
+          </div><div class="card dc ">
+          <div class="dorg">Lumen Energy</div><div class="dname">Field service app</div>
+          <div class="dfoot"><span class="num dval">$58,500</span><span class="num ddate ">Feb 18, 2027</span></div>
+          </div><div class="card dc ">
+          <div class="dorg">Cobalt Retail</div><div class="dname">POS upgrade</div>
+          <div class="dfoot"><span class="num dval">$58,000</span><span class="num ddate ">Dec 31, 2026</span></div>
+          </div><div class="card dc ">
+          <div class="dorg">Granite Works</div><div class="dname">Safety training platform</div>
+          <div class="dfoot"><span class="num dval">$49,500</span><span class="num ddate late-date">Dec 10, 2026</span></div>
+          <div style="margin-top:8px"><span class="tag-late">Late</span></div></div>
+        <div class="add"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg>Add deal</div></div></div><div class="col">
+      <div class="ch"><div class="cn"><i class="dot" style="background:#073B4C;width:9px;height:9px"></i>Negotiation<span class="cnt">4</span></div>
+        <div class="cv num">$264,500</div>
+        <div class="ce">Expected <span class="num">$185,150</span></div></div>
+      <div class="cards"><div class="card dc ">
+          <div class="dorg">Fleetwise</div><div class="dname">Fleet tracking rollout</div>
+          <div class="dfoot"><span class="num dval">$84,000</span><span class="num ddate ">Jan 8, 2027</span></div>
+          </div><div class="card dc ">
+          <div class="dorg">Keystone Insurance</div><div class="dname">Claims dashboard</div>
+          <div class="dfoot"><span class="num dval">$73,000</span><span class="num ddate ">Jan 20, 2027</span></div>
+          </div><div class="card dc ">
+          <div class="dorg">Harbor Logistics</div><div class="dname">Warehouse renewal</div>
+          <div class="dfoot"><span class="num dval">$62,500</span><span class="num ddate late-date">Dec 18, 2026</span></div>
+          <div style="margin-top:8px"><span class="tag-late">Late</span></div></div><div class="card dc ">
+          <div class="dorg">Brightline Studio</div><div class="dname">Studio management suite</div>
+          <div class="dfoot"><span class="num dval">$45,000</span><span class="num ddate late-date">Dec 19, 2026</span></div>
+          <div style="margin-top:8px"><span class="tag-late">Late</span></div></div>
+        <div class="add"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg>Add deal</div></div></div><div class="col">
+      <div class="ch"><div class="cn"><i class="dot" style="background:#06D6A0;width:9px;height:9px"></i>Won<span class="cnt">3</span></div>
+        <div class="cv num">$122,600</div>
+        <div class="ce">Last 30 days</div></div>
+      <div class="cards"><div class="card dc ">
+          <div class="dorg">Meridian Legal</div><div class="dname">Document portal</div>
+          <div class="dfoot"><span class="num dval">$41,200</span><span class="num ddate ">Dec 18, 2026</span></div>
+          </div><div class="card dc ">
+          <div class="dorg">Orchard Grocers</div><div class="dname">Inventory sync</div>
+          <div class="dfoot"><span class="num dval">$27,200</span><span class="num ddate ">Dec 4, 2026</span></div>
+          </div><div class="card dc ">
+          <div class="dorg">Vantage Realty</div><div class="dname">Listing site rebuild</div>
+          <div class="dfoot"><span class="num dval">$54,200</span><span class="num ddate ">Nov 24, 2026</span></div>
+          </div>
+        <div class="add"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg>Add deal</div></div></div><div class="col">
+      <div class="ch"><div class="cn"><i class="dot" style="background:#7D959D;width:9px;height:9px"></i>Lost<span class="cnt">2</span></div>
+        <div class="cv num">$38,000</div>
+        <div class="ce">Last 30 days</div></div>
+      <div class="cards"><div class="card dc muted">
+          <div class="dorg">Kestrel Foods</div><div class="dname">Warehouse scanners</div>
+          <div class="dfoot"><span class="num dval">$23,500</span><span class="num ddate ">Dec 17, 2026</span></div>
+          </div><div class="card dc muted">
+          <div class="dorg">Juniper Schools</div><div class="dname">Parent app</div>
+          <div class="dfoot"><span class="num dval">$14,500</span><span class="num ddate ">Nov 28, 2026</span></div>
+          </div>
+        <div class="add"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg>Add deal</div></div></div></div>
+  </main></section></body></html>

@@ -38,9 +38,9 @@ test("sorting by a column is kept through a refresh", async ({ page }) => {
 
   await page.getByRole("button", { name: "Contacts", exact: true }).click();
   await expect(page.locator("th[aria-sort=ascending]")).toHaveText("Contacts");
-  await expect.poll(async () => (await contactCounts()).map(Number)).toEqual(
-    (await contactCounts()).map(Number).sort((a, b) => a - b),
-  );
+  await expect
+    .poll(async () => (await contactCounts()).map(Number))
+    .toEqual((await contactCounts()).map(Number).sort((a, b) => a - b));
 
   await page.getByRole("button", { name: "Contacts", exact: true }).click();
   await page.reload();
@@ -74,7 +74,9 @@ test("the organization page shows its contacts, deals and timeline", async ({ pa
 
   await expect(page.getByRole("heading", { level: 1, name: "Harbor Logistics" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Contacts" }).getByRole("link", { name: "Priya Raman" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Deals" }).getByRole("link", { name: "Warehouse renewal" })).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Deals" }).getByRole("link", { name: "Warehouse renewal" }),
+  ).toBeVisible();
   await expect(page.getByRole("list", { name: "Timeline" })).toContainText("Call back about renewal terms");
 
   await page.getByRole("button", { name: "Delete", exact: true }).click();

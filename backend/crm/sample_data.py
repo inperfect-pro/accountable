@@ -6,6 +6,7 @@ from sqlalchemy import Connection
 
 from backend import clock
 from backend.crm import activities, contacts, deals, organizations, schemas
+from backend.crm.schemas import ActivityType, ContactStatus, Stage
 
 # name, industry, website, notes
 ORGANIZATIONS = [
@@ -29,7 +30,7 @@ ORGANIZATIONS = [
 ]
 
 # name, organization, job title, status
-CONTACTS = [
+CONTACTS: list[tuple[str, str, str, ContactStatus]] = [
     ("Priya Raman", "Harbor Logistics", "Operations director", "customer"),
     ("Owen Castillo", "Harbor Logistics", "Warehouse manager", "qualified"),
     ("Sam Okafor", "Pinecrest Health", "Practice manager", "lead"),
@@ -80,7 +81,7 @@ CONTACTS = [
 # name, organization, main contact, dollars, stages as (stage, days ago), close date in days from today.
 # The first stage is the one the deal was created in. A closed deal closed on the day of its last move.
 # Listed in the order the cards appear in their columns, top first.
-DEALS = [
+DEALS: list[tuple[str, str, str, int, list[tuple[Stage, int]], int | None]] = [
     ("Route analytics add-on", "Harbor Logistics", "Priya Raman", 31_200, [("new", 6)], 90),
     ("Patient intake kiosks", "Pinecrest Health", "Sam Okafor", 28_000, [("new", 9)], 54),
     ("Loyalty program", "Summit Outdoor", "Diego Ramos", 14_500, [("new", 12)], 73),
@@ -91,55 +92,138 @@ DEALS = [
     ("Renewal 2027", "Northfield Analytics", "Jonah Price", 38_500, [("new", 52), ("qualified", 27)], -5),
     ("Telehealth pilot", "Redwood Clinics", "Ruth Kaplan", 25_000, [("new", 35), ("qualified", 9)], 80),
     ("Shelf labels", "Orchard Grocers", "Paula Schmidt", 22_000, [("new", 25), ("qualified", 14)], 47),
-    ("Expansion to 4 sites", "Atlas Dental Group", "Nora Quinn", 72_000,
-     [("new", 70), ("qualified", 44), ("proposal", 18)], 26),
+    (
+        "Expansion to 4 sites",
+        "Atlas Dental Group",
+        "Nora Quinn",
+        72_000,
+        [("new", 70), ("qualified", 44), ("proposal", 18)],
+        26,
+    ),
     ("Field service app", "Lumen Energy", "Yusuf Demir", 58_500, [("qualified", 40), ("proposal", 4)], 60),
     ("POS upgrade", "Cobalt Retail", "Rosa Jimenez", 58_000, [("new", 55), ("proposal", 22)], 11),
     ("Safety training platform", "Granite Works", "Ingrid Larsen", 49_500, [("qualified", 63), ("proposal", 31)], -10),
-    ("Fleet tracking rollout", "Fleetwise", "Elena Rossi", 84_000,
-     [("qualified", 66), ("proposal", 30), ("negotiation", 1)], 19),
-    ("Claims dashboard", "Keystone Insurance", "Hugo Bernard", 73_000,
-     [("new", 90), ("proposal", 48), ("negotiation", 15)], 31),
+    (
+        "Fleet tracking rollout",
+        "Fleetwise",
+        "Elena Rossi",
+        84_000,
+        [("qualified", 66), ("proposal", 30), ("negotiation", 1)],
+        19,
+    ),
+    (
+        "Claims dashboard",
+        "Keystone Insurance",
+        "Hugo Bernard",
+        73_000,
+        [("new", 90), ("proposal", 48), ("negotiation", 15)],
+        31,
+    ),
     ("Warehouse renewal", "Harbor Logistics", "Priya Raman", 62_500, [("proposal", 75), ("negotiation", 24)], -2),
-    ("Studio management suite", "Brightline Studio", "Lena Ortiz", 45_000,
-     [("new", 84), ("qualified", 60), ("negotiation", 29)], -1),
-    ("Document portal", "Meridian Legal", "Grace Lindqvist", 41_200,
-     [("qualified", 62), ("negotiation", 20), ("won", 0)], None),
+    (
+        "Studio management suite",
+        "Brightline Studio",
+        "Lena Ortiz",
+        45_000,
+        [("new", 84), ("qualified", 60), ("negotiation", 29)],
+        -1,
+    ),
+    (
+        "Document portal",
+        "Meridian Legal",
+        "Grace Lindqvist",
+        41_200,
+        [("qualified", 62), ("negotiation", 20), ("won", 0)],
+        None,
+    ),
     ("Inventory sync", "Orchard Grocers", "Paula Schmidt", 27_200, [("proposal", 50), ("won", 16)], None),
-    ("Listing site rebuild", "Vantage Realty", "Victor Hale", 54_200,
-     [("qualified", 70), ("proposal", 48), ("won", 26)], None),
-    ("Network refresh", "Redwood Clinics", "Kenji Sato", 36_800,
-     [("new", 100), ("proposal", 70), ("won", 45)], None),
+    (
+        "Listing site rebuild",
+        "Vantage Realty",
+        "Victor Hale",
+        54_200,
+        [("qualified", 70), ("proposal", 48), ("won", 26)],
+        None,
+    ),
+    ("Network refresh", "Redwood Clinics", "Kenji Sato", 36_800, [("new", 100), ("proposal", 70), ("won", 45)], None),
     ("Route planning pilot", "Fleetwise", "Peter Walsh", 18_500, [("qualified", 110), ("won", 70)], None),
-    ("Billing migration", "Keystone Insurance", "Leila Haddad", 96_000,
-     [("new", 170), ("qualified", 150), ("negotiation", 115), ("won", 95)], None),
+    (
+        "Billing migration",
+        "Keystone Insurance",
+        "Leila Haddad",
+        96_000,
+        [("new", 170), ("qualified", 150), ("negotiation", 115), ("won", 95)],
+        None,
+    ),
     ("Front desk tablets", "Atlas Dental Group", "Nora Quinn", 12_400, [("proposal", 160), ("won", 130)], None),
-    ("Energy audit portal", "Lumen Energy", "Chloe Bennett", 77_500,
-     [("new", 230), ("proposal", 195), ("won", 165)], None),
+    (
+        "Energy audit portal",
+        "Lumen Energy",
+        "Chloe Bennett",
+        77_500,
+        [("new", 230), ("proposal", 195), ("won", 165)],
+        None,
+    ),
     ("Menu management", "Kestrel Foods", "Tessa Grant", 22_800, [("qualified", 240), ("won", 200)], None),
     ("Member app", "Summit Outdoor", "Diego Ramos", 44_600, [("new", 275), ("negotiation", 245), ("won", 225)], None),
-    ("Records digitization", "Northfield Analytics", "Jonah Price", 63_000,
-     [("qualified", 320), ("proposal", 290), ("won", 260)], None),
-    ("Press line monitoring", "Granite Works", "Ingrid Larsen", 119_000,
-     [("new", 360), ("proposal", 320), ("negotiation", 305), ("won", 290)], None),
+    (
+        "Records digitization",
+        "Northfield Analytics",
+        "Jonah Price",
+        63_000,
+        [("qualified", 320), ("proposal", 290), ("won", 260)],
+        None,
+    ),
+    (
+        "Press line monitoring",
+        "Granite Works",
+        "Ingrid Larsen",
+        119_000,
+        [("new", 360), ("proposal", 320), ("negotiation", 305), ("won", 290)],
+        None,
+    ),
     ("Store signage", "Cobalt Retail", "Rosa Jimenez", 8_400, [("new", 372), ("won", 320)], None),
     ("Enrollment site", "Juniper Schools", "Tariq Aziz", 31_500, [("proposal", 400), ("won", 345)], None),
-    ("Warehouse scanners", "Kestrel Foods", "Marcus Bell", 23_500,
-     [("qualified", 58), ("negotiation", 28), ("lost", 3)], None),
+    (
+        "Warehouse scanners",
+        "Kestrel Foods",
+        "Marcus Bell",
+        23_500,
+        [("qualified", 58), ("negotiation", 28), ("lost", 3)],
+        None,
+    ),
     ("Parent app", "Juniper Schools", "Megan Holt", 14_500, [("new", 66), ("proposal", 40), ("lost", 22)], None),
-    ("Tenant portal", "Vantage Realty", "Isabel Moreno", 39_000,
-     [("qualified", 105), ("proposal", 80), ("lost", 50)], None),
+    (
+        "Tenant portal",
+        "Vantage Realty",
+        "Isabel Moreno",
+        39_000,
+        [("qualified", 105), ("proposal", 80), ("lost", 50)],
+        None,
+    ),
     ("Dock booking tool", "Harbor Logistics", "Owen Castillo", 17_800, [("new", 150), ("lost", 110)], None),
-    ("Chairside charting", "Atlas Dental Group", "Ben Adler", 52_000,
-     [("new", 240), ("qualified", 215), ("proposal", 200), ("lost", 170)], None),
-    ("Grid forecasting", "Lumen Energy", "Anton Novak", 88_000,
-     [("proposal", 290), ("negotiation", 260), ("lost", 230)], None),
+    (
+        "Chairside charting",
+        "Atlas Dental Group",
+        "Ben Adler",
+        52_000,
+        [("new", 240), ("qualified", 215), ("proposal", 200), ("lost", 170)],
+        None,
+    ),
+    (
+        "Grid forecasting",
+        "Lumen Energy",
+        "Anton Novak",
+        88_000,
+        [("proposal", 290), ("negotiation", 260), ("lost", 230)],
+        None,
+    ),
     ("Loyalty cards", "Cobalt Retail", "Daniel Brooks", 6_200, [("qualified", 310), ("lost", 280)], None),
     ("Intake forms", "Pinecrest Health", "Hannah Weiss", 2_400, [("new", 380), ("lost", 330)], None),
 ]
 
 # type, contact or deal name, days ago, time, description, follow-up in days from today, done
-ACTIVITIES = [
+ACTIVITIES: list[tuple[ActivityType, str, int, str, str, int | None, bool]] = [
     # Follow-ups still to do: 4 overdue, 1 due today, 5 in the next 7 days
     ("call", "Priya Raman", 8, "11:10", "Call back about renewal terms", -4, False),
     ("email", "Marcus Bell", 7, "09:40", "Email the pricing sheet", -3, False),
@@ -255,11 +339,12 @@ def load(connection: Connection) -> None:
         deal_id = deals.create_deal(connection, data, at=_moment(created_days_ago, "09:30"))["id"]
         deal_ids[name] = deal_id
         for stage, days_ago in moves:
-            change = {"stage": stage}
             if stage in deals.CLOSED_STAGES:
-                change["close_date"] = today - timedelta(days=days_ago)
+                change = schemas.DealUpdate(stage=stage, close_date=today - timedelta(days=days_ago))
+            else:
+                change = schemas.DealUpdate(stage=stage)
             at = _moment(days_ago, "10:42" if days_ago == 0 else "14:05")
-            deals.update_deal(connection, deal_id, schemas.DealUpdate(**change), at=at)
+            deals.update_deal(connection, deal_id, change, at=at)
 
     for kind, record, days_ago, at, description, follow_up_in_days, done in ACTIVITIES:
         link = {"deal_id": deal_ids[record]} if record in deal_ids else {"contact_id": contact_ids[record]}

@@ -58,7 +58,14 @@ function WinRateTile({ data }: { data: Dashboard }) {
           <p className={`num ${styles.figure}`} data-figure>
             {formatPercent(rate)}
           </p>
-          <div className={styles.meter} role="meter" aria-label="Win rate" aria-valuenow={Math.round(rate * 100)} aria-valuemin={0} aria-valuemax={100}>
+          <div
+            className={styles.meter}
+            role="meter"
+            aria-label="Win rate"
+            aria-valuenow={Math.round(rate * 100)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
             <span style={{ width: formatPercent(rate) }} />
           </div>
           <p className={styles.note}>

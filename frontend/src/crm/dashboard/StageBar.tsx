@@ -21,15 +21,22 @@ export function StageBar({ stages }: { stages: StageTotals[] }) {
   };
 
   // Where the hovered segment starts and how wide it is, to place its tooltip over it.
-  const before = hovered ? stages.slice(0, stages.indexOf(hovered)).reduce((sum, stage) => sum + stage.value_cents, 0) : 0;
+  const before = hovered
+    ? stages.slice(0, stages.indexOf(hovered)).reduce((sum, stage) => sum + stage.value_cents, 0)
+    : 0;
   const middle = hovered && total ? ((before + hovered.value_cents / 2) / total) * 100 : 0;
 
   return (
-    <ChartCard title="Pipeline by stage" table={table} bare action={
-      <Link to="/pipeline" className={styles.open}>
-        Open pipeline
-      </Link>
-    }>
+    <ChartCard
+      title="Pipeline by stage"
+      table={table}
+      bare
+      action={
+        <Link to="/pipeline" className={styles.open}>
+          Open pipeline
+        </Link>
+      }
+    >
       <div className={styles.holder}>
         <Link to="/pipeline" className={styles.bar} aria-label="Open the pipeline">
           {stages.map((stage) => (

@@ -53,7 +53,9 @@ def _errors(status: int, errors: dict[str, str]) -> JSONResponse:
     return JSONResponse({"errors": errors}, status_code=status)
 
 
-def _validation_failed(request: Request, exception: RequestValidationError) -> JSONResponse:
+# Starlette types every handler as taking any exception; each is only called with the class it is added for.
+def _validation_failed(request: Request, exception: Exception) -> JSONResponse:
+    assert isinstance(exception, RequestValidationError)
     errors = {}
     for error in exception.errors():
         # The location starts with "body", "query" or "path"; a rule on the whole body has nothing after it.
@@ -62,11 +64,13 @@ def _validation_failed(request: Request, exception: RequestValidationError) -> J
     return _errors(422, errors)
 
 
-def _invalid(request: Request, exception: Invalid) -> JSONResponse:
+def _invalid(request: Request, exception: Exception) -> JSONResponse:
+    assert isinstance(exception, Invalid)
     return _errors(422, {exception.field: exception.message})
 
 
-def _not_found(request: Request, exception: NotFound) -> JSONResponse:
+def _not_found(request: Request, exception: Exception) -> JSONResponse:
+    assert isinstance(exception, NotFound)
     return _errors(404, {"form": str(exception)})
 
 

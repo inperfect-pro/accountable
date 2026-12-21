@@ -1,7 +1,8 @@
 """Request and response models.
 
 In the update models a field left out stays as it is. A required field has a None
-default, which Pydantic does not check, but sending null is refused.
+default, which Pydantic does not check, but sending null is refused with the message
+a wrong value would get.
 """
 
 import re
@@ -42,6 +43,19 @@ Cents = Annotated[int, Field(ge=0), AfterValidator(_at_most_max)]
 Probability = Annotated[int, Field(ge=0, le=100)]
 
 
+def _refuse_null(message: str) -> BeforeValidator:
+    def check(value):
+        if value is None:
+            raise ValueError(message)
+        return value
+
+    return BeforeValidator(check)
+
+
+NotNull = _refuse_null("This field is required.")
+NotNullChoice = _refuse_null("Choose one of the options.")
+
+
 class OrganizationCreate(BaseModel):
     name: Required
     website: Text = None
@@ -49,8 +63,11 @@ class OrganizationCreate(BaseModel):
     notes: Text = None
 
 
-class OrganizationUpdate(OrganizationCreate):
-    name: Required = None
+class OrganizationUpdate(BaseModel):
+    name: Annotated[Required | None, NotNull] = None
+    website: Text = None
+    industry: Text = None
+    notes: Text = None
 
 
 class Organization(BaseModel):
@@ -75,9 +92,13 @@ class ContactCreate(BaseModel):
     status: ContactStatus = "lead"
 
 
-class ContactUpdate(ContactCreate):
-    name: Required = None
-    status: ContactStatus = None
+class ContactUpdate(BaseModel):
+    name: Annotated[Required | None, NotNull] = None
+    email: Email = None
+    phone: Text = None
+    job_title: Text = None
+    organization_id: int | None = None
+    status: Annotated[ContactStatus | None, NotNullChoice] = None
 
 
 class Contact(BaseModel):
@@ -104,13 +125,13 @@ class DealCreate(BaseModel):
 
 
 class DealUpdate(BaseModel):
-    name: Required = None
+    name: Annotated[Required | None, NotNull] = None
     organization_id: int | None = None
     contact_id: int | None = None
-    stage: Stage = None
-    value_cents: Cents = None
-    probability: Probability = None
-    close_date: date = None
+    stage: Annotated[Stage | None, NotNullChoice] = None
+    value_cents: Annotated[Cents | None, NotNull] = None
+    probability: Annotated[Probability | None, NotNull] = None
+    close_date: Annotated[date | None, NotNull] = None
 
 
 class Deal(BaseModel):
@@ -164,11 +185,11 @@ class ActivityCreate(BaseModel):
 
 
 class ActivityUpdate(BaseModel):
-    type: ActivityType = None
-    description: Required = None
-    happened_at: datetime = None
+    type: Annotated[ActivityType | None, NotNullChoice] = None
+    description: Annotated[Required | None, NotNull] = None
+    happened_at: Annotated[datetime | None, NotNull] = None
     follow_up_date: date | None = None
-    done: bool = None
+    done: Annotated[bool | None, NotNull] = None
 
 
 class RecordLink(BaseModel):

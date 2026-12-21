@@ -20,8 +20,9 @@ const entry = (id: number, type: "note" | "call", description: string): Activity
 
 test("a delete that failed leaves no message on the next delete dialog", async () => {
   // The server, at the network boundary: the first entry was deleted elsewhere.
-  vi.stubGlobal("fetch", async () =>
-    new Response(JSON.stringify({ errors: { form: "This activity no longer exists." } }), { status: 404 }),
+  vi.stubGlobal(
+    "fetch",
+    async () => new Response(JSON.stringify({ errors: { form: "This activity no longer exists." } }), { status: 404 }),
   );
   const user = userEvent.setup();
   render(

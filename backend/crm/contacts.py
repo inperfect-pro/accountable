@@ -1,10 +1,10 @@
 from fastapi import APIRouter
-from sqlalchemy import Connection, case, delete, func, insert, select, update
+from sqlalchemy import Connection, case, delete, func, select, update
 
 from backend import clock
 from backend.crm import schemas
 from backend.crm.tables import CONTACT_STATUSES, activities, contacts, deals, organizations
-from backend.db import Db, exists
+from backend.db import Db, exists, insert_row
 from backend.errors import Invalid, NotFound
 from backend.listing import Listing, ListParams, list_page
 
@@ -60,7 +60,7 @@ def create_contact(connection: Connection, data: schemas.ContactCreate) -> dict:
     now = clock.now()
     values = data.model_dump() | {"created_at": now, "updated_at": now}
     _check_organization(connection, values)
-    new_id = connection.execute(insert(contacts).values(values)).inserted_primary_key[0]
+    new_id = insert_row(connection, contacts, values)
     return get_contact(connection, new_id)
 
 

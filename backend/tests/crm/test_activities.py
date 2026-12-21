@@ -12,7 +12,12 @@ def test_log_on_a_contact_or_a_deal(create, kind):
     on_contact = create.activity(type=kind, contact_id=contact["id"])
     on_deal = create.activity(type=kind, deal_id=deal["id"], follow_up_date="2026-06-20")
 
-    assert on_contact["record"] == {"kind": "contact", "id": contact["id"], "name": "Sam Okafor", "organization_name": None}
+    assert on_contact["record"] == {
+        "kind": "contact",
+        "id": contact["id"],
+        "name": "Sam Okafor",
+        "organization_name": None,
+    }
     assert on_contact["happened_at"] == "2026-06-15T12:00:00Z"
     assert (on_deal["record"]["kind"], on_deal["follow_up_date"], on_deal["done"]) == ("deal", "2026-06-20", False)
 
@@ -79,7 +84,10 @@ def test_a_stage_change_cannot_be_made_edited_or_deleted_by_hand(client, create)
     with client.app.state.engine.connect() as connection:
         entry = connection.scalar(select(activities.c.id).where(activities.c.type == "stage_change"))
 
-    for response in [client.patch(f"/api/activities/{entry}", json={"description": "B"}), client.delete(f"/api/activities/{entry}")]:
+    for response in [
+        client.patch(f"/api/activities/{entry}", json={"description": "B"}),
+        client.delete(f"/api/activities/{entry}"),
+    ]:
         assert response.status_code == 422
         assert response.json() == {"errors": {"form": "Stage changes can't be edited or deleted."}}
 
@@ -113,7 +121,10 @@ def test_a_contacts_timeline_includes_the_deals_they_lead_newest_first(client, h
 
     assert texts(entries) == ["on deal", "on contact", "earliest"]
     assert entries[0]["record"] == {
-        "kind": "deal", "id": history["renewal"]["id"], "name": "Renewal", "organization_name": "Harbor Logistics"
+        "kind": "deal",
+        "id": history["renewal"]["id"],
+        "name": "Renewal",
+        "organization_name": "Harbor Logistics",
     }
     assert entries[1]["record"]["kind"] == "contact"
 

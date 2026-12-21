@@ -1,5 +1,7 @@
 def test_create_read_update_and_delete(client, create):
-    created = create.organization(name=" Northwind Ltd ", website="northwind.example", industry="Retail", notes="Met at a fair.")
+    created = create.organization(
+        name=" Northwind Ltd ", website="northwind.example", industry="Retail", notes="Met at a fair."
+    )
     path = f"/api/organizations/{created['id']}"
 
     assert client.get(path).json() == created

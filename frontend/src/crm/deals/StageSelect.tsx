@@ -9,7 +9,12 @@ export function StageSelect({ value, disabled, onChange }: Props) {
   return (
     <span className={styles.select}>
       <StageDot stage={value} />
-      <select aria-label="Stage" value={value} disabled={disabled} onChange={(event) => onChange(event.target.value as Stage)}>
+      <select
+        aria-label="Stage"
+        value={value}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.value as Stage)}
+      >
         {STAGES.map((stage) => (
           <option key={stage} value={stage}>
             {STAGE_LABELS[stage]}

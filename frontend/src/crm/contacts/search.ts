@@ -12,8 +12,6 @@ export async function searchContacts(text: string, organizationId?: number) {
     id: contact.id,
     name: contact.name,
     hint: contact.organization_name,
-    organization: contact.organization_id
-      ? { id: contact.organization_id, name: contact.organization_name! }
-      : null,
+    organization: contact.organization_id ? { id: contact.organization_id, name: contact.organization_name! } : null,
   }));
 }

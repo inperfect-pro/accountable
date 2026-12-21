@@ -35,18 +35,21 @@ export function useListParams(defaultSort: string) {
     page,
     get: (name: string) => search.get(name),
     change,
-    sortBy: (column: string) =>
-      change({ sort: column, order: column === sort && order === "asc" ? "desc" : null }),
+    sortBy: (column: string) => change({ sort: column, order: column === sort && order === "asc" ? "desc" : null }),
   };
 }
 
-/** Deleting the last row of the last page leaves the page empty: go back one. */
+/**
+ * Deleting the last row of the last page leaves the page empty: go back one.
+ * While the page before loads, the list still shows the empty page as placeholder data, so wait for it.
+ */
 export function useLastPageGuard(
-  data: { items: unknown[]; total: number } | undefined,
+  list: { data?: { items: unknown[]; total: number }; isPlaceholderData: boolean },
   page: number,
   change: (values: Record<string, number>) => void,
 ) {
+  const { data, isPlaceholderData } = list;
   useEffect(() => {
-    if (data && data.items.length === 0 && data.total > 0 && page > 1) change({ page: page - 1 });
-  }, [data, page, change]);
+    if (data && !isPlaceholderData && data.items.length === 0 && data.total > 0 && page > 1) change({ page: page - 1 });
+  }, [data, isPlaceholderData, page, change]);
 }

@@ -75,8 +75,12 @@ test("the contact page shows their organization, deals and a timeline with their
   await page.goto("/contacts?q=Priya");
   await row(page, "Priya Raman").getByRole("link", { name: "Priya Raman" }).click();
 
-  await expect(page.getByRole("region", { name: "Details" }).getByRole("link", { name: "Harbor Logistics" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Deals" }).getByRole("link", { name: "Warehouse renewal" })).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Details" }).getByRole("link", { name: "Harbor Logistics" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Deals" }).getByRole("link", { name: "Warehouse renewal" }),
+  ).toBeVisible();
   const timeline = page.getByRole("list", { name: "Timeline" });
   await expect(timeline).toContainText("Call back about renewal terms");
   await expect(timeline).toContainText("Moved from Proposal to Negotiation"); // from their deal

@@ -24,9 +24,9 @@ test("done ones and activities without a follow-up are left out", () => {
 
   const groups = groupFollowUps(entries, today);
 
-  expect(Object.fromEntries(Object.entries(groups).map(([name, items]) => [name, items.map((item) => item.id)]))).toEqual(
-    { overdue: [3], today: [4], next_7_days: [5] },
-  );
+  expect(
+    Object.fromEntries(Object.entries(groups).map(([name, items]) => [name, items.map((item) => item.id)])),
+  ).toEqual({ overdue: [3], today: [4], next_7_days: [5] });
 });
 
 test.each([

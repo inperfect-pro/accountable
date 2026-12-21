@@ -14,7 +14,14 @@ function open(path: string) {
   render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/deals/:id" element={<RecordRoute><p>The deal</p></RecordRoute>} />
+        <Route
+          path="/deals/:id"
+          element={
+            <RecordRoute>
+              <p>The deal</p>
+            </RecordRoute>
+          }
+        />
       </Routes>
     </MemoryRouter>,
   );

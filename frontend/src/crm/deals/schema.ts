@@ -16,7 +16,8 @@ export const dealSchema = z
     value: z.string().transform((text, context) => {
       const cents = parseDollars(text);
       if (cents === null) {
-        const message = text.trim() === "" ? "This field is required." : "Enter an amount of 0 or more, such as 12,500.";
+        const message =
+          text.trim() === "" ? "This field is required." : "Enter an amount of 0 or more, such as 12,500.";
         context.addIssue({ code: "custom", message });
         return z.NEVER;
       }

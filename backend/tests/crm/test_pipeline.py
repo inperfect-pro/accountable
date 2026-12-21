@@ -1,3 +1,5 @@
+import itertools
+
 import pytest
 
 
@@ -56,10 +58,8 @@ def test_40_drops_into_the_same_gap_keep_the_order(client, create):
         expected_middle.insert(0, card["name"])
 
     assert column(client, "new") == ["top", *expected_middle, "bottom"]
-    positions = sorted(
-        deal["position"] for deal in client.get("/api/deals", params={"page_size": 100}).json()["items"]
-    )
-    assert min(second - first for first, second in zip(positions, positions[1:])) >= 0.000001
+    positions = sorted(deal["position"] for deal in client.get("/api/deals", params={"page_size": 100}).json()["items"])
+    assert min(second - first for first, second in itertools.pairwise(positions)) >= 0.000001
 
 
 @pytest.mark.parametrize("side", ["before", "after"])

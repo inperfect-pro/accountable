@@ -22,8 +22,9 @@ const followUp: Activity = {
 
 test("a follow-up that can't be marked done says so", async () => {
   // The server, at the network boundary: the follow-up was deleted elsewhere.
-  vi.stubGlobal("fetch", async () =>
-    new Response(JSON.stringify({ errors: { form: "This activity no longer exists." } }), { status: 404 }),
+  vi.stubGlobal(
+    "fetch",
+    async () => new Response(JSON.stringify({ errors: { form: "This activity no longer exists." } }), { status: 404 }),
   );
   const user = userEvent.setup();
   render(

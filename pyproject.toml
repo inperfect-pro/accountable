@@ -10,9 +10,32 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest", "httpx2"]
+dev = [
+    "pytest",
+    "httpx2",
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
+    "pytest-cov>=7.1.0",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]
 pythonpath = ["."]
 addopts = "--import-mode=importlib"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+# Ruff's default rules, plus C901: at most 15 paths through a function.
+extend-select = ["C901"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.coverage.run]
+source = ["backend"]
+omit = ["backend/tests/*"]
+
+[tool.coverage.report]
+fail_under = 80

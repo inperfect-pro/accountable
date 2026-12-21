@@ -25,7 +25,10 @@ export function WonLostBars({ months }: { months: Month[] }) {
     columns: ["Month", "Won", "Lost"],
     rows: months.map((month) => [formatMonth(month.month, "long"), String(month.won), String(month.lost)]),
   };
-  const ticks = axisTicks(Math.max(...months.map((month) => Math.max(month.won, month.lost))), { whole: true, atLeast: 3 });
+  const ticks = axisTicks(Math.max(...months.map((month) => Math.max(month.won, month.lost))), {
+    whole: true,
+    atLeast: 3,
+  });
   const legend = (
     <span className={styles.legend}>
       <span>
@@ -41,9 +44,22 @@ export function WonLostBars({ months }: { months: Month[] }) {
 
   return (
     <ChartCard title="Deals won and lost" subtitle="By month, last 12 months" table={table} action={legend}>
-      <BarChart responsive data={months} style={{ width: "100%", height: 234 }} barGap={2} margin={{ top: 14, right: 8, bottom: 0, left: 0 }}>
+      <BarChart
+        responsive
+        data={months}
+        style={{ width: "100%", height: 234 }}
+        barGap={2}
+        margin={{ top: 14, right: 8, bottom: 0, left: 0 }}
+      >
         <CartesianGrid vertical={false} stroke="var(--gridline)" />
-        <XAxis dataKey="month" tickFormatter={(month) => formatMonth(month)} tickLine={false} axisLine={false} interval={0} tickMargin={6} />
+        <XAxis
+          dataKey="month"
+          tickFormatter={(month) => formatMonth(month)}
+          tickLine={false}
+          axisLine={false}
+          interval={0}
+          tickMargin={6}
+        />
         <YAxis domain={[0, ticks.at(-1)!]} ticks={ticks} tickLine={false} axisLine={false} width={32} />
         <Tooltip content={Point} cursor={{ fill: "var(--hover)" }} />
         <Bar dataKey="won" fill={STAGE_COLORS.won} radius={[4, 4, 0, 0]} maxBarSize={13} isAnimationActive={false} />

@@ -73,6 +73,10 @@ test("a card can be dragged on a crowded board", async ({ page }) => {
   await page.mouse.move(to.x + 40, to.y + 30, { steps: 10 });
   await page.waitForTimeout(250); // the cards make room
   await page.mouse.up();
-  await expect(cards("Qualified").locator("h3").filter({ hasText: new RegExp(`^${name}$`) })).toBeVisible();
+  await expect(
+    cards("Qualified")
+      .locator("h3")
+      .filter({ hasText: new RegExp(`^${name}$`) }),
+  ).toBeVisible();
   console.log(`Drag on a crowded column: ${Date.now() - start} ms`);
 });

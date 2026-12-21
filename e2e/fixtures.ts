@@ -1,16 +1,17 @@
-import { test as base, expect } from "@playwright/test";
+import { test as base, expect, type Page } from "@playwright/test";
 import { execSync } from "node:child_process";
 import { E2E_DATABASE_URL } from "./settings";
+
+const expectedByPage = new WeakMap<Page, RegExp[]>();
 
 /**
  * Every test fails on a console error, a page error or a request that leaves this computer.
  * A test that causes an error on purpose lists it in `expectedErrors`.
  */
 export const test = base.extend<{ expectedErrors: RegExp[] }>({
-  expectedErrors: async ({}, use) => {
-    await use([]);
-  },
-  page: async ({ page, context, expectedErrors }, use) => {
+  page: async ({ page, context }, use) => {
+    const expectedErrors: RegExp[] = [];
+    expectedByPage.set(page, expectedErrors);
     const problems: string[] = [];
     page.on("console", (message) => {
       if (message.type() === "error") problems.push(`console: ${message.text()} ${message.location().url}`);
@@ -25,11 +26,18 @@ export const test = base.extend<{ expectedErrors: RegExp[] }>({
     await use(page);
     expect(problems.filter((problem) => !expectedErrors.some((pattern) => pattern.test(problem)))).toEqual([]);
   },
+  // Belongs to the page, which checks it once the test is over.
+  expectedErrors: async ({ page }, use) => {
+    await use(expectedByPage.get(page)!);
+  },
 });
 
 /** Puts the sample data back, with the same command a user runs. */
 export function resetData({ databaseUrl = E2E_DATABASE_URL, large = false } = {}) {
-  execSync(large ? "npm run seed -- --large" : "npm run seed", { env: { ...process.env, DATABASE_URL: databaseUrl }, stdio: "pipe" });
+  execSync(large ? "npm run seed -- --large" : "npm run seed", {
+    env: { ...process.env, DATABASE_URL: databaseUrl },
+    stdio: "pipe",
+  });
 }
 
 export { expect };

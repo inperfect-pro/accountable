@@ -44,9 +44,7 @@ def _position_of(connection: Connection, deal_id: int | None, stage: str, moving
 
 def _renumber(connection: Connection, stage: str, moving_id: int) -> None:
     query = (
-        select(deals.c.id)
-        .where(deals.c.stage == stage, deals.c.id != moving_id)
-        .order_by(deals.c.position, deals.c.id)
+        select(deals.c.id).where(deals.c.stage == stage, deals.c.id != moving_id).order_by(deals.c.position, deals.c.id)
     )
     for number, deal_id in enumerate(connection.scalars(query).all()):
         connection.execute(update(deals).where(deals.c.id == deal_id).values(position=number * POSITION_STEP))
@@ -62,9 +60,7 @@ def _between(above: float | None, below: float | None) -> float:
     return 0
 
 
-def move_deal(
-    connection: Connection, deal_id: int, move: schemas.DealMove, *, at: datetime | None = None
-) -> dict:
+def move_deal(connection: Connection, deal_id: int, move: schemas.DealMove, *, at: datetime | None = None) -> dict:
     deal = get_deal(connection, deal_id)
 
     def neighbours():

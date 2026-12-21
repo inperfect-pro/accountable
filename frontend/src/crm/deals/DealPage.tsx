@@ -50,7 +50,10 @@ export function DealPage() {
                     <Link to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</Link>
                   ),
                 ],
-                ["Main contact", deal.contact_id && <Link to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</Link>],
+                [
+                  "Main contact",
+                  deal.contact_id && <Link to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</Link>,
+                ],
                 [
                   "Stage",
                   <StageSelect

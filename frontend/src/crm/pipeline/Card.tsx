@@ -16,18 +16,23 @@ export const Card = memo(function Card({ deal, index, held, onOpen }: Props) {
   return (
     <Draggable draggableId={String(deal.id)} index={index}>
       {(drag, snapshot) => (
-        <article
+        // The whole card is the drag handle, and a button that opens the deal.
+        <div
+          role="button"
+          tabIndex={0}
           ref={drag.innerRef}
           {...drag.draggableProps}
           {...drag.dragHandleProps}
-          style={held ? { ...drag.draggableProps.style, transform: `translate(0px, ${held}px)` } : drag.draggableProps.style}
+          style={
+            held ? { ...drag.draggableProps.style, transform: `translate(0px, ${held}px)` } : drag.draggableProps.style
+          }
           className={styles.holder}
           onClick={() => onOpen(deal.id)}
           // During a keyboard drag the library claims Enter, which then doesn't open the deal.
           onKeyDown={(event) => event.key === "Enter" && !event.defaultPrevented && onOpen(deal.id)}
         >
           {/* The inner box tilts: the outer one is positioned by the library. */}
-          <div
+          <article
             className={[
               styles.card,
               snapshot.isDragging && !snapshot.isDropAnimating ? styles.lifted : "",
@@ -49,8 +54,8 @@ export const Card = memo(function Card({ deal, index, held, onOpen }: Props) {
                 </span>
               )}
             </div>
-          </div>
-        </article>
+          </article>
+        </div>
       )}
     </Draggable>
   );

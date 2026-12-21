@@ -2,32 +2,36 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { EntityPicker } from "../../components/EntityPicker";
-import { Field, FormActions, FormRow, showServerErrors } from "../../components/Form";
+import { FormActions, FormRow, Input, Select, showServerErrors, TextArea } from "../../components/Form";
 import { SlideOver } from "../../components/SlideOver";
 import { toLocalDateTime } from "../../lib/dates";
 import { type Activity, TYPE_LABELS, useSaveActivity } from "./api";
 import { searchRecords } from "./search";
 import { ACTIVITY_TYPES, type ActivityData, type ActivityFields, activitySchema } from "./schema";
 
+type Fixed = { kind: "contact" | "deal"; id: number; name: string };
+
 type Props = {
   /** The contact or deal of the page the form is opened on. Without one, the form asks. */
-  record?: { kind: "contact" | "deal"; id: number; name: string };
+  record?: Fixed;
   activity?: Activity;
   onClose: () => void;
 };
+
+const defaults = (activity: Activity | undefined, fixed: Fixed | undefined): ActivityFields => ({
+  record: fixed ? { kind: fixed.kind, id: fixed.id, name: fixed.name } : null,
+  type: activity && activity.type !== "stage_change" ? activity.type : "note",
+  description: activity?.description ?? "",
+  happened_at: toLocalDateTime(activity?.happened_at ?? new Date().toISOString()),
+  follow_up_date: activity?.follow_up_date ?? "",
+});
 
 export function ActivityForm({ record, activity, onClose }: Props) {
   const save = useSaveActivity(activity?.id);
   const fixed = activity?.record ?? record;
   const form = useForm<ActivityFields, unknown, ActivityData>({
     resolver: zodResolver(activitySchema),
-    defaultValues: {
-      record: fixed ? { kind: fixed.kind, id: fixed.id, name: fixed.name } : null,
-      type: activity && activity.type !== "stage_change" ? activity.type : "note",
-      description: activity?.description ?? "",
-      happened_at: toLocalDateTime(activity?.happened_at ?? new Date().toISOString()),
-      follow_up_date: activity?.follow_up_date ?? "",
-    },
+    defaultValues: defaults(activity, fixed),
   });
   const { errors } = form.formState;
 
@@ -64,27 +68,11 @@ export function ActivityForm({ record, activity, onClose }: Props) {
           />
         )}
         <FormRow>
-          <Field label="Type" error={errors.type?.message}>
-            {(input) => (
-              <select {...input} {...form.register("type")}>
-                {ACTIVITY_TYPES.map((type) => (
-                  <option key={type} value={type}>
-                    {TYPE_LABELS[type]}
-                  </option>
-                ))}
-              </select>
-            )}
-          </Field>
-          <Field label="When" error={errors.happened_at?.message}>
-            {(input) => <input {...input} type="datetime-local" className="num" {...form.register("happened_at")} />}
-          </Field>
+          <Select form={form} name="type" label="Type" options={ACTIVITY_TYPES} labels={TYPE_LABELS} />
+          <Input form={form} name="happened_at" label="When" type="datetime-local" className="num" />
         </FormRow>
-        <Field label="Description" error={errors.description?.message}>
-          {(input) => <textarea {...input} {...form.register("description")} />}
-        </Field>
-        <Field label="Follow-up date" error={errors.follow_up_date?.message}>
-          {(input) => <input {...input} type="date" className="num" {...form.register("follow_up_date")} />}
-        </Field>
+        <TextArea form={form} name="description" label="Description" />
+        <Input form={form} name="follow_up_date" label="Follow-up date" type="date" className="num" />
         <FormActions error={errors.root?.message} saving={form.formState.isSubmitting} onCancel={onClose} />
       </form>
     </SlideOver>

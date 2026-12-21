@@ -1,5 +1,5 @@
-import { type ReactNode, useId } from "react";
-import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
+import { type ChangeEvent, type InputHTMLAttributes, type ReactNode, useId } from "react";
+import type { FieldValues, Path, UseFormReturn, UseFormSetError } from "react-hook-form";
 import { ApiError } from "../api/client";
 import styles from "./Form.module.css";
 
@@ -26,6 +26,68 @@ export function Field({ label, error, children }: FieldProps) {
         </span>
       )}
     </div>
+  );
+}
+
+/** A field of `form`, by its name: it shows the field's error from the form's state. */
+type Registered<Values extends FieldValues, Output> = {
+  form: UseFormReturn<Values, unknown, Output>;
+  name: Path<Values>;
+  label: string;
+};
+
+const errorOf = <Values extends FieldValues, Output>(
+  form: UseFormReturn<Values, unknown, Output>,
+  name: Path<Values>,
+) => form.getFieldState(name, form.formState).error?.message;
+
+export function Input<Values extends FieldValues, Output>({
+  form,
+  name,
+  label,
+  ...attributes
+}: Registered<Values, Output> & Omit<InputHTMLAttributes<HTMLInputElement>, keyof Registered<Values, Output>>) {
+  return (
+    <Field label={label} error={errorOf(form, name)}>
+      {(input) => <input {...input} {...attributes} {...form.register(name)} />}
+    </Field>
+  );
+}
+
+export function TextArea<Values extends FieldValues, Output>({ form, name, label }: Registered<Values, Output>) {
+  return (
+    <Field label={label} error={errorOf(form, name)}>
+      {(input) => <textarea {...input} {...form.register(name)} />}
+    </Field>
+  );
+}
+
+type SelectProps<Values extends FieldValues, Output, Option extends string> = Registered<Values, Output> & {
+  options: readonly Option[];
+  labels: Record<Option, string>;
+  onChange?: (event: ChangeEvent<HTMLSelectElement>) => void;
+};
+
+export function Select<Values extends FieldValues, Output, Option extends string>({
+  form,
+  name,
+  label,
+  options,
+  labels,
+  onChange,
+}: SelectProps<Values, Output, Option>) {
+  return (
+    <Field label={label} error={errorOf(form, name)}>
+      {(input) => (
+        <select {...input} {...form.register(name, { onChange })}>
+          {options.map((option) => (
+            <option key={option} value={option}>
+              {labels[option]}
+            </option>
+          ))}
+        </select>
+      )}
+    </Field>
   );
 }
 

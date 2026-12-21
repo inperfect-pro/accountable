@@ -1,13 +1,13 @@
 from datetime import date, datetime
 
 from fastapi import APIRouter
-from sqlalchemy import Connection, case, delete, func, insert, select, update
+from sqlalchemy import Connection, case, delete, func, select, update
 
 from backend import clock
 from backend.crm import schemas
 from backend.crm.activities import log_stage_change
 from backend.crm.tables import STAGES, activities, contacts, deals, organizations
-from backend.db import Db, exists
+from backend.db import Db, exists, insert_row
 from backend.errors import Invalid, NotFound
 from backend.listing import Listing, ListParams, list_page
 
@@ -119,13 +119,11 @@ def create_deal(connection: Connection, data: schemas.DealCreate, *, at: datetim
     if values["probability"] is None:
         values["probability"] = PROBABILITY[data.stage]
     values["position"] = top_position(connection, data.stage)
-    new_id = connection.execute(insert(deals).values(values)).inserted_primary_key[0]
+    new_id = insert_row(connection, deals, values)
     return get_deal(connection, new_id)
 
 
-def update_deal(
-    connection: Connection, deal_id: int, data: schemas.DealUpdate, *, at: datetime | None = None
-) -> dict:
+def update_deal(connection: Connection, deal_id: int, data: schemas.DealUpdate, *, at: datetime | None = None) -> dict:
     deal = get_deal(connection, deal_id)
     values = data.model_dump(exclude_unset=True)
     _check_links(connection, values)

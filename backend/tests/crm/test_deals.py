@@ -18,10 +18,15 @@ def stage_changes(client, deal):
     from backend.crm.tables import activities
 
     with client.app.state.engine.connect() as connection:
-        rows = connection.execute(
-            select(activities).where(activities.c.deal_id == deal["id"], activities.c.type == "stage_change")
-            .order_by(activities.c.id)
-        ).mappings().all()
+        rows = (
+            connection.execute(
+                select(activities)
+                .where(activities.c.deal_id == deal["id"], activities.c.type == "stage_change")
+                .order_by(activities.c.id)
+            )
+            .mappings()
+            .all()
+        )
     return [(row["from_stage"], row["to_stage"], row["description"]) for row in rows]
 
 
@@ -29,8 +34,11 @@ def test_create_read_update_and_delete(client, create):
     organization = create.organization(name="Atlas Dental")
     contact = create.contact(name="Priya Raman")
     created = create.deal(
-        name="Expansion", organization_id=organization["id"], contact_id=contact["id"],
-        value_cents=72_000_50, close_date="2027-01-15",
+        name="Expansion",
+        organization_id=organization["id"],
+        contact_id=contact["id"],
+        value_cents=72_000_50,
+        close_date="2027-01-15",
     )
 
     assert get(client, created) == created

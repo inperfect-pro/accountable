@@ -18,7 +18,7 @@ export function ContactPage() {
   const { data: contact, error } = useContact(id);
   const [dealPage, setDealPage] = usePanelPage(id);
   const deals = useDeals({ contact_id: id, page: dealPage });
-  useLastPageGuard(deals.data, dealPage, ({ page }) => setDealPage(page));
+  useLastPageGuard(deals, dealPage, ({ page }) => setDealPage(page));
   const timeline = useTimeline("contacts", id);
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);

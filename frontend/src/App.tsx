@@ -29,11 +29,32 @@ export function App() {
         <Route path="/" element={<DashboardPage />} />
         <Route path="/pipeline" element={<PipelinePage />} />
         <Route path="/deals" element={<DealsPage />} />
-        <Route path="/deals/:id" element={<RecordRoute><DealPage /></RecordRoute>} />
+        <Route
+          path="/deals/:id"
+          element={
+            <RecordRoute>
+              <DealPage />
+            </RecordRoute>
+          }
+        />
         <Route path="/contacts" element={<ContactsPage />} />
-        <Route path="/contacts/:id" element={<RecordRoute><ContactPage /></RecordRoute>} />
+        <Route
+          path="/contacts/:id"
+          element={
+            <RecordRoute>
+              <ContactPage />
+            </RecordRoute>
+          }
+        />
         <Route path="/organizations" element={<OrganizationsPage />} />
-        <Route path="/organizations/:id" element={<RecordRoute><OrganizationPage /></RecordRoute>} />
+        <Route
+          path="/organizations/:id"
+          element={
+            <RecordRoute>
+              <OrganizationPage />
+            </RecordRoute>
+          }
+        />
         <Route path="*" element={<Placeholder title="Page not found" />} />
       </Routes>
     </AppShell>

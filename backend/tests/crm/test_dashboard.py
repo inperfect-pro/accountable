@@ -102,8 +102,18 @@ def test_twelve_months_with_zeros_for_empty_ones(client, deals):
     months = dashboard(client)["months"]
 
     assert [month["month"] for month in months] == [
-        "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12",
-        "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06",
+        "2025-07",
+        "2025-08",
+        "2025-09",
+        "2025-10",
+        "2025-11",
+        "2025-12",
+        "2026-01",
+        "2026-02",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
     ]
     by_month = {month["month"]: (month["revenue_cents"], month["won"], month["lost"]) for month in months}
     assert by_month["2025-07"] == (dollars(1_600), 1, 0)
@@ -142,8 +152,11 @@ def test_an_empty_database_has_an_empty_funnel(client):
 def test_follow_ups_are_grouped_by_day_without_done_ones(client, create):
     contact = create.contact()
     for name, day in [
-        ("yesterday", "2026-06-14"), ("today", "2026-06-15"), ("tomorrow", "2026-06-16"),
-        ("day 7", "2026-06-22"), ("day 8", "2026-06-23"),
+        ("yesterday", "2026-06-14"),
+        ("today", "2026-06-15"),
+        ("tomorrow", "2026-06-16"),
+        ("day 7", "2026-06-22"),
+        ("day 8", "2026-06-23"),
     ]:
         create.activity(contact_id=contact["id"], description=name, follow_up_date=day)
     create.activity(contact_id=contact["id"], description="done", follow_up_date="2026-06-14", done=True)

@@ -33,8 +33,9 @@ const columns: Column<Organization>[] = [
 export function OrganizationsPage() {
   const list = useListParams("name");
   const { q, sort, order, page } = list;
-  const { data, error } = useOrganizations({ q, sort, order, page });
-  useLastPageGuard(data, page, list.change);
+  const rows = useOrganizations({ q, sort, order, page });
+  const { data, error } = rows;
+  useLastPageGuard(rows, page, list.change);
   const navigate = useNavigate();
   const [editing, setEditing] = useState<Organization | "new">();
   const [deleting, setDeleting] = useState<Organization>();

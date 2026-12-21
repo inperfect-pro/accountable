@@ -6,9 +6,18 @@ let id = 0;
 function card(name: string, stage: Stage, value: number, probability: number): Card {
   id += 1;
   return {
-    id, name, stage, probability, value_cents: value * 100, expected_cents: value * probability,
-    close_date: "2026-09-01", organization_id: null, organization_name: null,
-    contact_id: null, contact_name: null, position: id,
+    id,
+    name,
+    stage,
+    probability,
+    value_cents: value * 100,
+    expected_cents: value * probability,
+    close_date: "2026-09-01",
+    organization_id: null,
+    organization_name: null,
+    contact_id: null,
+    contact_name: null,
+    position: id,
   };
 }
 
@@ -30,7 +39,8 @@ const board: Board = {
   ],
 };
 
-const names = (of: Board, stage: Stage) => of.columns.find((column) => column.stage === stage)!.deals.map((d) => d.name);
+const names = (of: Board, stage: Stage) =>
+  of.columns.find((column) => column.stage === stage)!.deals.map((d) => d.name);
 
 test("open totals and expected revenue leave out Won and Lost", () => {
   expect(totals(board).open).toEqual({ count: 4, value_cents: 10_000_00, expected_cents: 1_900_00 });

@@ -14,13 +14,28 @@
     "dev:web": "npm run dev --workspace frontend",
     "seed": "uv run python -m backend.seed",
     "test": "npm run test:api && npm run test:web && npm run test:e2e",
-    "test:api": "uv run pytest",
-    "test:web": "npm run test --workspace frontend",
-    "test:e2e": "playwright test"
+    "test:api": "uv run pytest --cov",
+    "test:web": "npm run test --workspace frontend -- --coverage",
+    "test:e2e": "playwright test",
+    "format": "prettier --write frontend/src frontend/vite.config.ts e2e playwright.config.ts eslint.config.mjs && uv run ruff format backend",
+    "format:check": "prettier --check frontend/src frontend/vite.config.ts e2e playwright.config.ts eslint.config.mjs && uv run ruff format --check backend",
+    "lint": "eslint && uv run ruff check backend",
+    "types": "npm run types --workspace frontend && uv run ty check backend",
+    "secrets": "gitleaks git --no-banner --redact && gitleaks dir . --no-banner --redact",
+    "check:quick": "npm run format:check && npm run lint && npm run types && npm run secrets && npm run test:api && npm run test:web",
+    "check": "npm run check:quick && npm run test:e2e"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
-    "concurrently": "^10.1.0"
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-jsx-a11y-x": "^0.2.1",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0"
   }
 }

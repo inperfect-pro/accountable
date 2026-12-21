@@ -6,7 +6,8 @@ test.beforeEach(() => resetData());
 
 const column = (page: Page, stage: string) => page.getByRole("region", { name: stage, exact: true });
 const names = (page: Page, stage: string) => column(page, stage).locator("h3");
-const card = (page: Page, name: string) => page.locator("article").filter({ has: page.getByText(name, { exact: true }) });
+const card = (page: Page, name: string) =>
+  page.getByRole("button").filter({ has: page.getByText(name, { exact: true }) });
 const figure = (page: Page, name: string) => page.getByRole("group", { name }).locator("b");
 
 /** Drags a card with the mouse and drops it just above `before`, or into the empty part of a column. */
@@ -50,7 +51,13 @@ test("a card stays where it is dropped, in another column and in its own", async
 
   let response = saved(page);
   await drag(page, "Asset library", card(page, "Claims dashboard"));
-  const negotiation = ["Fleet tracking rollout", "Asset library", "Claims dashboard", "Warehouse renewal", "Studio management suite"];
+  const negotiation = [
+    "Fleet tracking rollout",
+    "Asset library",
+    "Claims dashboard",
+    "Warehouse renewal",
+    "Studio management suite",
+  ];
   await expect(names(page, "Negotiation")).toHaveText(negotiation);
   await response;
   await page.reload();
@@ -118,7 +125,10 @@ test("Won and Lost show only deals closed in the last 30 days", async ({ page, r
   }
 
   await page.goto("/pipeline");
-  for (const [stage, label] of [["won", "Won"], ["lost", "Lost"]]) {
+  for (const [stage, label] of [
+    ["won", "Won"],
+    ["lost", "Lost"],
+  ]) {
     await expect(column(page, label).locator("header")).toContainText("Last 30 days");
     await expect(column(page, label)).toContainText(`${stage} 20 days ago`);
     await expect(column(page, label)).not.toContainText(`${stage} 45 days ago`);

@@ -8,7 +8,13 @@ test("the Table toggle shows the chart's numbers", async () => {
   render(
     <ChartCard
       title="Revenue won"
-      table={{ columns: ["Month", "Revenue"], rows: [["May 2026", "$1,200"], ["June 2026", "$300"]] }}
+      table={{
+        columns: ["Month", "Revenue"],
+        rows: [
+          ["May 2026", "$1,200"],
+          ["June 2026", "$300"],
+        ],
+      }}
     >
       <div>the chart</div>
     </ChartCard>,

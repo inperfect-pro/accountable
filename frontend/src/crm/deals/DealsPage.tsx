@@ -28,7 +28,8 @@ const columns: Column<Deal>[] = [
   {
     key: "organization_name",
     title: "Organization",
-    cell: (row) => row.organization_id && <Link to={`/organizations/${row.organization_id}`}>{row.organization_name}</Link>,
+    cell: (row) =>
+      row.organization_id && <Link to={`/organizations/${row.organization_id}`}>{row.organization_name}</Link>,
   },
   {
     key: "contact_name",
@@ -45,8 +46,9 @@ const columns: Column<Deal>[] = [
 export function DealsPage() {
   const list = useListParams("close_date");
   const { q, sort, order, page } = list;
-  const { data, error } = useDeals({ q, sort, order, page });
-  useLastPageGuard(data, page, list.change);
+  const rows = useDeals({ q, sort, order, page });
+  const { data, error } = rows;
+  useLastPageGuard(rows, page, list.change);
   const navigate = useNavigate();
   const [editing, setEditing] = useState<Deal | "new">();
   const [deleting, setDeleting] = useState<Deal>();

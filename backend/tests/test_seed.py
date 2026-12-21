@@ -1,3 +1,4 @@
+import itertools
 from collections import Counter
 from datetime import timedelta
 
@@ -30,7 +31,9 @@ def test_the_sample_counts_and_their_mix(engine):
     assert 110 <= counts["activities"] <= 130
     assert len({row["industry"] for row in rows(engine, select(organizations))}) >= 6
     assert Counter(row["status"] for row in rows(engine, select(contacts))) == {
-        "lead": 20, "qualified": 12, "customer": 13
+        "lead": 20,
+        "qualified": 12,
+        "customer": 13,
     }
 
     all_deals = rows(engine, select(deals))
@@ -47,8 +50,7 @@ def test_the_sample_counts_and_their_mix(engine):
     assert all(200_000 <= deal["value_cents"] <= 12_000_000 for deal in all_deals)
 
     due = [
-        row["follow_up_date"] for row in rows(engine, select(activities))
-        if row["follow_up_date"] and not row["done"]
+        row["follow_up_date"] for row in rows(engine, select(activities)) if row["follow_up_date"] and not row["done"]
     ]
     assert sum(day < TODAY for day in due) == 4
     assert sum(TODAY <= day <= TODAY + timedelta(days=7) for day in due) == 6
@@ -56,7 +58,12 @@ def test_the_sample_counts_and_their_mix(engine):
 
 def test_every_deal_past_new_has_a_history_that_leads_to_its_stage(engine):
     seed.reset(engine)
-    changes = rows(engine, select(activities).where(activities.c.type == "stage_change").order_by(activities.c.happened_at, activities.c.id))
+    changes = rows(
+        engine,
+        select(activities)
+        .where(activities.c.type == "stage_change")
+        .order_by(activities.c.happened_at, activities.c.id),
+    )
     created_later = 0
     lost_from = set()
 
@@ -67,7 +74,7 @@ def test_every_deal_past_new_has_a_history_that_leads_to_its_stage(engine):
             continue
         assert history, deal["name"]
         assert history[-1]["to_stage"] == deal["stage"], deal["name"]
-        for first, second in zip(history, history[1:]):
+        for first, second in itertools.pairwise(history):
             assert first["to_stage"] == second["from_stage"], deal["name"]
         assert all(deal["created_at"] <= change["happened_at"] <= NOW for change in history), deal["name"]
         if deal["stage"] in ("won", "lost"):
@@ -107,7 +114,9 @@ def test_the_large_data_set_has_its_counts_and_is_the_same_every_time(engine):
     assert [stages[stage] for stage in OPEN_STAGES] == [200] * 4
     with engine.connect() as connection:
         recent = connection.scalar(
-            select(func.count()).where(deals.c.stage.in_(["won", "lost"]), deals.c.close_date >= TODAY - timedelta(days=30))
+            select(func.count()).where(
+                deals.c.stage.in_(["won", "lost"]), deals.c.close_date >= TODAY - timedelta(days=30)
+            )
         )
         not_done = select(func.count()).where(activities.c.follow_up_date.is_not(None), activities.c.done.is_(False))
         assert 50 <= recent <= 70

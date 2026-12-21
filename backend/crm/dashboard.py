@@ -34,15 +34,15 @@ def _months_ending(today: date, count: int) -> list[str]:
 
 
 def _monthly(closed, today: date) -> list[dict]:
-    months = {month: {"month": month, "revenue_cents": 0, "won": 0, "lost": 0} for month in _months_ending(today, 12)}
+    months = {month: {"revenue_cents": 0, "won": 0, "lost": 0} for month in _months_ending(today, 12)}
     for deal in closed:
-        month = months.get(_month(deal.close_date))
-        if month is None:
+        totals = months.get(_month(deal.close_date))
+        if totals is None:
             continue
-        month[deal.stage] += 1
+        totals[deal.stage] += 1
         if deal.stage == "won":
-            month["revenue_cents"] += deal.value_cents
-    return list(months.values())
+            totals["revenue_cents"] += deal.value_cents
+    return [{"month": month} | totals for month, totals in months.items()]
 
 
 def _a_year_before(day: date) -> date:

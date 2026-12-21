@@ -1,0 +1,7 @@
+# gitleaks' default rules, plus one exception: the git-ignored .env holds local secrets and is never committed.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The git-ignored .env"
+paths = ['''(^|/)\.env$''']

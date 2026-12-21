@@ -22,8 +22,8 @@ export function OrganizationPage() {
   const [dealPage, setDealPage] = usePanelPage(id);
   const contacts = useContacts({ organization_id: id, page: contactPage });
   const deals = useDeals({ organization_id: id, page: dealPage });
-  useLastPageGuard(contacts.data, contactPage, ({ page }) => setContactPage(page));
-  useLastPageGuard(deals.data, dealPage, ({ page }) => setDealPage(page));
+  useLastPageGuard(contacts, contactPage, ({ page }) => setContactPage(page));
+  useLastPageGuard(deals, dealPage, ({ page }) => setDealPage(page));
   const timeline = useTimeline("organizations", id);
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);

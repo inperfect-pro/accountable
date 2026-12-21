@@ -18,7 +18,7 @@ def reset(engine: Engine, large: bool = False) -> dict[str, int]:
         # One line for each module.
         (crm_large_data if large else crm_sample_data).load(connection)
         return {
-            table.name: connection.scalar(select(func.count()).select_from(table))
+            table.name: connection.execute(select(func.count()).select_from(table)).scalar_one()
             for table in db.metadata.sorted_tables
         }
 

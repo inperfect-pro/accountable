@@ -27,7 +27,8 @@ const columns: Column<Contact>[] = [
   {
     key: "organization_name",
     title: "Organization",
-    cell: (row) => row.organization_id && <Link to={`/organizations/${row.organization_id}`}>{row.organization_name}</Link>,
+    cell: (row) =>
+      row.organization_id && <Link to={`/organizations/${row.organization_id}`}>{row.organization_name}</Link>,
   },
   { key: "job_title", title: "Job title", cell: (row) => row.job_title },
   { key: "email", title: "Email", cell: (row) => row.email },
@@ -39,8 +40,9 @@ export function ContactsPage() {
   const list = useListParams("name");
   const { q, sort, order, page } = list;
   const status = list.get("status") ?? "";
-  const { data, error } = useContacts({ q, sort, order, page, status });
-  useLastPageGuard(data, page, list.change);
+  const rows = useContacts({ q, sort, order, page, status });
+  const { data, error } = rows;
+  useLastPageGuard(rows, page, list.change);
   const navigate = useNavigate();
   const [editing, setEditing] = useState<Contact | "new">();
   const [deleting, setDeleting] = useState<Contact>();

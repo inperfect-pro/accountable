@@ -89,8 +89,18 @@ test("a close date typed after choosing Won stays when an open stage is chosen a
 
 test("reopening a deal that was already won keeps its close date", async () => {
   const won: Deal = {
-    id: 4, name: "Renewal", organization_id: null, organization_name: null, contact_id: null, contact_name: null,
-    stage: "won", value_cents: 500_000, probability: 100, expected_cents: 500_000, close_date: "2026-03-02", position: 0,
+    id: 4,
+    name: "Renewal",
+    organization_id: null,
+    organization_name: null,
+    contact_id: null,
+    contact_name: null,
+    stage: "won",
+    value_cents: 500_000,
+    probability: 100,
+    expected_cents: 500_000,
+    close_date: "2026-03-02",
+    position: 0,
   };
   const user = renderForm(won);
 

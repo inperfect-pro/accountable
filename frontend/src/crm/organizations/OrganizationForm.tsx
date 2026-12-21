@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { Field, FormActions, showServerErrors } from "../../components/Form";
+import { FormActions, Input, showServerErrors, TextArea } from "../../components/Form";
 import { SlideOver } from "../../components/SlideOver";
 import { type Organization, useSaveOrganization } from "./api";
 import { type OrganizationData, type OrganizationFields, organizationSchema } from "./schema";
@@ -35,18 +35,10 @@ export function OrganizationForm({ organization, onClose }: Props) {
   return (
     <SlideOver title={organization ? "Edit organization" : "New organization"} onClose={onClose}>
       <form onSubmit={submit} noValidate>
-        <Field label="Name" error={errors.name?.message}>
-          {(input) => <input {...input} {...form.register("name")} />}
-        </Field>
-        <Field label="Industry" error={errors.industry?.message}>
-          {(input) => <input {...input} {...form.register("industry")} />}
-        </Field>
-        <Field label="Website" error={errors.website?.message}>
-          {(input) => <input {...input} {...form.register("website")} />}
-        </Field>
-        <Field label="Notes" error={errors.notes?.message}>
-          {(input) => <textarea {...input} {...form.register("notes")} />}
-        </Field>
+        <Input form={form} name="name" label="Name" />
+        <Input form={form} name="industry" label="Industry" />
+        <Input form={form} name="website" label="Website" />
+        <TextArea form={form} name="notes" label="Notes" />
         <FormActions error={errors.root?.message} saving={form.formState.isSubmitting} onCancel={onClose} />
       </form>
     </SlideOver>

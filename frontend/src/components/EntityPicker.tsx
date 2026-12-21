@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCombobox } from "downshift";
-import { useState } from "react";
+import { useId, useState } from "react";
 import styles from "./EntityPicker.module.css";
 
 export type Entity = { id: number | string; name: string; hint?: string | null };
@@ -18,6 +18,7 @@ type Props<Item extends Entity> = {
 
 /** A searchable picker: type to find a record. */
 export function EntityPicker<Item extends Entity>({ label, value, onChange, searchKey, search, error }: Props<Item>) {
+  const errorId = useId();
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
   const { data: items = [] } = useQuery({
@@ -47,9 +48,11 @@ export function EntityPicker<Item extends Entity>({ label, value, onChange, sear
     <div className={styles.picker}>
       <label {...combobox.getLabelProps()}>{label}</label>
       <input
-        {...combobox.getInputProps()}
+        {...combobox.getInputProps({
+          "aria-invalid": error ? true : undefined,
+          "aria-describedby": error ? errorId : undefined,
+        })}
         placeholder="Type to search"
-        aria-invalid={error ? true : undefined}
       />
       <ul {...combobox.getMenuProps()} className={combobox.isOpen ? styles.menu : styles.closed}>
         {combobox.isOpen &&
@@ -65,7 +68,11 @@ export function EntityPicker<Item extends Entity>({ label, value, onChange, sear
           ))}
         {combobox.isOpen && items.length === 0 && <li className={styles.none}>No matches</li>}
       </ul>
-      {error && <span className={styles.error}>{error}</span>}
+      {error && (
+        <span id={errorId} className={styles.error}>
+          {error}
+        </span>
+      )}
     </div>
   );
 }

@@ -5,7 +5,8 @@ import { openSection, pick, row, save } from "./helpers";
 test.beforeEach(() => resetData());
 
 const panel = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
-const figure = async (page: Page, name: string) => Number((await panel(page, name).locator("[data-figure]").innerText()).replace(/[$,%]/g, ""));
+const figure = async (page: Page, name: string) =>
+  Number((await panel(page, name).locator("[data-figure]").innerText()).replace(/[$,%]/g, ""));
 
 test("the open value and expected revenue match the pipeline", async ({ page }) => {
   await page.goto("/");
@@ -56,7 +57,10 @@ test("a new follow-up appears, and marking one done removes it", async ({ page }
 
 test("follow-ups and recent activity show 8 entries, then the rest", async ({ page }) => {
   await page.goto("/");
-  for (const [name, all] of [["Follow-ups", 10], ["Recent activity", 20]] as const) {
+  for (const [name, all] of [
+    ["Follow-ups", 10],
+    ["Recent activity", 20],
+  ] as const) {
     const items = panel(page, name).getByRole("listitem");
     await expect(items).toHaveCount(8);
     await panel(page, name).getByRole("button", { name: "Show more" }).click();

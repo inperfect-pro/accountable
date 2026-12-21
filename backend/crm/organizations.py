@@ -1,11 +1,11 @@
 from fastapi import APIRouter
-from sqlalchemy import Connection, delete, func, insert, select, update
+from sqlalchemy import Connection, delete, func, select, update
 
 from backend import clock
 from backend.crm import schemas
 from backend.crm.deals import OPEN_STAGES
 from backend.crm.tables import contacts, deals, organizations
-from backend.db import Db
+from backend.db import Db, insert_row
 from backend.errors import NotFound
 from backend.listing import Listing, ListParams, list_page
 
@@ -52,7 +52,7 @@ def get_organization(connection: Connection, organization_id: int) -> dict:
 def create_organization(connection: Connection, data: schemas.OrganizationCreate) -> dict:
     now = clock.now()
     values = data.model_dump() | {"created_at": now, "updated_at": now}
-    new_id = connection.execute(insert(organizations).values(values)).inserted_primary_key[0]
+    new_id = insert_row(connection, organizations, values)
     return get_organization(connection, new_id)
 
 

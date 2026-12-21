@@ -87,7 +87,12 @@ export function DataTable<Row extends { id: number; name: string }>({
               </td>
             ))}
             <td className={styles.actions}>
-              <button type="button" aria-label={`Edit ${row.original.name}`} title="Edit" onClick={() => onEdit(row.original)}>
+              <button
+                type="button"
+                aria-label={`Edit ${row.original.name}`}
+                title="Edit"
+                onClick={() => onEdit(row.original)}
+              >
                 <Pencil size={15} aria-hidden />
               </button>
               <button

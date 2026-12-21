@@ -1,12 +1,12 @@
 from datetime import datetime
 
 from fastapi import APIRouter
-from sqlalchemy import Connection, delete, func, insert, or_, select, update
+from sqlalchemy import Connection, delete, func, or_, select, update
 
 from backend import clock
 from backend.crm import schemas
 from backend.crm.tables import activities, contacts, deals, organizations
-from backend.db import Db, exists
+from backend.db import Db, exists, insert_row
 from backend.errors import Invalid, NotFound
 
 
@@ -54,7 +54,7 @@ def _check_done(done: bool, follow_up_date) -> None:
 def _insert(connection: Connection, values: dict) -> int:
     now = clock.now()
     values = {"created_at": now, "updated_at": now} | values
-    return connection.execute(insert(activities).values(values)).inserted_primary_key[0]
+    return insert_row(connection, activities, values)
 
 
 def create_activity(connection: Connection, data: schemas.ActivityCreate) -> dict:

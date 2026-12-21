@@ -19,7 +19,10 @@ def test_organizations_are_searched_by_name_industry_and_website(client, create,
 def test_contacts_are_searched_by_name_email_phone_job_title_and_organization(client, create, term):
     harbor = create.organization(name="Harbor Logistics")
     create.contact(
-        name="Priya Raman", email="raman@harbor.example", phone="555-0142", job_title="Head buyer",
+        name="Priya Raman",
+        email="raman@harbor.example",
+        phone="555-0142",
+        job_title="Head buyer",
         organization_id=harbor["id"],
     )
     create.contact(name="Sam Okafor")
@@ -69,8 +72,12 @@ def test_every_contact_column_sorts_both_ways(client, create):
     organizations = [create.organization(name=name) for name in ["a org", "B org", "c org"]]
     for number, (name, status) in enumerate([("ann", "lead"), ("Ben", "qualified"), ("cy", "customer")]):
         create.contact(
-            name=name, status=status, organization_id=organizations[number]["id"],
-            job_title=f"t{number}", email=f"e{number}@x.example", phone=f"p{number}",
+            name=name,
+            status=status,
+            organization_id=organizations[number]["id"],
+            job_title=f"t{number}",
+            email=f"e{number}@x.example",
+            phone=f"p{number}",
         )
 
     columns = ["name", "organization_name", "job_title", "email", "phone", "status"]
@@ -82,13 +89,24 @@ def test_every_deal_column_sorts_both_ways(client, create):
         organization = create.organization(name=f"o{number}")
         contact = create.contact(name=f"c{number}")
         create.deal(
-            name=name, stage=stage, organization_id=organization["id"], contact_id=contact["id"],
-            value_cents=(number + 1) * 1000, probability=(number + 1) * 10, close_date=f"2026-0{number + 7}-01",
+            name=name,
+            stage=stage,
+            organization_id=organization["id"],
+            contact_id=contact["id"],
+            value_cents=(number + 1) * 1000,
+            probability=(number + 1) * 10,
+            close_date=f"2026-0{number + 7}-01",
         )
 
     columns = [
-        "name", "organization_name", "contact_name", "stage", "value_cents", "probability",
-        "expected_cents", "close_date",
+        "name",
+        "organization_name",
+        "contact_name",
+        "stage",
+        "value_cents",
+        "probability",
+        "expected_cents",
+        "close_date",
     ]
     assert_sorts(client, "deals", columns, ["one", "Two", "zed"])
 

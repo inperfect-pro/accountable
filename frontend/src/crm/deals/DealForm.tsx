@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { EntityPicker } from "../../components/EntityPicker";
-import { Field, FormActions, FormRow, showServerErrors } from "../../components/Form";
+import { FormActions, FormRow, Input, Select, showServerErrors } from "../../components/Form";
 import { SlideOver } from "../../components/SlideOver";
 import { today } from "../../lib/dates";
 import { centsToInput } from "../../lib/format";
@@ -94,9 +94,7 @@ export function DealForm({ deal, stage = "new", onClose }: Props) {
   return (
     <SlideOver title={deal ? "Edit deal" : "New deal"} onClose={onClose}>
       <form onSubmit={submit} noValidate>
-        <Field label="Name" error={errors.name?.message}>
-          {(input) => <input {...input} {...form.register("name")} />}
-        </Field>
+        <Input form={form} name="name" label="Name" />
         <Controller
           control={form.control}
           name="organization"
@@ -131,31 +129,19 @@ export function DealForm({ deal, stage = "new", onClose }: Props) {
           )}
         />
         <FormRow>
-          <Field label="Stage" error={errors.stage?.message}>
-            {(input) => (
-              <select
-                {...input}
-                {...form.register("stage", { onChange: (event) => stageChosen(event.target.value as Stage) })}
-              >
-                {STAGES.map((value) => (
-                  <option key={value} value={value}>
-                    {STAGE_LABELS[value]}
-                  </option>
-                ))}
-              </select>
-            )}
-          </Field>
-          <Field label="Probability (%)" error={errors.probability?.message}>
-            {(input) => <input {...input} inputMode="numeric" className="num" {...form.register("probability")} />}
-          </Field>
+          <Select
+            form={form}
+            name="stage"
+            label="Stage"
+            options={STAGES}
+            labels={STAGE_LABELS}
+            onChange={(event) => stageChosen(event.target.value as Stage)}
+          />
+          <Input form={form} name="probability" label="Probability (%)" inputMode="numeric" className="num" />
         </FormRow>
         <FormRow>
-          <Field label="Value ($)" error={errors.value?.message}>
-            {(input) => <input {...input} inputMode="decimal" className="num" {...form.register("value")} />}
-          </Field>
-          <Field label="Close date" error={errors.close_date?.message}>
-            {(input) => <input {...input} type="date" className="num" {...form.register("close_date")} />}
-          </Field>
+          <Input form={form} name="value" label="Value ($)" inputMode="decimal" className="num" />
+          <Input form={form} name="close_date" label="Close date" type="date" className="num" />
         </FormRow>
         <FormActions error={errors.root?.message} saving={form.formState.isSubmitting} onCancel={onClose} />
       </form>

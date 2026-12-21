@@ -42,9 +42,20 @@ export function Funnel({ bands }: { bands: FunnelBand[] }) {
         <EmptyState message="No deals created in the last 12 months." />
       ) : (
         <div className={styles.funnel}>
-          <FunnelChart responsive style={{ width: "100%", height: HEIGHT }} margin={{ top: 0, right: 7, bottom: 0, left: 7 }}>
+          <FunnelChart
+            responsive
+            style={{ width: "100%", height: HEIGHT }}
+            margin={{ top: 0, right: 7, bottom: 0, left: 7 }}
+          >
             <Tooltip content={Point} />
-            <Bands dataKey="value_cents" data={data} lastShapeType="rectangle" stroke="#fff" strokeWidth={6} isAnimationActive={false} />
+            <Bands
+              dataKey="value_cents"
+              data={data}
+              lastShapeType="rectangle"
+              stroke="#fff"
+              strokeWidth={6}
+              isAnimationActive={false}
+            />
           </FunnelChart>
           {/* One label beside each band. */}
           <ul>

@@ -15,6 +15,17 @@ Update `docs/STATUS.md` when you finish a piece of work
 
 Keep Readme's and status docs concise.
 
-## Tests
+## Checks
 
-`npm test` runs every test: backend (pytest), frontend (Vitest), then end to end (Playwright, needs Google Chrome). It stops at the first suite that fails and exits non-zero. Run it before calling a piece of work done.
+`npm run check` runs every check and fails if any fails. Run it before calling a piece of work done. `npm run check:quick` skips the end-to-end tests; `npm run format` fixes the formatting.
+
+| Check      | Frontend   | Backend     | What it checks                                          |
+| ---------- | ---------- | ----------- | ------------------------------------------------------- |
+| Format     | Prettier   | ruff format | Consistent code style                                   |
+| Lint       | ESLint     | ruff check  | Likely bugs and complexity (at most 15 per function)    |
+| Types      | tsc        | ty          | Type errors                                             |
+| Unit tests | Vitest     | pytest      | Logic, at least 80% coverage                            |
+| End to end | Playwright |             | The app in a real browser                               |
+| Secrets    | gitleaks   |             | API keys and tokens (the git-ignored `.env` is allowed) |
+
+`npm test` runs the three test suites alone: backend, frontend, then end to end (needs Google Chrome). Fix what a check finds; don't weaken a rule without asking the owner.

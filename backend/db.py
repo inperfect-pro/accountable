@@ -4,7 +4,19 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, Request
-from sqlalchemy import Connection, DateTime, Engine, MetaData, Table, TypeDecorator, create_engine, event, make_url, select
+from sqlalchemy import (
+    Connection,
+    DateTime,
+    Engine,
+    MetaData,
+    Table,
+    TypeDecorator,
+    create_engine,
+    event,
+    insert,
+    make_url,
+    select,
+)
 
 from backend import config
 
@@ -75,6 +87,14 @@ def create_tables(engine: Engine) -> None:
 
 def exists(connection: Connection, table: Table, record_id: int) -> bool:
     return connection.scalar(select(table.c.id).where(table.c.id == record_id)) is not None
+
+
+def insert_row(connection: Connection, table: Table, values: dict) -> int:
+    """Insert one row and return its new id."""
+    key = connection.execute(insert(table).values(values)).inserted_primary_key
+    # SQLAlchemy only leaves it out for a statement that inserts many rows.
+    assert key is not None
+    return key[0]
 
 
 def _connection(request: Request) -> Iterator[Connection]:

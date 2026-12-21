@@ -14,7 +14,7 @@ A business management system: a sales CRM that will grow into a full Business OS
 
 ### Not in Accountable yet
 
-Sign-in, user accounts or several users sharing data; a record of who did what; access from beyond the computer it runs on; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
+Sign-in, user accounts or several users sharing data; a record of who did what; access from beyond the computer it runs on; following the device's own light or dark setting; a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
 
 ## Decisions
 
@@ -28,10 +28,11 @@ Rules that settle questions the requirements below rely on.
 6. **A crowded pipeline.** Every card is rendered, with light markup, in plain (not virtual) columns. With the large data set a drag starts in about 0.2s. If that changes, the drag-and-drop library's virtual-list mode is the fallback.
 7. **No internet.** The three fonts are bundled through the Fontsource npm packages.
 8. **One command for someone non-technical.** Node.js and uv are installed once, then `npm install` once and `npm run dev` from then on. `uv` installs the Python packages by itself on the first run. `docs/STATUS.md` says how.
-9. **Stage colors.** New Marigold, Qualified Cerulean, Proposal Coral, Negotiation Midnight, Won Sea Green, and Lost a grey mixed from Midnight (`#7D959D`). Raspberry is kept for alerts. This order passes the colour-blindness check and keeps Marigold and Coral, which are hard to tell apart, from being neighbours. It departs from the brand's order for side-by-side series so that neighbours stay distinct and Won reads as success.
-10. **Light colors on white.** Sea Green, Marigold and Coral fall below 3:1 contrast on white, so a colored mark never stands alone. Every stage color comes with the stage name, every chart has labels, a tooltip and a table view, and text uses the darker shades listed under Look.
+9. **Stage colors.** New Marigold, Qualified Cerulean, Proposal Coral, Negotiation Midnight, Won Sea Green, and Lost a grey mixed from Midnight (`#7D959D`). Raspberry is kept for alerts. This order passes the colour-blindness check and keeps Marigold and Coral, which are hard to tell apart, from being neighbours. It departs from the brand's order for side-by-side series so that neighbours stay distinct and Won reads as success. In dark mode, Negotiation is Sea Mist `#CDD8DB` and Lost a darker grey (`#6E8790`), since Midnight disappears on a dark background. The other four stay the same, and the dark set passes the same check.
+10. **Colored marks never stand alone.** In light mode, Sea Green, Marigold and Coral fall below 3:1 contrast on white. In dark mode, every stage color reaches 3:1 on a dark panel, but Cerulean (3.4:1) and the Lost grey (3.6:1) only just do. So in both modes every stage color comes with the stage name, every chart has labels, a tooltip and a table view, and text uses the shades listed under Look.
 11. **Dates and "today".** Dates are calendar dates in the computer's time zone. A deal is late when it is open and its close date is before today. A follow-up is overdue when it is not done and its date is before today. It is upcoming when it falls today or in the next 7 days. A won or lost deal with a close date after today counts nowhere that looks back in time: not in the Won and Lost columns, revenue won or the win rate.
 12. **Contact status changes by hand only.** Winning a deal doesn't make its contact a customer.
+13. **Light and dark mode.** The app opens in light mode until dark mode is chosen. The choice is saved in the browser, not the database, so it is kept after a refresh and a restart on this computer, and it isn't reset by `npm run seed`. A page opens straight in the saved mode, without showing light mode first. The device's own light or dark setting is ignored.
 
 ## Requirements
 
@@ -54,7 +55,7 @@ Rules that settle questions the requirements below rely on.
 
 ### Sections
 
-**Navigation.** A sidebar with the sections in the order they're used most: Dashboard, Pipeline, Deals, Contacts, Organizations. The app opens on the Dashboard. Each page has its own URL, so refresh and the back button work. A URL that matches no page, or a record id that can't exist, shows "Page not found".
+**Navigation.** A sidebar with the sections in the order they're used most: Dashboard, Pipeline, Deals, Contacts, Organizations. The app opens on the Dashboard. Each page has its own URL, so refresh and the back button work. A URL that matches no page, or a record id that can't exist, shows "Page not found". At the bottom of the sidebar, on every page, a toggle switches between light and dark mode (decision 13).
 
 **Tables** (Organizations, Contacts, Deals):
 
@@ -121,18 +122,18 @@ Names, companies and notes are realistic and in plain business English. Deal val
 ### Non-functional
 
 - **Commands:** `npm run dev` starts both servers and prints the address to open. `npm run seed` resets the data. `npm test` runs every test and needs nothing else running. All three work on Mac, Linux and Windows.
-- **Browser:** the current Google Chrome is the supported browser. Light mode only. Layouts are for laptop and desktop screens, 1280px wide and up.
+- **Browser:** the current Google Chrome is the supported browser. Light mode by default, with a dark mode (decision 13). Layouts are for laptop and desktop screens, 1280px wide and up.
 - **Offline and local:** it works with no internet connection. Both servers listen on this computer only (localhost), and the API refuses a request addressed to any host name but `localhost` and `127.0.0.1`.
 - **Data:** kept in one SQLite file, `backend/data/accountable.db`, which git ignores. `DATABASE_URL` overrides it. The tests use their own file. Tables are created when the app starts and the file is new. There is no migration tool yet.
 - **Language and formats:** the interface and sample data are in English. Dates like "Dec 20, 2026", times like "3:45 PM", money like "$12,500", with cents shown only when they aren't zero. Large figures on the dashboard may be shortened ("$1.2M"), with the full amount in the tooltip.
 - **Speed:** with the large data set, every screen shows its data in under a second on a typical laptop, and search, sorting and dragging respond with no visible delay.
-- **Quality:** there are no errors in the browser console on any screen. The one exception is opening a record that doesn't exist: the server answers 404, and Chrome logs that as an error.
+- **Quality:** there are no errors in the browser console on any screen, in either mode. The one exception is opening a record that doesn't exist: the server answers 404, and Chrome logs that as an error.
 
 ### Acceptance
 
 Passing tests is necessary but not enough. Before a change that the user can see is called done:
 
-1. The agent runs the app and uses every section and action the change touches in Chrome, the way a salesperson would, through the Playwright MCP server.
+1. The agent runs the app and uses every section and action the change touches in Chrome, the way a salesperson would, through the Playwright MCP server. A change to how screens look is checked in both modes.
 2. It saves a screenshot of every screen it checked in `docs/acceptance/`, beside a short `report.md` that lists what was checked, what passed and what didn't.
 3. The owner then checks the app themselves and accepts it.
 
@@ -196,7 +197,7 @@ The owner chose **mockup 2, Focus** (`docs/mockups/mockup-2-focus.html`, with it
 
 What it sets:
 
-- **Navigation:** a 92px white icon rail with a short label under each icon. The active item sits in a pale Sea Green pill.
+- **Navigation:** a 92px icon rail in the panel color (white in light mode) with a short label under each icon. The active item sits in a pale Sea Green pill. The mode toggle is pinned to the bottom of the rail and styled like the nav items: a moon labelled "Dark" in light mode and a sun labelled "Light" in dark mode, so it names the mode it switches to.
 - **Page header:** the title, with the date or a count under it, on the left, and the actions on the right.
 - **Dashboard,** with "Log activity" and "New deal" in its header, then top to bottom:
   - a hero panel with the open pipeline value in large figures, the number of deals and the expected revenue, next to the pipeline-by-stage bar with each open stage's value, count and expected revenue under it
@@ -209,13 +210,22 @@ What it sets:
   - cards show the deal name, organization, value, a probability pill (open stages only), and the close date with a calendar icon and a "Late" tag
   - while a card is dragged, it lifts and tilts slightly, its old place shows as a faint gap and the place it will land as a pale Sea Green slot
 
+The mockup shows light mode only. Dark mode uses the same layout with the dark colors under Look.
+
 ### Look
 
 Following the brand skill, which takes priority over any general design guidance.
 
+**Modes**
+- Every color is a token, defined once with a light and a dark value. Screens never set colors of their own, so every screen, chart, dialog, slide-over panel, picker, tooltip and save confirmation follows the mode.
+- Light mode looks exactly as it did before dark mode existed, apart from the toggle and the darker Raspberry behind white text (see Color).
+- Where this spec says pale Sea Green (the active nav pill, the drop slot on the pipeline), dark mode uses a dim Sea Green: Sea Green blended into the panel color.
+
 **Surfaces**
-- Page background `#F0F4F5`. Sidebar, panels, cards and tables are white, with rounded corners (12px panels, 10px cards).
-- No outlines, no border on one edge of a panel, and no rule along the top of the page or under the page header. Depth comes from spacing and a very soft shadow.
+- Light mode: page background `#F0F4F5`. Sidebar, panels, cards, tables, dialogs and the slide-over panel are white.
+- Dark mode: page background `#04232E`. The same parts are `#0A3240`, a step lighter than the page so they stand out from it the way white panels do in light mode. They are never black.
+- Rounded corners: 12px panels, 10px cards.
+- No outlines, no border on one edge of a panel, and no rule along the top of the page or under the page header. Depth comes from spacing and a very soft shadow. In dark mode, where a shadow hardly shows, the lighter panel color does that job.
 - Table rows are set apart by spacing and a faint hover, not ruled lines.
 
 **Type**
@@ -224,15 +234,17 @@ Following the brand skill, which takes priority over any general design guidance
 - Instrument Serif only for an occasional accent line. The dashboard and the pipeline don't use it.
 
 **Color**
-- Text is Midnight `#073B4C`.
-- Sea Green `#06D6A0` with Midnight text for the primary button and the active nav item (a pale Sea Green pill).
+- All text has at least 4.5:1 contrast with its background, in both modes.
+- Text is Midnight `#073B4C` in light mode and Sea Mist `#CDD8DB` in dark mode (9.4:1 on a dark panel). Secondary text in dark mode is `#9BB3BA` (6.2:1).
+- Sea Green `#06D6A0` with Midnight text (6.4:1) for the primary button in both modes, and for the active nav item (a pale Sea Green pill, dim in dark mode).
 - Bright colors get darker shades for small text on white:
   - Sea Green `#037A58` (5.3:1)
   - Marigold `#8A5A00` (5.9:1)
   - Raspberry `#C21F4A` (5.9:1), for late dates and overdue follow-ups
-- Raspberry `#EF476F` with white text for the "Late" and "Overdue" tags and for the Delete button in the confirmation dialog. It is never used for anything else.
-- Stage colors as in decision 9, shown as a small dot or pill beside the stage name. The name is always in Midnight, never in the stage color, and stage colors are never used as large fills. The one exception is the pale stage-color tint of each pipeline column's header (see Chosen mockup).
-- Charts use the same stage colors. The revenue line is darkened Sea Green with a pale Sea Green fill under it, the only gradient on the screen. Won and Lost bars are Sea Green and the Lost grey.
+- On a dark panel, Sea Green `#06D6A0` (7.2:1) and Marigold `#FFC145` (8.4:1) are bright enough for small text as they are. Raspberry gets a lighter shade, `#FF7A93` (5.5:1), for late dates and overdue follow-ups.
+- The "Late" and "Overdue" tags and the Delete button in the confirmation dialog have white text on the darker Raspberry `#C21F4A` (5.9:1), in both modes. The brand Raspberry `#EF476F` gives white text only 3.6:1, so it isn't used behind text. Raspberry fills are used for nothing else.
+- Stage colors as in decision 9, shown as a small dot or pill beside the stage name. The name is always in the text color (Midnight or Sea Mist), never in the stage color, and stage colors are never used as large fills. The one exception is the stage-color tint of each pipeline column's header (see Chosen mockup): pale on white in light mode, a faint wash over the panel color in dark mode.
+- Charts use the same stage colors as the mode. In light mode the revenue line is darkened Sea Green with a pale Sea Green fill under it; in dark mode it is Sea Green with a faint Sea Green fill. That fill is the only gradient on the screen. Won and Lost bars are Sea Green and the Lost grey. Gridlines, axis labels, tooltips and the lines between chart segments take the mode's colors.
 
 **Layout**
 - As in the chosen mockup: the icon rail with the Accountable mark at the top, the page header, and the dashboard and pipeline layouts above.
@@ -255,9 +267,11 @@ Following the brand skill, which takes priority over any general design guidance
   - the money, date, late and overdue helpers
   - form validation
   - pipeline totals updating when a card moves
+  - the mode toggle and saving the choice
 - **End to end (Playwright Test, installed Chrome):**
   - every section and action in this spec, from a fresh start on the sample data
   - drag and drop followed by a refresh
+  - switching to dark mode and back, and the mode kept after a reload
   - data kept after a restart, and the reset command
   - no console errors on any screen
   - screen-open times with the large data set

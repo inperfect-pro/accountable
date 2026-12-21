@@ -29,3 +29,5 @@ Keep Readme's and status docs concise.
 | Secrets    | gitleaks   |             | API keys and tokens (the git-ignored `.env` is allowed) |
 
 `npm test` runs the three test suites alone: backend, frontend, then end to end (needs Google Chrome). Fix what a check finds; don't weaken a rule without asking the owner.
+
+Hooks: a git pre-commit hook (`lefthook.yml`) formats the staged files, then runs lint, types and gitleaks. In Claude Code, `npm run check:quick` runs when you finish a turn and sends a failure back once, and changes to `.env` are refused (`.claude/hooks/`).

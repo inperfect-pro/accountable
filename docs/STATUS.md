@@ -10,6 +10,7 @@
 - **Docs reorganized:** `docs/spec.md` describes the whole product as it stands; each change has `docs/changes/<branch name>/` with its intent and plan (the MVP's is `mvp/`).
 - **Checks:** `npm run check` runs format, lint (complexity 15), types, secrets, and every test with at least 80% unit coverage; `check:quick` skips end to end. Its new tests found two bugs, now fixed: deleting the last row of the last page goes back one page, not to page 1; a picker's error is read out by screen readers.
 - **Hooks:** lefthook pre-commit (format staged files, lint, types, gitleaks); Claude Code runs `check:quick` at the end of each turn and refuses changes to `.env`.
+- **CI:** GitHub Actions (`.github/workflows/ci.yml`) scans for secrets, then runs `npm run check` on every push; a failed run uploads the Playwright report.
 - **Next:** the owner checks the app.
 
 ## Run it

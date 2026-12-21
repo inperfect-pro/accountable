@@ -10,6 +10,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/BRAND.md`: the look, for UI work
 - `docs/STATUS.md`: what's done so far
 - `docs/STANDARDS.md`: how to standardize the source code
+- `docs/IMPROVE.md`: follow it at Deploy, after the review fixes and before the merge
 
 Update `docs/STATUS.md` when you finish a piece of work
 

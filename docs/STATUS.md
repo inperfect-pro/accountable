@@ -12,6 +12,7 @@
 - **Hooks:** lefthook pre-commit (format staged files, lint, types, gitleaks); Claude Code runs `check:quick` at the end of each turn and refuses changes to `.env`.
 - **CI:** GitHub Actions (`.github/workflows/ci.yml`) scans for secrets, then runs `npm run check` on every push; a failed run uploads the Playwright report. The speed tests allow 2s a screen on CI (1s locally), since the runner is 2-3x slower than a laptop. gitleaks lists each finding (rule, file, line, commit) with the secret hidden.
 - **Improve the harness:** `docs/IMPROVE.md` is followed at Deploy, after the review fixes and before the merge, to turn repeated mistakes into rules or checks.
+- **Dark mode built** (`docs/changes/dark-mode/`): a toggle at the bottom of the rail, remembered in the browser. Every color is a token with a light and a dark value in `frontend/src/styles/tokens.css`; tests check the contrast in both modes and refuse a color set anywhere else. Light mode is unchanged apart from the darker Raspberry behind white text and three faint texts made readable. Checked screen by screen in both modes (`docs/acceptance/report.md`).
 - **Next:** the owner checks the app.
 
 ## Run it

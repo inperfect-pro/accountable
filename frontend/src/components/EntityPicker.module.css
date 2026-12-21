@@ -34,7 +34,7 @@
   overflow-y: auto;
   padding: var(--space-1);
   border-radius: var(--radius-card);
-  background: var(--surface);
+  background: var(--floating);
   box-shadow: var(--shadow-lifted);
 }
 

@@ -8,6 +8,17 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='10' fill='%2306D6A0'/%3E%3Cpath d='m10 17.5 4.5 4.5L24 12' fill='none' stroke='%23073B4C' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
     />
     <title>Accountable</title>
+    <script>
+      // Before anything is drawn, so a page in dark mode never shows white. The key is MODE_KEY in ModeToggle.tsx.
+      try {
+        if (localStorage.getItem("accountable-mode") === "dark") document.documentElement.dataset.mode = "dark";
+      } catch {
+        // The browser refuses to read the choice: stay in light mode.
+      }
+    </script>
+    <!-- Linked here, not imported in main.tsx: in development that would add them only once the app runs. -->
+    <link rel="stylesheet" href="/src/styles/tokens.css" />
+    <link rel="stylesheet" href="/src/styles/global.css" />
   </head>
   <body>
     <div id="root"></div>

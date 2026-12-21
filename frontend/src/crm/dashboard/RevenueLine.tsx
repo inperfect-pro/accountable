@@ -49,6 +49,7 @@ export function RevenueLine({ months }: { months: Month[] }) {
           tickLine={false}
           axisLine={false}
           interval={0}
+          tick={{ fill: "var(--axis-ink)" }}
           tickMargin={6}
         />
         <YAxis
@@ -58,14 +59,16 @@ export function RevenueLine({ months }: { months: Month[] }) {
           tickLine={false}
           axisLine={false}
           width={56}
+          tick={{ fill: "var(--axis-ink)" }}
         />
-        <Tooltip content={Point} />
+        <Tooltip content={Point} cursor={{ stroke: "var(--chart-cursor)" }} />
         <Area
           dataKey="revenue_cents"
           type="linear"
           stroke="var(--sea-green-ink)"
           strokeWidth={2}
           fill="url(#revenue-fill)"
+          activeDot={{ stroke: "var(--surface)" }}
           isAnimationActive={false}
         >
           {/* Only the latest month is labelled. */}
@@ -79,7 +82,7 @@ export function RevenueLine({ months }: { months: Month[] }) {
                     cy={Number(y)}
                     r={4.5}
                     fill="var(--sea-green-ink)"
-                    stroke="#fff"
+                    stroke="var(--surface)"
                     strokeWidth={2}
                   />
                   <text

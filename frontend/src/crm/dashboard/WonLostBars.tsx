@@ -58,10 +58,18 @@ export function WonLostBars({ months }: { months: Month[] }) {
           tickLine={false}
           axisLine={false}
           interval={0}
+          tick={{ fill: "var(--axis-ink)" }}
           tickMargin={6}
         />
-        <YAxis domain={[0, ticks.at(-1)!]} ticks={ticks} tickLine={false} axisLine={false} width={32} />
-        <Tooltip content={Point} cursor={{ fill: "var(--hover)" }} />
+        <YAxis
+          domain={[0, ticks.at(-1)!]}
+          ticks={ticks}
+          tickLine={false}
+          axisLine={false}
+          width={32}
+          tick={{ fill: "var(--axis-ink)" }}
+        />
+        <Tooltip content={Point} cursor={{ fill: "var(--hover)", stroke: "var(--chart-cursor)" }} />
         <Bar dataKey="won" fill={STAGE_COLORS.won} radius={[4, 4, 0, 0]} maxBarSize={13} isAnimationActive={false} />
         <Bar dataKey="lost" fill={STAGE_COLORS.lost} radius={[4, 4, 0, 0]} maxBarSize={13} isAnimationActive={false} />
       </BarChart>

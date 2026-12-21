@@ -43,3 +43,24 @@ test("a year with no closed deals still has a scale", () => {
 
   expect(screen.getByText("3")).toBeInTheDocument();
 });
+
+test("the axis labels take their color from a token, not from the chart library", () => {
+  render(<WonLostBars months={months} />);
+
+  for (const label of ["Jan", "0"]) {
+    expect(screen.getByText(label, { selector: "tspan" }).closest("text")!.style.fill).toBe("var(--axis-ink)");
+  }
+});
+
+test("the box around the chosen month takes its colors from tokens, not from the chart library", async () => {
+  const user = userEvent.setup();
+  render(<WonLostBars months={months} />);
+
+  screen.getByRole("application").focus();
+  await user.keyboard("{ArrowRight}");
+  await screen.findByRole("tooltip");
+
+  const box = document.querySelector(".recharts-tooltip-cursor");
+  expect(box).toHaveAttribute("fill", "var(--hover)");
+  expect(box).toHaveAttribute("stroke", "var(--chart-cursor)");
+});

@@ -50,4 +50,25 @@ With an empty database: [dashboard](empty-dashboard.png), [pipeline](empty-pipel
 
 The pipeline screenshots (board, dragging, keyboard focus, empty, and the mockup comparison) were re-taken on fresh sample data after the Won and Lost headers changed to "Last 30 days" and the column headers took their stage colors. No console errors.
 
+## Dark mode
+
+Dec 21, 2026. Chrome at 1440x900 on fresh sample data, in both modes, by hand through the Playwright MCP server and with a script that opened every screen below.
+
+**No failures.** No console errors, and nothing left white in dark mode.
+
+| Check, in both modes | Result |
+|---|---|
+| The toggle by mouse and keyboard; the choice kept after a reload and through every action | Pass |
+| No white frame when a page is reloaded in dark mode | Pass |
+| Sections, record pages, forms, pickers, delete dialog, chart tooltips and tables, save confirmations, error messages, empty states | Pass |
+| Add an organization, a contact and a deal; filter; drag a card by mouse and keyboard; change a stage; log and finish a follow-up; delete | Pass |
+| Every text on these screens, as painted, has at least 4.5:1 contrast | Pass |
+| Light mode compared pixel by pixel with the version before | Only the toggle, the "Late" and "Overdue" tags, the Delete button and the three faint texts differ |
+
+Fixed during the check: the axis labels, the hovered month's line and box, and the dot on the revenue line kept the chart library's own colors in dark mode.
+
+Not checked by eye: the browser's own date picker and dropdown lists when open, which screenshots don't show. The browser is told to draw them dark.
+
+The light screenshots above were re-taken. The dark ones have the same names, in [dark/](dark/): start with the [dashboard](dark/dashboard.png), the [pipeline](dark/pipeline.png) and the [deal form](dark/deal-form.png).
+
 Still to do: your own check of the app.

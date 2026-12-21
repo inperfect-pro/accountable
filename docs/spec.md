@@ -224,6 +224,8 @@ Following the brand skill, which takes priority over any general design guidance
 **Surfaces**
 - Light mode: page background `#F0F4F5`. Sidebar, panels, cards, tables, dialogs and the slide-over panel are white.
 - Dark mode: page background `#04232E`. The same parts are `#0A3240`, a step lighter than the page so they stand out from it the way white panels do in light mode. They are never black.
+- In dark mode, chart tooltips, picker lists and save confirmations are another step lighter (`#163C49`), so they stand out from the panel under them. In light mode they are white.
+- In dark mode, quiet buttons such as Cancel, and the chosen option of a toggle, are lighter still (`#2D505C`). In light mode they are white.
 - Rounded corners: 12px panels, 10px cards.
 - No outlines, no border on one edge of a panel, and no rule along the top of the page or under the page header. Depth comes from spacing and a very soft shadow. In dark mode, where a shadow hardly shows, the lighter panel color does that job.
 - Table rows are set apart by spacing and a faint hover, not ruled lines.

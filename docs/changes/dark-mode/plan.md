@@ -44,7 +44,7 @@ Three texts in light mode are below the 4.5:1 that the spec asks for. The owner 
 | `frontend/src/styles/global.css` | Primary, quiet and danger buttons, and the hint text in fields, use tokens. |
 | `Tag`, `ConfirmDelete`, `SlideOver`, `Segmented`, `SearchBox`, `TablePage`, `ChartCard` and `EntityPicker` (`.module.css`, in `components/`) | Fixed colors, and surfaces that need their own dark value, become tokens. |
 | `Column`, `Card` and `PipelinePage` (`.module.css`, in `crm/pipeline/`) | The same, plus the strength of the header tint and the fading of Lost cards. |
-| `crm/dashboard/Funnel.tsx`, `RevenueLine.tsx` | The two `#fff` strokes become `var(--surface)`. |
+| `crm/dashboard/Funnel.tsx`, `RevenueLine.tsx`, `WonLostBars.tsx` | The two `#fff` strokes become `var(--surface)`. The colors that Recharts sets itself (axis labels, the hovered month's line, box and dot) become tokens too; found while building. |
 | `components/IconRail.test.tsx` | The toggle is there, outside the "Sections" nav. |
 
 **Docs**
@@ -88,9 +88,11 @@ These are new. Their light values are the ones written into the components today
 | `--gap` | `rgba(7, 59, 76, 0.05)` | `rgba(205, 216, 219, 0.06)` | The old place of a dragged card |
 | `--on-tint` | `rgba(255, 255, 255, 0.7)` | `rgba(4, 35, 46, 0.45)` | The count and "Add deal" on a column header |
 | `--overlay` | `rgba(7, 59, 76, 0.25)` | `rgba(2, 17, 23, 0.6)` | Behind dialogs and the slide-over panel |
-| `--shadow-rgb` | `7 59 76` | `1 10 14` | The color of every shadow, so each keeps its own opacity |
+| `--shadow-rgb` | `7, 59, 76` | `1, 10, 14` | The color of every shadow, so each keeps its own opacity |
 | `--tint-scale` | `1` | `0.6` | Multiplies the strength of each column header's tint |
 | `--lost-opacity` | `0.94` (`0.62` today) | `0.85` | The faded Lost cards |
+| `--axis-ink` | `#666666` (Recharts' own) | `#9bb3ba` | The labels on the chart axes |
+| `--chart-cursor` | `#cccccc` (Recharts' own) | `#4a6a76` | The line or box on the hovered month of a chart |
 
 `--raised` and `--floating` are there because white on white is told apart by its shadow, which hardly shows in dark mode. Without them, a Cancel button would disappear into its dialog, and a tooltip into its chart.
 
@@ -175,7 +177,7 @@ Riskiest first.
   - `--on-sea-green` on Sea Green, `--on-alert` on `--alert`, and `--toast-ink` on `--floating`
 - In both modes, the same holds for the three texts listed at the top: the text of a faded Lost card, hint text on a field and on a panel, and the status filter's unselected options.
 - In dark mode, every stage color has at least 3:1 on a panel.
-- No stylesheet or component outside `tokens.css` sets a color of its own (hex, `rgb`, `hsl` or `white`). `rgb(var(--shadow-rgb) / …)` is allowed.
+- No stylesheet or component outside `tokens.css` sets a color of its own (hex, `rgb`, `hsl` or `white`). `rgba(var(--shadow-rgb), …)` is allowed (with commas: Chrome paints the newer `rgb(… / …)` syntax one or two levels differently).
 
 **`components/ModeToggle.test.tsx`**
 

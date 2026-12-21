@@ -52,7 +52,7 @@ export function Funnel({ bands }: { bands: FunnelBand[] }) {
               dataKey="value_cents"
               data={data}
               lastShapeType="rectangle"
-              stroke="#fff"
+              stroke="var(--surface)"
               strokeWidth={6}
               isAnimationActive={false}
             />

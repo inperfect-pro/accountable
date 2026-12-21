@@ -4,7 +4,6 @@
   --marigold: #ffc145;
   --coral: #f78c6b;
   --cerulean: #118ab2;
-  --raspberry: #ef476f;
   --midnight: #073b4c;
 
   /* Darker shades for small text on white */
@@ -19,6 +18,8 @@
   --stage-negotiation: var(--midnight);
   --stage-won: var(--sea-green);
   --stage-lost: #7d959d;
+  /* Multiplies the strength of each pipeline column header's tint. */
+  --tint-scale: 1;
 
   /* Surfaces */
   --page: #f0f4f5;
@@ -27,17 +28,42 @@
   --hover: #f5f8f9;
   --sea-green-pale: #ddf8ef;
   --gridline: #e3eaec;
+  --chart-cursor: #cccccc;
+  --axis-ink: #666666;
 
+  /* Raised: quiet buttons and the chosen option of a toggle. Floating: tooltips, picker lists, save confirmations. */
+  --raised: #ffffff;
+  --floating: #ffffff;
+  --overlay: rgba(7, 59, 76, 0.25);
+  --track: rgba(7, 59, 76, 0.07);
+  --gap: rgba(7, 59, 76, 0.05);
+  --on-tint: rgba(255, 255, 255, 0.7);
+
+  /* Text */
   --ink: var(--midnight);
   --ink-soft: #4e727d;
+  --track-ink: #436a76;
+  --on-sea-green: var(--midnight);
+
+  /* Raspberry dark enough for small white text on it */
+  --alert: #c21f4a;
+  --on-alert: #ffffff;
+
+  /* Save confirmations */
+  --toast-ink: #171717;
+  --toast-border: #ededed;
+
+  --lost-opacity: 0.94;
 
   --radius-panel: 12px;
   --radius-card: 10px;
   --radius-small: 8px;
 
-  --shadow-panel: 0 1px 2px rgba(7, 59, 76, 0.04), 0 6px 20px rgba(7, 59, 76, 0.05);
-  --shadow-card: 0 1px 2px rgba(7, 59, 76, 0.05), 0 3px 10px rgba(7, 59, 76, 0.04);
-  --shadow-lifted: 0 18px 40px rgba(7, 59, 76, 0.22), 0 2px 6px rgba(7, 59, 76, 0.1);
+  /* Each shadow sets its own opacity. Written with commas: Chrome paints the newer syntax a shade differently. */
+  --shadow-rgb: 7, 59, 76;
+  --shadow-panel: 0 1px 2px rgba(var(--shadow-rgb), 0.04), 0 6px 20px rgba(var(--shadow-rgb), 0.05);
+  --shadow-card: 0 1px 2px rgba(var(--shadow-rgb), 0.05), 0 3px 10px rgba(var(--shadow-rgb), 0.04);
+  --shadow-lifted: 0 18px 40px rgba(var(--shadow-rgb), 0.22), 0 2px 6px rgba(var(--shadow-rgb), 0.1);
 
   --space-1: 4px;
   --space-2: 8px;
@@ -50,4 +76,45 @@
   --font-body: "Instrument Sans", system-ui, sans-serif;
   --font-accent: "Instrument Serif", Georgia, serif;
   --font-numbers: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* Dark mode: only what differs. ModeToggle and the script in index.html set the attribute. */
+:root[data-mode="dark"] {
+  color-scheme: dark;
+
+  /* Bright enough for small text on a dark panel */
+  --sea-green-ink: var(--sea-green);
+  --marigold-ink: var(--marigold);
+  --raspberry-ink: #ff7a93;
+
+  --stage-negotiation: #cdd8db;
+  --stage-lost: #6e8790;
+  --tint-scale: 0.6;
+
+  --page: #04232e;
+  --surface: #0a3240;
+  --field: #1a3f4c;
+  --hover: #143a48;
+  --sea-green-pale: #09494d;
+  --gridline: #214653;
+  --chart-cursor: #4a6a76;
+  --axis-ink: #9bb3ba;
+
+  --raised: #2d505c;
+  --floating: #163c49;
+  --overlay: rgba(2, 17, 23, 0.6);
+  --track: rgba(205, 216, 219, 0.07);
+  --gap: rgba(205, 216, 219, 0.06);
+  --on-tint: rgba(4, 35, 46, 0.45);
+
+  --ink: #cdd8db;
+  --ink-soft: #9bb3ba;
+  --track-ink: #9bb3ba;
+
+  --toast-ink: #cdd8db;
+  --toast-border: #163c49;
+
+  --lost-opacity: 0.85;
+
+  --shadow-rgb: 1, 10, 14;
 }

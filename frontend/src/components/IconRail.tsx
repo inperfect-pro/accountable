@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import { Check } from "lucide-react";
 import { NavLink } from "react-router";
 import styles from "./IconRail.module.css";
+import { ModeToggle } from "./ModeToggle";
 
 export type RailItem = { path: string; label: string; icon: LucideIcon };
 
@@ -25,6 +26,7 @@ export function IconRail({ items }: { items: RailItem[] }) {
             </NavLink>
           ))}
         </nav>
+        <ModeToggle />
       </div>
     </aside>
   );

@@ -9,7 +9,11 @@
 
 /* A segmented control sits on the page background here, so its track is a shade darker. */
 .toolbar [role="group"] {
-  background: rgba(7, 59, 76, 0.07);
+  background: var(--track);
+}
+
+.toolbar [role="group"] button[aria-pressed="false"] {
+  color: var(--track-ink);
 }
 
 .panel {

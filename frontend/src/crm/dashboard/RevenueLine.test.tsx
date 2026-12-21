@@ -79,3 +79,23 @@ test("the keyboard shows a month's revenue in a tooltip", async () => {
 
   expect(await screen.findByRole("tooltip")).toHaveTextContent(/^\w+ 2026Revenue won\$[\d,]+$/);
 });
+
+test("the marks on the chosen month take their colors from tokens, not from the chart library", async () => {
+  const user = userEvent.setup();
+  render(<RevenueLine months={year(100, 200, 300, 400, 500, 600, 700, 800, 900, 1_000, 1_100, 1_200)} />);
+
+  screen.getByRole("application").focus();
+  await user.keyboard("{ArrowRight}");
+  await screen.findByRole("tooltip");
+
+  expect(document.querySelector(".recharts-tooltip-cursor")).toHaveAttribute("stroke", "var(--chart-cursor)");
+  expect(document.querySelector(".recharts-active-dot circle")).toHaveAttribute("stroke", "var(--surface)");
+});
+
+test("the axis labels take their color from a token, not from the chart library", () => {
+  render(<RevenueLine months={year(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1_200, 800)} />);
+
+  for (const label of ["Jan", "$0"]) {
+    expect(screen.getByText(label, { selector: "tspan" }).closest("text")!.style.fill).toBe("var(--axis-ink)");
+  }
+});

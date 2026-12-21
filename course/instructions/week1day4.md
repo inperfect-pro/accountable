@@ -169,7 +169,7 @@ Run this at Deploy, after the review fixes and before the merge.
 
 ```
 git add .
-git commit -m "Harness: improve"
+git commit -m "Harness: improve" 
 ```
 
 Merge the harness into `main`:

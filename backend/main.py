@@ -3,10 +3,15 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from backend import config, db, seed
 from backend.crm import router as crm_router
 from backend.errors import Invalid, NotFound
+
+# The only names this computer's browser uses for the app. Any other Host header is refused,
+# so a web page that points its own domain name at this computer can't read the data.
+ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 
 
 @asynccontextmanager
@@ -67,6 +72,7 @@ def _not_found(request: Request, exception: NotFound) -> JSONResponse:
 
 def create_app() -> FastAPI:
     app = FastAPI(title="Accountable", lifespan=lifespan)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
     app.add_exception_handler(RequestValidationError, _validation_failed)
     app.add_exception_handler(Invalid, _invalid)
     app.add_exception_handler(NotFound, _not_found)

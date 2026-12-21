@@ -68,7 +68,16 @@ export function Timeline({ entries, own }: Props) {
                   <button type="button" aria-label={`Edit ${kind}`} title="Edit" onClick={() => setEditing(entry)}>
                     <Pencil size={15} aria-hidden />
                   </button>
-                  <button type="button" aria-label={`Delete ${kind}`} title="Delete" onClick={() => setDeleting(entry)}>
+                  <button
+                    type="button"
+                    aria-label={`Delete ${kind}`}
+                    title="Delete"
+                    onClick={() => {
+                      // One delete serves every entry: a failure on another must not show here.
+                      remove.reset();
+                      setDeleting(entry);
+                    }}
+                  >
                     <Trash2 size={15} aria-hidden />
                   </button>
                 </div>

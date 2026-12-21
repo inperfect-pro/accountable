@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 import { toISODate } from "../../lib/dates";
+import type { Deal } from "./api";
 import { DealForm } from "./DealForm";
 
 const atlas = { id: 1, name: "Atlas Dental Group" };
@@ -25,11 +26,11 @@ beforeEach(() => {
   });
 });
 
-function renderForm() {
+function renderForm(deal?: Deal) {
   const user = userEvent.setup();
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <DealForm onClose={() => {}} />
+      <DealForm deal={deal} onClose={() => {}} />
     </QueryClientProvider>,
   );
   return user;
@@ -61,6 +62,42 @@ test("choosing Won fills in today as the close date", async () => {
 
   expect(field("Close date")).toHaveValue(toISODate(new Date()));
   expect(field("Probability (%)")).toHaveValue("100");
+});
+
+test("going back to an open stage before saving brings back the close date Won replaced", async () => {
+  const user = renderForm();
+  await user.type(field("Close date"), "2027-01-15");
+
+  await user.selectOptions(field("Stage"), "Won");
+  await user.selectOptions(field("Stage"), "Lost");
+  await user.selectOptions(field("Stage"), "Negotiation");
+
+  expect(field("Close date")).toHaveValue("2027-01-15");
+});
+
+test("a close date typed after choosing Won stays when an open stage is chosen again", async () => {
+  const user = renderForm();
+  await user.type(field("Close date"), "2027-01-15");
+
+  await user.selectOptions(field("Stage"), "Won");
+  await user.clear(field("Close date"));
+  await user.type(field("Close date"), "2026-05-04");
+  await user.selectOptions(field("Stage"), "Proposal");
+
+  expect(field("Close date")).toHaveValue("2026-05-04");
+});
+
+test("reopening a deal that was already won keeps its close date", async () => {
+  const won: Deal = {
+    id: 4, name: "Renewal", organization_id: null, organization_name: null, contact_id: null, contact_name: null,
+    stage: "won", value_cents: 500_000, probability: 100, expected_cents: 500_000, close_date: "2026-03-02", position: 0,
+  };
+  const user = renderForm(won);
+
+  await user.selectOptions(field("Stage"), "Negotiation");
+
+  expect(field("Close date")).toHaveValue("2026-03-02");
+  expect(field("Probability (%)")).toHaveValue("70");
 });
 
 test("picking a contact fills in an empty organization", async () => {

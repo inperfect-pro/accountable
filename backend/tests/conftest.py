@@ -35,7 +35,7 @@ def client(database_url):
     engine = db.make_engine(database_url)
     db.create_tables(engine)
     engine.dispose()
-    with TestClient(create_app()) as test_client:
+    with TestClient(create_app(), base_url="http://localhost") as test_client:
         yield test_client
 
 

@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRef } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { EntityPicker } from "../../components/EntityPicker";
@@ -51,10 +52,28 @@ export function DealForm({ deal, stage = "new", onClose }: Props) {
   const { errors } = form.formState;
   const organization = useWatch({ control: form.control, name: "organization" });
 
-  /** A new stage brings its usual probability, and closing brings today's date. Both can be typed over. */
+  const chosenStage = useRef<Stage>(deal?.stage ?? stage);
+  /** The close date before Won or Lost filled in today, and the today it filled in. */
+  const beforeClosing = useRef<{ date: string; filled: string }>(undefined);
+
+  /**
+   * A new stage brings its usual probability, and closing brings today's date. Both can be typed over.
+   * Going back to an open stage before saving brings back the date closing replaced, unless it was typed over.
+   */
   function stageChosen(next: Stage) {
+    const was = chosenStage.current;
+    chosenStage.current = next;
     form.setValue("probability", String(USUAL_PROBABILITY[next]));
-    if (!isOpen(next)) form.setValue("close_date", today());
+    if (!isOpen(next)) {
+      const filled = today();
+      if (isOpen(was)) beforeClosing.current = { date: form.getValues("close_date"), filled };
+      form.setValue("close_date", filled);
+    } else if (!isOpen(was) && beforeClosing.current) {
+      if (form.getValues("close_date") === beforeClosing.current.filled) {
+        form.setValue("close_date", beforeClosing.current.date);
+      }
+      beforeClosing.current = undefined;
+    }
   }
 
   const submit = form.handleSubmit(async (data) => {

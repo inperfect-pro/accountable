@@ -73,10 +73,17 @@ def move_deal(
             _position_of(connection, move.after_id, move.stage, deal_id),
         )
 
+    def in_order(above: float | None, below: float | None) -> None:
+        # The card above must sit higher than the card below: anything else comes from a stale board.
+        if above is not None and below is not None and above > below:
+            raise Invalid("form", "The board has changed. Refresh the page and move the card again.")
+
     above, below = neighbours()
+    in_order(above, below)
     if above is not None and below is not None and below - above < MIN_GAP:
         _renumber(connection, move.stage, deal_id)
         above, below = neighbours()
+        in_order(above, below)
 
     values = {} if move.stage == deal["stage"] else change_stage(connection, deal, move.stage, at=at)
     values |= {"position": _between(above, below), "updated_at": at or clock.now()}

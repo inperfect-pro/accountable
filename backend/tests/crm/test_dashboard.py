@@ -68,13 +68,14 @@ def test_open_figures_and_stage_bar(client, deals):
 def test_revenue_won_this_month_and_last(client, deals):
     data = dashboard(client)
 
-    assert data["won_this_month_cents"] == dollars(300)
+    # Jun 30 is still to come, so only Jun 1 counts this month.
+    assert data["won_this_month_cents"] == dollars(100)
     assert data["won_last_month_cents"] == dollars(1_200)
 
 
 @pytest.mark.parametrize(
     "today, this_month, last_month",
-    [(date(2026, 6, 1), 300, 1_200), (date(2026, 6, 30), 300, 1_200), (date(2026, 7, 1), 0, 300)],
+    [(date(2026, 6, 1), 100, 1_200), (date(2026, 6, 30), 300, 1_200), (date(2026, 7, 1), 0, 300)],
 )
 def test_months_on_their_first_and_last_day(client, deals, fixed_clock, today, this_month, last_month):
     fixed_clock(today)
@@ -109,7 +110,8 @@ def test_twelve_months_with_zeros_for_empty_ones(client, deals):
     assert by_month["2025-08"] == (0, 0, 0)
     assert by_month["2026-03"] == (0, 0, 1)
     assert by_month["2026-05"] == (dollars(1_200), 2, 0)
-    assert by_month["2026-06"] == (dollars(300), 2, 1)
+    # The win on Jun 30 is still to come.
+    assert by_month["2026-06"] == (dollars(100), 1, 1)
 
 
 def test_the_funnel_counts_the_furthest_stage_each_recent_deal_reached(client, deals):

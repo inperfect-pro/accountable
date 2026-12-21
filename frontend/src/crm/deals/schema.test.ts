@@ -42,6 +42,11 @@ describe("refuses", () => {
     }
   });
 
+  test("a value over $100,000,000,000", () => {
+    expect(messages({ value: "100,000,000,000.01" })).toEqual([["value", "Enter an amount up to $100,000,000,000."]]);
+    expect(messages({ value: "100,000,000,000" })).toBeUndefined();
+  });
+
   test("a probability outside 0 to 100", () => {
     for (const probability of ["101", "-1", "12.5", ""]) {
       expect(messages({ probability })).toEqual([["probability", "Enter a whole number from 0 to 100."]]);

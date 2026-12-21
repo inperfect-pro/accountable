@@ -71,6 +71,21 @@ def test_a_neighbour_from_another_stage_is_refused(client, board, side):
     assert column(client, "new") == ["a", "b", "c"]
 
 
+def test_neighbours_in_the_wrong_order_are_refused(client, board):
+    def positions():
+        return sorted(deal["position"] for deal in client.get("/api/deals").json()["items"])
+
+    before = positions()
+
+    # The card above is really the bottom one, and the card below the top one: a stale board.
+    response = move(client, board["x"], "new", before=board["c"], after=board["a"])
+
+    assert response.status_code == 422
+    assert "form" in response.json()["errors"]
+    assert column(client, "new") == ["a", "b", "c"]
+    assert positions() == before
+
+
 def test_moving_to_another_column_changes_the_probability_and_logs_it(client, board):
     moved = move(client, board["a"], "proposal", after=board["x"]).json()
 

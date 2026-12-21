@@ -56,7 +56,7 @@ Each concern has a proposed answer. The rest of the spec follows these proposals
 - **Contact:** details, a link to their organization, their deals, and a timeline of their activities plus those on deals where they are the main contact.
 - **Deal:** details with a "Late" tag if late, links to its organization and main contact, a stage selector and its timeline.
 - Every record page has Edit and Delete.
-- Contact and deal pages have "Log activity": type, description, when it happened (default now), and an optional follow-up date.
+- Contact and deal pages have "Log activity": type, description, when it happened (default now), and an optional follow-up date. The dashboard has it too (see Chosen mockup), and there the form first asks for the contact or deal, through a searchable picker.
 - Timeline entries can be edited, deleted and, with a follow-up, marked done. Stage changes are the exception, as in concern 3. Timelines are newest first, by when it happened.
 
 **Pipeline:**
@@ -105,7 +105,7 @@ Names, companies and notes are realistic and in plain business English. Deal val
 
 - **Commands:** `npm run dev` starts both servers and prints the address to open. `npm run seed` resets the data. `npm test` runs every test and needs nothing else running. All three work on Mac, Linux and Windows.
 - **Browser:** the current Google Chrome is the supported browser. Layouts are for screens 1280px wide and up.
-- **Offline and local:** it works with no internet connection. Both servers listen on this computer only (localhost).
+- **Offline and local:** it works with no internet connection. Both servers listen on this computer only (localhost), and the API refuses a request addressed to any host name but `localhost` and `127.0.0.1`.
 - **Data:** kept in one SQLite file, `backend/data/accountable.db`, which git ignores. The tests use their own file. Tables are created when the app starts and the file is new. There is no migration tool in the MVP.
 - **Formats:** dates like "Dec 20, 2026", times like "3:45 PM", money like "$12,500", with cents shown only when they aren't zero. Large figures on the dashboard may be shortened ("$1.2M"), with the full amount in the tooltip.
 - **Speed:** with the large data set, every screen shows its data in under a second on a typical laptop, and search, sorting and dragging respond with no visible delay.
@@ -180,14 +180,14 @@ What it sets:
 
 - **Navigation:** a 92px white icon rail with a short label under each icon. The active item sits in a pale Sea Green pill.
 - **Page header:** the title, with the date or a count under it, on the left, and the actions on the right.
-- **Dashboard,** top to bottom:
+- **Dashboard,** with "Log activity" and "New deal" in its header, then top to bottom:
   - a hero panel with the open pipeline value in large figures, the number of deals and the expected revenue, next to the pipeline-by-stage bar with each open stage's value, count and expected revenue under it
   - revenue won this month and the win rate (with a meter), stacked beside the revenue line chart
   - the deals won and lost bar chart beside the tapered funnel
   - follow-ups beside recent activity
 - **Pipeline:**
   - total value and expected revenue as two figures in the header, next to "New deal"
-  - each column starts with a header panel tinted with its stage color: stage dot and name, count, total value, expected revenue (or "Closed in the last 30 days" for Won and Lost), and an "Add deal" button
+  - each column starts with a header panel tinted with its stage color: stage dot and name, count, total value, expected revenue (or "Last 30 days" for Won and Lost), and an "Add deal" button
   - cards show the deal name, organization, value, a probability pill (open stages only), and the close date with a calendar icon and a "Late" tag
   - while a card is dragged, it lifts and tilts slightly, its old place shows as a faint gap and the place it will land as a pale Sea Green slot
 
@@ -213,7 +213,7 @@ Following the brand skill.
   - Marigold `#8A5A00` (5.9:1)
   - Raspberry `#C21F4A` (5.9:1), for late dates and overdue follow-ups
 - Raspberry `#EF476F` with white text for the "Late" and "Overdue" tags and for the Delete button in the confirmation dialog. It is never used for anything else.
-- Stage colors as in concern 9, shown as a small dot or pill beside the stage name. The name is always in Midnight, never in the stage color, and stage colors are never used as large fills.
+- Stage colors as in concern 9, shown as a small dot or pill beside the stage name. The name is always in Midnight, never in the stage color, and stage colors are never used as large fills. The one exception is the pale stage-color tint of each pipeline column's header (see Chosen mockup).
 - Charts use the same stage colors. The revenue line is darkened Sea Green with a pale Sea Green fill under it, the only gradient on the screen. Won and Lost bars are Sea Green and the Lost grey.
 
 **Layout**

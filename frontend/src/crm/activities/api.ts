@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { api } from "../../api/client";
 import type { ActivityData, ACTIVITY_TYPES } from "./schema";
 
@@ -41,7 +42,11 @@ export const useSaveActivity = (id?: number) =>
     },
   });
 
+/** Marks a follow-up done. A failure says so, wherever the checkbox or button is. */
 export const useMarkDone = () =>
-  useMutation({ mutationFn: (id: number) => api.patch<Activity>(`/activities/${id}`, { done: true }) });
+  useMutation({
+    mutationFn: (id: number) => api.patch<Activity>(`/activities/${id}`, { done: true }),
+    onError: (error) => toast.error(`It wasn't marked done. ${error.message}`),
+  });
 
 export const useDeleteActivity = () => useMutation({ mutationFn: (id: number) => api.delete(`/activities/${id}`) });

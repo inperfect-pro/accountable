@@ -1,6 +1,7 @@
 import { LayoutDashboard, Tag, User } from "lucide-react";
 import { Route, Routes } from "react-router";
 import { AppShell } from "./components/AppShell";
+import { RecordRoute } from "./components/RecordRoute";
 import { PipelinePage } from "./crm/pipeline/PipelinePage";
 import { ContactPage } from "./crm/contacts/ContactPage";
 import { ContactsPage } from "./crm/contacts/ContactsPage";
@@ -28,11 +29,11 @@ export function App() {
         <Route path="/" element={<DashboardPage />} />
         <Route path="/pipeline" element={<PipelinePage />} />
         <Route path="/deals" element={<DealsPage />} />
-        <Route path="/deals/:id" element={<DealPage />} />
+        <Route path="/deals/:id" element={<RecordRoute><DealPage /></RecordRoute>} />
         <Route path="/contacts" element={<ContactsPage />} />
-        <Route path="/contacts/:id" element={<ContactPage />} />
+        <Route path="/contacts/:id" element={<RecordRoute><ContactPage /></RecordRoute>} />
         <Route path="/organizations" element={<OrganizationsPage />} />
-        <Route path="/organizations/:id" element={<OrganizationPage />} />
+        <Route path="/organizations/:id" element={<RecordRoute><OrganizationPage /></RecordRoute>} />
         <Route path="*" element={<Placeholder title="Page not found" />} />
       </Routes>
     </AppShell>

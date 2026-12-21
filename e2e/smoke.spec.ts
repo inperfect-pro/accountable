@@ -34,3 +34,17 @@ test("refresh and the back button keep the section", async ({ page }) => {
   await expect(page).toHaveURL("/deals");
   await expect(page.getByRole("heading", { level: 1, name: "Deals" })).toBeVisible();
 });
+
+test("a record URL with an id no record can have shows Page not found, with no errors", async ({ page }) => {
+  const asked: string[] = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname.startsWith("/api/")) asked.push(request.url());
+  });
+
+  for (const path of ["/deals/abc", "/contacts/0", "/organizations/1.5"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
+  }
+  // Nothing was asked of the server, so nothing came back as an error.
+  expect(asked).toEqual([]);
+});

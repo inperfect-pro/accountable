@@ -42,7 +42,7 @@ export function Column({ column: { stage, deals }, totals, slot, gap, onAdd, onO
               Expected <span className="num">{formatMoney(totals.expected_cents)}</span>
             </>
           ) : (
-            "Closed in the last 30 days"
+            "Last 30 days"
           )}
         </p>
         <button type="button" className={styles.add} onClick={onAdd}>

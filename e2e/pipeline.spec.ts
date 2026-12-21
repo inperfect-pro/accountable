@@ -119,6 +119,7 @@ test("Won and Lost show only deals closed in the last 30 days", async ({ page, r
 
   await page.goto("/pipeline");
   for (const [stage, label] of [["won", "Won"], ["lost", "Lost"]]) {
+    await expect(column(page, label).locator("header")).toContainText("Last 30 days");
     await expect(column(page, label)).toContainText(`${stage} 20 days ago`);
     await expect(column(page, label)).not.toContainText(`${stage} 45 days ago`);
   }

@@ -57,6 +57,37 @@ export function moveCard(board: Board, dealId: number, stage: Stage, index: numb
   };
 }
 
+/**
+ * Puts one card back as it was in `before`, the board from just before its move,
+ * and keeps every other card where it is now, so a later move stays on screen.
+ */
+export function undoMove(board: Board, before: Board, dealId: number): Board {
+  const from = before.columns.find((column) => column.deals.some((deal) => deal.id === dealId));
+  if (!from) return board;
+  const index = from.deals.findIndex((deal) => deal.id === dealId);
+  const card = from.deals[index];
+
+  /** Where the card goes: under the nearest card that was above it, else over the nearest that was below. */
+  function placeIn(cards: Card[]): number {
+    const at = (id: number) => cards.findIndex((deal) => deal.id === id);
+    for (const above of from!.deals.slice(0, index).reverse()) {
+      if (at(above.id) >= 0) return at(above.id) + 1;
+    }
+    for (const below of from!.deals.slice(index + 1)) {
+      if (at(below.id) >= 0) return at(below.id);
+    }
+    return Math.min(index, cards.length);
+  }
+
+  return {
+    columns: board.columns.map((column) => {
+      const without = column.deals.filter((deal) => deal.id !== dealId);
+      if (column.stage === from.stage) return { ...column, deals: without.toSpliced(placeIn(without), 0, card) };
+      return without.length === column.deals.length ? column : { ...column, deals: without };
+    }),
+  };
+}
+
 /** The cards above and below a card, which tell the server where it was dropped. */
 export function neighbours(board: Board, dealId: number, stage: Stage) {
   const cards = board.columns.find((column) => column.stage === stage)!.deals;

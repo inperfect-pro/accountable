@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { api } from "../../api/client";
 import { today } from "../../lib/dates";
 import type { Stage } from "../deals/stages";
-import { type Board, moveCard, neighbours } from "./board";
+import { type Board, moveCard, neighbours, undoMove } from "./board";
 
 const KEY = ["pipeline"];
 
@@ -19,8 +19,9 @@ export function useMoveCard() {
       const { id, ...body } = move;
       return api.post(`/deals/${id}/move`, body);
     },
-    onError: (error, { previous }) => {
-      client.setQueryData(KEY, previous);
+    onError: (error, { move, previous }) => {
+      // Only this card goes back: another move made meanwhile stays on screen.
+      client.setQueryData<Board>(KEY, (board) => (board ? undoMove(board, previous, move.id) : previous));
       toast.error(`The move wasn't saved. ${error.message}`);
     },
   });

@@ -25,10 +25,20 @@ def _email(value: str | None) -> str | None:
     return value
 
 
+MAX_CENTS = 10**13
+
+
+def _at_most_max(cents: int) -> int:
+    # Said in dollars: the form asks for dollars, not cents.
+    if cents > MAX_CENTS:
+        raise ValueError(f"Enter an amount up to ${MAX_CENTS // 100:,}.")
+    return cents
+
+
 Required = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Text = Annotated[str | None, BeforeValidator(_blank_to_none)]
 Email = Annotated[str | None, BeforeValidator(_blank_to_none), AfterValidator(_email)]
-Cents = Annotated[int, Field(ge=0, le=10**13)]
+Cents = Annotated[int, Field(ge=0), AfterValidator(_at_most_max)]
 Probability = Annotated[int, Field(ge=0, le=100)]
 
 

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { Stage } from "../deals/stages";
-import { type Board, type Card, moveCard, neighbours, totals } from "./board";
+import { type Board, type Card, moveCard, neighbours, totals, undoMove } from "./board";
 
 let id = 0;
 function card(name: string, stage: Stage, value: number, probability: number): Card {
@@ -73,6 +73,24 @@ test("the board before the move is untouched, so it can be put back", () => {
   moveCard(board, b.id, "won", 0, "2026-06-15");
 
   expect(board).toEqual(before);
+});
+
+test("undoing a failed move puts that card back as it was and keeps a later move", () => {
+  const first = moveCard(board, b.id, "won", 0, "2026-06-15");
+  const second = moveCard(first, x.id, "new", 0, "2026-06-15");
+
+  // The first save fails while the second is on its way.
+  const undone = undoMove(second, board, b.id);
+
+  expect(names(undone, "new")).toEqual(["x", "a", "b", "c"]);
+  expect(names(undone, "won")).toEqual(["w"]);
+  expect(undone.columns[0].deals[2]).toBe(b);
+});
+
+test("undoing the only move puts the board back exactly as it was", () => {
+  const moved = moveCard(board, c.id, "proposal", 1, "2026-06-15");
+
+  expect(undoMove(moved, board, c.id)).toEqual(board);
 });
 
 describe("the neighbours of a drop", () => {

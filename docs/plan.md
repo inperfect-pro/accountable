@@ -79,8 +79,8 @@ The code is grouped by business module, not by kind of file. The MVP has one mod
 | `src/crm/organizations/` | `OrganizationsPage`, `OrganizationPage`, `OrganizationForm`, `api.ts` (types and query hooks), `schema.ts` (Zod). |
 | `src/crm/contacts/` | `ContactsPage`, `ContactPage`, `ContactForm`, `StatusFilter`, `api.ts`, `schema.ts`. |
 | `src/crm/deals/` | `DealsPage`, `DealPage`, `DealForm`, `StagePill`, `ProbabilityPill`, `api.ts`, `schema.ts`, and `stages.ts`: the stage list, labels, colors and usual probabilities, `isOpen` and `isLate`. |
-| `src/crm/activities/` | `Timeline`, `ActivityForm`, `followUps.ts` (overdue, today, next 7 days), `api.ts`, `schema.ts`. |
-| `src/crm/pipeline/` | `PipelinePage`, `Column`, `Card`, `api.ts`, and `board.ts`: board totals, moving a card in the cached board, and the card's neighbours for the move request. |
+| `src/crm/activities/` | `Timeline`, `ActivityForm`, `followUps.ts` (overdue, today, next 7 days), `search.ts` (contacts and deals for one picker), `api.ts`, `schema.ts`. |
+| `src/crm/pipeline/` | `PipelinePage`, `Column`, `Card`, `api.ts`, and `board.ts`: board totals, moving a card in the cached board, undoing one failed move, and the card's neighbours for the move request. |
 | `src/crm/dashboard/` | `DashboardPage`, `RevenueLine`, `WonLostBars`, `Funnel`, `StageBar`, `FollowUps`, `RecentActivity`, `api.ts`. |
 | `src/test/setup.ts` | Testing Library matchers. Unit tests sit beside the code as `*.test.ts(x)`. |
 
@@ -188,7 +188,7 @@ Rules for every phase:
    - **Open:** New to Negotiation. Each deal's expected revenue is value × probability, rounded to the cent.
    - **Figures:** open count, value and expected revenue; revenue won this calendar month and last; and the win rate, won ÷ (won + lost) for close dates in the last 90 days. The win rate is null when there are none.
    - **Stage bar:** count, value and expected revenue for each open stage.
-   - **Monthly charts:** revenue won, and deals won and lost, for the 12 calendar months ending this month, by close date. A month with none shows zero.
+   - **Monthly charts:** revenue won, and deals won and lost, for the 12 calendar months ending this month, by close date. A close date still to come isn't counted yet. A month with none shows zero.
    - **Funnel:**
      - It counts deals created in the last 12 months.
      - Each deal counts at every stage from New up to the furthest stage it has ever been in. "Been in" means its current stage, plus both ends of every stage change. Lost isn't a funnel stage.
@@ -253,6 +253,7 @@ Rules for every phase:
 3. `crm/activities/ActivityForm`, through "Log activity" on contact and deal pages:
    - type, description, when it happened (a local date and time, now by default, sent as UTC), and an optional follow-up date
    - the same form for editing
+   - opened without a record, as from the dashboard, it starts with a picker of contacts and deals (`search.ts`)
 
 **Done when:** the activities end-to-end spec passes, and so do the record-page checks in the organizations, contacts and deals specs.
 
@@ -263,7 +264,7 @@ Rules for every phase:
    - Write the result in `docs/STATUS.md`.
 2. The board in `crm/pipeline/`, as in mockup 2:
    - the header with the open count, total value and expected revenue, and "New deal"
-   - a white header panel for each `Column`: stage dot and name, count, value, expected revenue ("Closed in the last 30 days" for Won and Lost), and "Add deal"
+   - a header panel tinted with its stage color for each `Column`: stage dot and name, count, value, expected revenue ("Last 30 days" for Won and Lost), and "Add deal"
    - each `Card` with the name, organization, value, a probability pill on open stages, and the close date with a calendar icon and a "Late" tag
    - while dragging, the card lifts and tilts slightly, its old place shows as a faint gap, and the landing place as a pale Sea Green slot
 3. Dropping a card:
@@ -279,6 +280,7 @@ Rules for every phase:
 ### Phase 7: the dashboard
 
 1. `crm/dashboard/DashboardPage`, laid out as in mockup 2:
+   - "Log activity" (`ActivityForm` with its contact-or-deal picker) and "New deal" (`DealForm`) in the header
    - a hero panel with the open pipeline value in large figures, the deal count, the expected revenue, and `StageBar` (plain markup), which opens the Pipeline when clicked
    - the revenue-won tile (with last month beside it) and the win-rate meter, stacked beside `RevenueLine`
    - `WonLostBars` beside `Funnel`
@@ -384,7 +386,8 @@ Shared:
 
 - `test_app.py`:
   - the health endpoint answers
-  - validation errors come back as `{"errors": {...}}` with field messages, and a missing record as a 404
+  - a request for a host name other than `localhost` or `127.0.0.1` is refused
+  - validation errors come back as `{"errors": {...}}` with field messages (a deal value over the limit in dollars), and a missing record as a 404
   - a new database gets the sample data, and an emptied existing one stays empty on restart
   - data written through one app is read back by a new app on the same file
 - `test_listing.py`, through the three CRM lists:
@@ -414,7 +417,7 @@ The `crm` module, in `tests/crm/`:
   - the board has open deals in position order, plus Won and Lost only with a close date on or after 30 days ago, with the day-30 and day-31 edges tested, and a future close date left out
   - a move between two cards, to the top, to the bottom and into an empty column keeps its order when read back
   - 40 drops into the same gap trigger renumbering, and the order stays right
-  - a neighbour from another stage is refused
+  - a neighbour from another stage is refused, and so are neighbours in the wrong order (a stale board)
   - moving to another column changes the probability and logs a stage change, and moving within a column does neither
 - `test_deletes.py`:
   - the impact counts
@@ -450,18 +453,21 @@ The `crm` module, in `tests/crm/`:
 - `lib/dates.test.ts`: comparing plain dates, and a local date-time to UTC and back.
 - `crm/deals/stages.test.ts`: `isLate` for an open deal before today, not on today, and never for Won or Lost; the usual probability for each stage.
 - `crm/activities/followUps.test.ts`: groups at yesterday, today, day 7 and day 8, with done ones left out.
+- `crm/dashboard/FollowUps.test.tsx`: a follow-up that can't be marked done shows a message.
+- `crm/activities/Timeline.test.tsx`: a failed delete leaves no message on the next delete dialog.
 - `crm/pipeline/board.test.ts`:
   - open totals and expected revenue, which leave out Won and Lost
   - moving a card updates its stage, probability, order and every affected total
   - the neighbours for a drop at the top, middle and bottom, and into an empty column
-  - an undo puts the board back exactly as it was
-- `crm/*/schema.test.ts`, one for each form: required fields, email format, value 0 or more, probability 0 to 100, and an activity needing a description.
+  - an undo puts the board back exactly as it was, and undoing one failed move keeps a later one
+- `crm/*/schema.test.ts`, one for each form: required fields, email format, value from 0 to $100,000,000,000, probability 0 to 100, and an activity needing a description.
 - `crm/deals/DealForm.test.tsx`:
   - choosing a stage fills in its probability, and a typed probability is the one saved
-  - choosing Won fills in today as the close date
+  - choosing Won fills in today as the close date, and going back to an open stage before saving brings back the date it replaced, unless it was typed over
   - picking a contact fills in an empty organization and doesn't overwrite a chosen one
 - `components/ChartCard.test.tsx`: the Table toggle shows the chart's numbers.
 - `components/RecordPage.test.tsx`: a record page's contacts and deals page through every row, with no controls when they fit on one page.
+- `components/RecordRoute.test.tsx`: only a whole number from 1 up opens a record's page; any other id shows "Page not found".
 
 ### End-to-end tests (Playwright Test, `e2e/`, installed Chrome)
 
@@ -471,6 +477,7 @@ Every test uses the fixture that fails on console errors, page errors and reques
   - the app opens on the dashboard with sample data
   - each section opens from the rail with its own URL
   - refresh and the back button work
+  - a record URL with an impossible id, such as `/deals/abc`, shows "Page not found" without asking the server
 - `organizations.spec.ts`:
   - add, find by searching, sort by a column, edit, and delete
   - the dialog states the counts, and the contacts stay without an organization

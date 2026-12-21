@@ -48,4 +48,6 @@ Details: [form errors](form-errors.png), [no search results](empty-search.png), 
 
 With an empty database: [dashboard](empty-dashboard.png), [pipeline](empty-pipeline.png), [deals](empty-deals.png), [contacts](empty-contacts.png), [organizations](empty-organizations.png). No console errors.
 
+The pipeline screenshots (board, dragging, keyboard focus, empty, and the mockup comparison) were re-taken on fresh sample data after the Won and Lost headers changed to "Last 30 days" and the column headers took their stage colors. No console errors.
+
 Still to do: your own check of the app.

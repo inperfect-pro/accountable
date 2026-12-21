@@ -2,6 +2,9 @@ import { z } from "zod";
 import { parseDollars } from "../../lib/format";
 import { STAGES } from "./stages";
 
+/** The largest value the server takes: $100,000,000,000. */
+const MAX_CENTS = 10 ** 13;
+
 const picked = z.object({ id: z.number(), name: z.string() }).nullable();
 
 export const dealSchema = z
@@ -15,6 +18,10 @@ export const dealSchema = z
       if (cents === null) {
         const message = text.trim() === "" ? "This field is required." : "Enter an amount of 0 or more, such as 12,500.";
         context.addIssue({ code: "custom", message });
+        return z.NEVER;
+      }
+      if (cents > MAX_CENTS) {
+        context.addIssue({ code: "custom", message: "Enter an amount up to $100,000,000,000." });
         return z.NEVER;
       }
       return cents;

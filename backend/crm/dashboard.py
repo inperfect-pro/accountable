@@ -112,10 +112,11 @@ def dashboard(connection: Connection) -> dict:
         )
     ).all()
     open_deals = [row for row in rows if row.stage in OPEN_STAGES]
-    closed = [row for row in rows if row.stage not in OPEN_STAGES]
+    # A close date still to come isn't counted yet, as on the board's Won and Lost columns.
+    closed = [row for row in rows if row.stage not in OPEN_STAGES and row.close_date <= today]
 
     months = _monthly(closed, today)
-    last_90 = [row for row in closed if today - timedelta(days=90) <= row.close_date <= today]
+    last_90 = [row for row in closed if today - timedelta(days=90) <= row.close_date]
     won_90 = sum(row.stage == "won" for row in last_90)
 
     return {

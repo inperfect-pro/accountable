@@ -218,7 +218,7 @@ Following the brand skill, which takes priority over any general design guidance
 
 **Modes**
 - Every color is a token, defined once with a light and a dark value. Screens never set colors of their own, so every screen, chart, dialog, slide-over panel, picker, tooltip and save confirmation follows the mode.
-- Light mode looks exactly as it did before dark mode existed, apart from the toggle and the darker Raspberry behind white text (see Color).
+- Light mode looks exactly as it did before dark mode existed, apart from the toggle, the darker Raspberry behind white text (see Color), and three faint texts that now reach 4.5:1: the faded Lost cards, the hint text in fields and the unselected options of the contact status filter.
 - Where this spec says pale Sea Green (the active nav pill, the drop slot on the pipeline), dark mode uses a dim Sea Green: Sea Green blended into the panel color.
 
 **Surfaces**

@@ -21,6 +21,7 @@ jobs:
           fetch-depth: 0 # gitleaks scans the whole history
 
       # Secrets first, so a leak fails the run before anything is installed.
+      # --verbose lists each finding (rule, file, line, commit) with the secret hidden.
       - name: Install gitleaks
         run: |
           archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
@@ -30,8 +31,8 @@ jobs:
           rm "${archive}"
       - name: Scan for secrets
         run: |
-          gitleaks git --no-banner --redact
-          gitleaks dir . --no-banner --redact
+          gitleaks git --no-banner --redact --verbose
+          gitleaks dir . --no-banner --redact --verbose
 
       - uses: actions/setup-node@v7
         with:

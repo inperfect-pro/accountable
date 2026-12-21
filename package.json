@@ -22,7 +22,7 @@
     "format:check": "prettier --check frontend/src frontend/vite.config.ts e2e playwright.config.ts eslint.config.mjs && uv run ruff format --check backend",
     "lint": "eslint && uv run ruff check backend",
     "types": "npm run types --workspace frontend && uv run ty check backend",
-    "secrets": "gitleaks git --no-banner --redact && gitleaks dir . --no-banner --redact",
+    "secrets": "gitleaks git --no-banner --redact --verbose && gitleaks dir . --no-banner --redact --verbose",
     "check:quick": "npm run format:check && npm run lint && npm run types && npm run secrets && npm run test:api && npm run test:web",
     "check": "npm run check:quick && npm run test:e2e"
   },

@@ -4,7 +4,8 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- `docs/spec.md`: read first. What the product is and does today
+- `docs/spec.md`: read first. A short summary of what the product is and does today, with an index of the area files
+- `docs/specs/`: the spec in detail, one file per product area. Read only the ones the current change touches, and keep every one that the change affects up to date in the same change
 - `docs/changes/<branch name>/`: one folder per change, named after its git branch, with its `intent.md` and `plan.md`. Read only the current branch's folder; the others are history
 - `docs/TECH_STACK.md`: the stack
 - `docs/BRAND.md`: the look, for UI work
@@ -20,7 +21,7 @@ Keep Readme's and status docs concise.
 
 Each of these has happened more than once:
 
-- **Docs left behind:** when you add or change behavior, including a limit, an error case or a fallback, describe it in `docs/spec.md` in the same piece of work. Then search the spec and the change's `plan.md` for every other line about it, so that they agree with each other and with the code.
+- **Docs left behind:** when you add or change behavior, including a limit, an error case or a fallback, describe it in its area's file in `docs/specs/` in the same piece of work, and in `docs/spec.md` if the summary or the index changes. Then search `docs/spec.md`, all of `docs/specs/` and the change's `plan.md` for every other line about it, so that they agree with each other and with the code.
 - **Fixed in one place only:** when you fix a bug, look for the same mistake elsewhere, in both the frontend and the backend, and fix it there too.
 
 ## Checks

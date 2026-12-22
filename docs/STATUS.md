@@ -1,6 +1,6 @@
 # Status
 
-What's done, in short. The details are in `docs/spec.md`, each change's folder in `docs/changes/`, and git.
+What's done, in short. The details are in `docs/spec.md` and `docs/specs/`, each change's folder in `docs/changes/`, and git.
 
 - **MVP** (`docs/changes/mvp/`): the sales CRM is built, follows mockup 2 (Focus), and has been through five rounds of review.
 - **Dark mode** (`docs/changes/dark-mode/`): built, checked screen by screen in both modes (`docs/acceptance/report.md`) and reviewed; its two open nits (a gap in the spec, a gap in the color check) are now fixed. Every color is a token in `frontend/src/styles/tokens.css`.
@@ -11,6 +11,7 @@ What's done, in short. The details are in `docs/spec.md`, each change's folder i
 - **Codex CLI:** imported the project configuration, hooks and subagents into `.codex/` and the brand skill into `.agents/skills/`.
 - **Fixed after that run:** pipeline cards no longer show through an open panel, the activity form's When field shows its whole time, and the two Stop hooks no longer miss new files, committed work or edits made after a reminder.
 - **Kotlin backend** (`docs/changes/kotlin-build/`): Kotlin and Spring Boot replace Python, with a clean architecture that ArchUnit enforces. It answered the same as the old backend in a side-by-side comparison, and now lists every problem with a request at once. The four findings of its full code review are fixed.
+- **Spec split by area:** `docs/spec.md` is now a summary with an index, and the detail is in `docs/specs/`, with the wording unchanged.
 - **Next:** the owner checks and merges `kotlin-build`, and decides on the rule about failed saves suggested in `docs/IMPROVE.md`.
 
 ## Run it

@@ -16,6 +16,13 @@ Update `docs/STATUS.md` when you finish a piece of work
 
 Keep Readme's and status docs concise.
 
+## Mistakes to avoid
+
+Each of these has happened more than once:
+
+- **Docs left behind:** when you add or change behavior, including a limit, an error case or a fallback, describe it in `docs/spec.md` in the same piece of work. Then search the spec and the change's `plan.md` for every other line about it, so that they agree with each other and with the code.
+- **Fixed in one place only:** when you fix a bug, look for the same mistake elsewhere, in both the frontend and the backend, and fix it there too.
+
 ## Checks
 
 `npm run check` runs every check and fails if any fails. Run it before calling a piece of work done. `npm run check:quick` skips the end-to-end tests; `npm run format` fixes the formatting.
@@ -31,4 +38,4 @@ Keep Readme's and status docs concise.
 
 `npm test` runs the three test suites alone: backend, frontend, then end to end (needs Google Chrome). Fix what a check finds; don't weaken a rule without asking the owner.
 
-Hooks: a git pre-commit hook (`lefthook.yml`) formats the staged files, then runs lint, types and gitleaks. In Claude Code, `npm run check:quick` runs when you finish a turn and sends a failure back once, and changes to `.env` are refused (`.claude/hooks/`). On GitHub, every push runs gitleaks and then `npm run check` (`.github/workflows/ci.yml`).
+Hooks: a git pre-commit hook (`lefthook.yml`) formats the staged files, then runs lint, types and gitleaks. In Claude Code, `npm run check:quick` runs when you finish a turn and sends a failure back once, you are reminded once if your changes leave out `docs/STATUS.md`, and changes to `.env` are refused (`.claude/hooks/`). On GitHub, every push runs gitleaks and then `npm run check` (`.github/workflows/ci.yml`).

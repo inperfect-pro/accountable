@@ -9,7 +9,7 @@ What's done, in short. The details are in `docs/spec.md`, each change's folder i
 - **Harness improved after dark mode** (`docs/IMPROVE.md`): a hook reminds Claude Code to update this file, and `AGENTS.md` lists mistakes to avoid.
 - **Subagents** (`.claude/agents/`): `reviewer` reviews a branch against `docs/REVIEW.md`, with a hook that limits its shell to reading; `ui-check` checks the running app in the browser against the brand and the spec. Their first run found the bugs below.
 - **Fixed after that run:** pipeline cards no longer show through an open panel, the activity form's When field shows its whole time, and the two Stop hooks no longer miss new files, committed work or edits made after a reminder.
-- **Kotlin backend** (`docs/changes/kotlin-build/`): Kotlin and Spring Boot replace Python, with a clean architecture that ArchUnit enforces. It answered the same as the old backend in a side-by-side comparison, and now lists every problem with a request at once.
+- **Kotlin backend** (`docs/changes/kotlin-build/`): Kotlin and Spring Boot replace Python, with a clean architecture that ArchUnit enforces. It answered the same as the old backend in a side-by-side comparison, and now lists every problem with a request at once. The four findings of its full code review are fixed.
 - **Next:** the owner checks and merges `kotlin-build`, and decides on the rule about failed saves suggested in `docs/IMPROVE.md`.
 
 ## Run it

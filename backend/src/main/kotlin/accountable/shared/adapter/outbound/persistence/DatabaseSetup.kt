@@ -3,6 +3,7 @@ package accountable.shared.adapter.outbound.persistence
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.boot.context.properties.source.InvalidConfigurationPropertyValueException
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.sqlite.SQLiteConfig
@@ -13,6 +14,9 @@ import kotlin.io.path.createDirectories
 import kotlin.io.path.exists
 
 private const val DEFAULT_URL = "sqlite:///backend/data/accountable.db"
+
+/** Only the project's main folder has this file. */
+private const val IN_MAIN_FOLDER = "backend/build.gradle.kts"
 private const val BUSY_TIMEOUT_MS = 5_000
 
 /**
@@ -22,11 +26,15 @@ private const val BUSY_TIMEOUT_MS = 5_000
 class DatabaseAddress(
     val url: String,
 ) {
+    private val name = url.removePrefix("sqlite://").removePrefix("/").ifEmpty { ":memory:" }
+
     init {
-        require(url.startsWith("sqlite://")) { "DATABASE_URL must start with sqlite:///" }
+        if (!url.startsWith("sqlite://")) refuse(url, "It must start with sqlite:///.")
+        // SQLite's driver would act on either, and open another file than the one in [file].
+        if ('?' in name) refuse(url, "It can't have options (from the ? on).")
+        if (name.startsWith("file:")) refuse(url, "Give the path without file:.")
     }
 
-    private val name = url.removePrefix("sqlite://").removePrefix("/").ifEmpty { ":memory:" }
     val file: Path? = if (name == ":memory:") null else Path(name)
     val jdbcUrl = "jdbc:sqlite:$name"
 
@@ -34,12 +42,34 @@ class DatabaseAddress(
     val isNew = file != null && !file.exists()
 }
 
+/** The database at [url] or, without one, the default, which is in the project's main folder. */
+fun addressFor(
+    url: String,
+    startedIn: Path,
+): DatabaseAddress {
+    // Anywhere else, the app would make a new database, and the user's records would seem to be gone.
+    if (url.isEmpty() && !startedIn.resolve(IN_MAIN_FOLDER).exists()) {
+        refuse(
+            url,
+            "Without it, the app must start in the project's main folder, but it started in " +
+                "${startedIn.toAbsolutePath()}. Start it there, or set DATABASE_URL to sqlite:///path/to/file.db.",
+        )
+    }
+    return DatabaseAddress(url.ifEmpty { DEFAULT_URL })
+}
+
+/** Stops the start. Spring shows the reason in place of a stack trace. */
+private fun refuse(
+    url: String,
+    reason: String,
+): Nothing = throw InvalidConfigurationPropertyValueException("DATABASE_URL", url, reason)
+
 @Configuration
 class DatabaseSetup {
     @Bean
     fun databaseAddress(
         @Value("\${DATABASE_URL:}") url: String,
-    ) = DatabaseAddress(url.ifEmpty { DEFAULT_URL })
+    ) = addressFor(url, startedIn = Path(""))
 
     @Bean
     fun dataSource(address: DatabaseAddress): HikariDataSource {

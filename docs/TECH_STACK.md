@@ -1,7 +1,7 @@
 This project will use the following high level technical stack:
 
 1. Node.js 26, the current LTS (24 or later works) / TypeScript for the frontend, using React and Vite, in `frontend/`
-2. Java 25 / Kotlin 2.4 for the backend, using Spring Boot 4 and Gradle, in `backend/`. Kotlin stays at the version Spring Boot manages. Gradle needs no installing: its wrapper downloads it
+2. Java 25 / Kotlin 2.4 for the backend, using Spring Boot 4 and Gradle, in `backend/`. Kotlin stays at the version Spring Boot manages. Gradle needs no installing: its wrapper downloads it and checks it against the checksum in `gradle-wrapper.properties`, which changes with the version
 
 The frontend gets its data from the backend's JSON API. The backend keeps the data in a local SQLite database file, using Exposed (its SQL DSL) with no raw SQL, and fills it with the sample data when the database is new.
 

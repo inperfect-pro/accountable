@@ -7,6 +7,7 @@ import accountable.crm.application.Deals
 import accountable.crm.domain.Stage
 import accountable.shared.adapter.inbound.cli.seedUsage
 import accountable.shared.adapter.outbound.persistence.DatabaseAddress
+import accountable.shared.adapter.outbound.persistence.addressFor
 import accountable.shared.application.Field
 import accountable.shared.application.SampleDataReset
 import accountable.shared.application.Storage
@@ -14,11 +15,14 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.extension.ExtendWith
 import org.junit.jupiter.api.io.TempDir
+import org.springframework.beans.BeansException
 import org.springframework.beans.factory.getBean
 import org.springframework.boot.WebApplicationType
 import org.springframework.boot.builder.SpringApplicationBuilder
+import org.springframework.boot.context.properties.source.InvalidConfigurationPropertyValueException
 import org.springframework.boot.test.system.CapturedOutput
 import org.springframework.boot.test.system.OutputCaptureExtension
+import org.springframework.context.ConfigurableApplicationContext
 import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType
 import org.springframework.transaction.PlatformTransactionManager
@@ -28,6 +32,9 @@ import java.sql.DriverManager
 import java.time.Instant
 import java.time.LocalDate
 import kotlin.io.path.createDirectories
+import kotlin.io.path.createFile
+import kotlin.io.path.exists
+import kotlin.io.path.listDirectoryEntries
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -128,13 +135,35 @@ class StartAndSeedTest {
         vararg args: String,
         use: (counts: () -> Map<String, Long>, sampleData: SampleDataReset, storage: Storage, TransactionTemplate) -> T,
     ): T {
-        val builder = SpringApplicationBuilder(App::class.java).web(WebApplicationType.NONE)
-        if ("seed" in args) builder.profiles("seed")
-        return builder.properties("DATABASE_URL=$url").run(*args).use { context ->
+        return start(*args).use { context ->
             val storage = context.getBean<Storage>()
             val transaction = TransactionTemplate(context.getBean<PlatformTransactionManager>())
             use({ transaction.execute { storage.counts() } }, context.getBean(), storage, transaction)
         }
+    }
+
+    private fun start(
+        vararg args: String,
+        url: String = this.url,
+    ): ConfigurableApplicationContext {
+        val builder = SpringApplicationBuilder(App::class.java).web(WebApplicationType.NONE)
+        if ("seed" in args) builder.profiles("seed")
+        // As an argument, which wins over a DATABASE_URL set in the shell. The builder's properties don't.
+        return builder.run(*args, "--DATABASE_URL=$url")
+    }
+
+    @Test
+    fun `these tests leave a database that DATABASE_URL already names alone`() {
+        val yours = folder.resolve("yours.db")
+        // Stands in for the shell's variable, which a running program can't set, and is stronger than it.
+        System.setProperty("DATABASE_URL", "sqlite:///$yours")
+        try {
+            app { counts, _, _, _ -> assertEquals(45, counts()["contacts"]) }
+        } finally {
+            System.clearProperty("DATABASE_URL")
+        }
+
+        assertFalse(yours.exists())
     }
 
     @Test
@@ -158,22 +187,18 @@ class StartAndSeedTest {
         app { counts, _, _, _ ->
             assertEquals(mapOf("organizations" to 4L, "contacts" to 6L, "deals" to 3L, "activities" to 8L), counts())
         }
-        SpringApplicationBuilder(App::class.java)
-            .web(WebApplicationType.NONE)
-            .properties("DATABASE_URL=$url")
-            .run()
-            .use { context ->
-                val deals = context.getBean<Deals>()
-                val deal = deals.get(1)
-                assertEquals("Intake forms", deal.name)
-                assertEquals(Instant.parse("2025-12-07T08:30:00Z"), deal.createdAt)
-                assertEquals(LocalDate.of(2026, 1, 26), deal.closeDate)
+        start().use { context ->
+            val deals = context.getBean<Deals>()
+            val deal = deals.get(1)
+            assertEquals("Intake forms", deal.name)
+            assertEquals(Instant.parse("2025-12-07T08:30:00Z"), deal.createdAt)
+            assertEquals(LocalDate.of(2026, 1, 26), deal.closeDate)
 
-                deals.update(1, DealFields(stage = Field.Given(Stage.WON)))
+            deals.update(1, DealFields(stage = Field.Given(Stage.WON)))
 
-                assertEquals(Stage.WON, deals.get(1).stage)
-                assertEquals(Instant.parse("2025-12-07T08:30:00Z"), deals.get(1).createdAt)
-            }
+            assertEquals(Stage.WON, deals.get(1).stage)
+            assertEquals(Instant.parse("2025-12-07T08:30:00Z"), deals.get(1).createdAt)
+        }
     }
 
     @Test
@@ -202,6 +227,37 @@ class StartAndSeedTest {
         assertEquals(Path.of("/data/a.db"), DatabaseAddress("sqlite:////data/a.db").file)
         assertNull(DatabaseAddress("sqlite://").file)
         assertNull(DatabaseAddress("sqlite:///:memory:").file)
-        assertThrows<IllegalArgumentException> { DatabaseAddress("postgresql://localhost/a") }
+    }
+
+    @Test
+    fun `an address with options, or of another kind, is refused`() {
+        for (url in listOf(
+            "postgresql://localhost/a",
+            "sqlite:///data/a.db?timeout=10",
+            "sqlite:///data/a.db?journal_mode=WAL",
+            "sqlite:///file:data/a.db",
+        )) {
+            assertThrows<InvalidConfigurationPropertyValueException>(url) { DatabaseAddress(url) }
+        }
+    }
+
+    @Test
+    fun `a refused address stops the start with the reason, and makes no file`(output: CapturedOutput) {
+        assertThrows<BeansException> { start(url = "sqlite:///$folder/a.db?timeout=10").close() }
+
+        assertContains(output.all, "APPLICATION FAILED TO START")
+        assertContains(output.all, "It can't have options (from the ? on).")
+        assertEquals(emptyList(), folder.listDirectoryEntries())
+    }
+
+    @Test
+    fun `without an address, the app starts only in the project's main folder`() {
+        val refusal = assertThrows<InvalidConfigurationPropertyValueException> { addressFor("", folder) }
+        assertContains(refusal.reason.orEmpty(), "$folder")
+        assertEquals(Path.of("a.db"), addressFor("sqlite:///a.db", folder).file)
+
+        folder.resolve("backend").createDirectories().resolve("build.gradle.kts").createFile()
+
+        assertEquals(Path.of("backend/data/accountable.db"), addressFor("", folder).file)
     }
 }

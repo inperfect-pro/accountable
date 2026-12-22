@@ -5,7 +5,7 @@ What's done, in short. The details are in `docs/spec.md`, each change's folder i
 - **MVP** (`docs/changes/mvp/`): the sales CRM is built, follows mockup 2 (Focus), and has been through five rounds of review.
 - **Dark mode** (`docs/changes/dark-mode/`): built, checked screen by screen in both modes (`docs/acceptance/report.md`) and reviewed; its two open nits (a gap in the spec, a gap in the color check) are now fixed. Every color is a token in `frontend/src/styles/tokens.css`.
 - **Speed:** with the large data set each screen shows in under 0.7s, and a drag starts in about 0.2s.
-- **Harness:** `npm run check`, a git pre-commit hook, Claude Code hooks and GitHub Actions, described in `AGENTS.md`. The speed tests allow 2s a screen on CI (1s locally), since the runner is 2-3x slower than a laptop.
+- **Harness:** `npm run check`, a git pre-commit hook, Claude Code hooks and GitHub Actions, described in `AGENTS.md`. GitHub Actions runs `npm run check:quick` on every push. End-to-end tests run locally, with a 1s limit per screen in the speed tests.
 - **Harness improved after dark mode** (`docs/IMPROVE.md`): a hook reminds Claude Code to update this file, and `AGENTS.md` lists mistakes to avoid.
 - **Subagents** (`.claude/agents/`): `reviewer` reviews a branch against `docs/REVIEW.md`, with a hook that limits its shell to reading; `ui-check` checks the running app in the browser against the brand and the spec. Their first run found the bugs below.
 - **Codex CLI:** imported the project configuration, hooks and subagents into `.codex/` and the brand skill into `.agents/skills/`.

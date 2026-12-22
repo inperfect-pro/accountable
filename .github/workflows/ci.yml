@@ -1,4 +1,4 @@
-# Runs every check on every push. Needs no secrets.
+# Runs the quick checks on every push. Needs no secrets.
 name: CI
 
 on:
@@ -45,13 +45,4 @@ jobs:
           cache: gradle
       - run: npm ci
 
-      # The end-to-end tests use the Google Chrome already on GitHub's runner.
-      - run: npm run check
-
-      - name: Upload the Playwright report
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: playwright-report/
-          if-no-files-found: ignore
+      - run: npm run check:quick

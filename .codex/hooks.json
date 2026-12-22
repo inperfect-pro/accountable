@@ -1,0 +1,31 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node '/Users/jaro/Documents/Projects/agentic/accountable/.codex/hooks/protect-env.mjs'"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node '/Users/jaro/Documents/Projects/agentic/accountable/.codex/hooks/check-on-stop.mjs'",
+            "timeout": 600,
+            "statusMessage": "Running npm run check:quick"
+          },
+          {
+            "type": "command",
+            "command": "node '/Users/jaro/Documents/Projects/agentic/accountable/.codex/hooks/status-reminder.mjs'"
+          }
+        ]
+      }
+    ]
+  }
+}

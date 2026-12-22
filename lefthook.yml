@@ -1,6 +1,7 @@
 # Git hooks, installed by `npm install` (the prepare script runs `lefthook install`).
 # Pre-commit stays quick: it formats the staged files, then checks lint, types and secrets. The tests run in `npm run check`.
-# Standard globs: ** also matches no folder at all, so backend/**/*.py includes backend/main.py.
+# Kotlin is compiled with the types, but nothing formats or lints it.
+# Standard globs: ** also matches no folder at all.
 glob_matcher: doublestar
 
 pre-commit:
@@ -19,10 +20,6 @@ pre-commit:
               - "eslint.config.mjs"
             run: npx prettier --write --ignore-unknown {staged_files}
             stage_fixed: true
-          - name: ruff format
-            glob: "backend/**/*.py"
-            run: uv run ruff format {staged_files}
-            stage_fixed: true
     - name: lint
       group:
         parallel: true
@@ -30,9 +27,6 @@ pre-commit:
           - name: eslint
             glob: "**/*.{js,mjs,ts,tsx}"
             run: npx eslint --no-warn-ignored {staged_files}
-          - name: ruff check
-            glob: "backend/**/*.py"
-            run: uv run ruff check {staged_files}
     - name: types
       run: npm run types
     - name: gitleaks

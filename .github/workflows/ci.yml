@@ -38,9 +38,11 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/setup-java@v6
         with:
-          version: latest
+          distribution: temurin
+          java-version: 25
+          cache: gradle
       - run: npm ci
 
       # The end-to-end tests use the Google Chrome already on GitHub's runner.

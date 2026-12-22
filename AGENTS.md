@@ -25,16 +25,20 @@ Each of these has happened more than once:
 
 ## Checks
 
-`npm run check` runs every check and fails if any fails. Run it before calling a piece of work done. `npm run check:quick` skips the end-to-end tests; `npm run format` fixes the formatting.
+`npm run check` runs every check and fails if any fails. Run it before calling a piece of work done. `npm run check:quick` skips the end-to-end tests; `npm run format` fixes the formatting of the frontend.
 
-| Check      | Frontend   | Backend     | What it checks                                          |
-| ---------- | ---------- | ----------- | ------------------------------------------------------- |
-| Format     | Prettier   | ruff format | Consistent code style                                   |
-| Lint       | ESLint     | ruff check  | Likely bugs and complexity (at most 15 per function)    |
-| Types      | tsc        | ty          | Type errors                                             |
-| Unit tests | Vitest     | pytest      | Logic, at least 80% coverage                            |
-| End to end | Playwright |             | The app in a real browser                               |
-| Secrets    | gitleaks   |             | API keys and tokens (the git-ignored `.env` is allowed) |
+| Check        | Frontend   | Backend  | What it checks                                                                 |
+| ------------ | ---------- | -------- | ------------------------------------------------------------------------------ |
+| Format       | Prettier   |          | Consistent code style. Nothing checks Kotlin: follow the official Kotlin style |
+| Lint         | ESLint     |          | Likely bugs                                                                    |
+| Complexity   | ESLint     | JaCoCo   | At most 15 paths through a function                                            |
+| Types        | tsc        | Kotlin   | Type errors. In Kotlin, a compiler warning counts as an error                  |
+| Architecture |            | ArchUnit | The layers in `docs/STANDARDS.md`. Never go against these tests without asking |
+| Unit tests   | Vitest     | JUnit    | Logic, at least 80% coverage                                                   |
+| End to end   | Playwright |          | The app in a real browser                                                      |
+| Secrets      | gitleaks   |          | API keys and tokens (the git-ignored `.env` is allowed)                        |
+
+The backend's complexity, architecture and unit tests run together, as `npm run test:api`. `npm run gradle -- <task>` runs any Gradle task.
 
 `npm test` runs the three test suites alone: backend, frontend, then end to end (needs Google Chrome). Fix what a check finds; don't weaken a rule without asking the owner.
 

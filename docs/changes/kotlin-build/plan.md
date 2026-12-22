@@ -30,6 +30,7 @@ Inbound adapters call use cases directly, with no inbound interfaces.
 - **How:** a small reader in `shared` takes the request field by field and keeps either the value or a message. It also lets PATCH tell "left out" from "set to null". The use case then checks what could be read, and adds its own messages to the same list.
 - **Why not Jackson's own problem collector:** in a trial it still stopped at the first list or object where text belonged, and at a number too big for its field.
 - **New compared with today:** a link to a missing record is reported together with the other problems. Today it only shows once they are fixed, so the expected answer in one ported contact test gains `organization_id`.
+- **Also different from today,** found by comparing the two backends: a few messages that came straight from a library, such as "Input should be a valid string", are now in plain English. "Happened at" needs a date and a time, where Python also took a date alone or a number of seconds. In the same way, a date takes no time, yes or no takes only `true` or `false`, and a number can't be `true`. A change to a missing record that also links to a deleted one lists the link first; the 404 comes once the request itself is fine.
 - **Answered on their own:** a body that isn't readable JSON (one `form` message), a record that no longer exists (404), and a card dropped on a stale board.
 
 ## Steps
@@ -39,7 +40,7 @@ Inbound adapters call use cases directly, with no inbound interfaces.
 4. **Shared code:** the input reader and error list above, clock, database, and search, sorting and paging. A small column type keeps today's time format, so an existing database still opens.
 5. **CRM, one record at a time through all layers:** organizations, contacts, deals, activities, pipeline, dashboard. Port the pytest tests first, and add tests that send several bad values at once. Rules mixed into the queries today move to the domain, with fast tests of their own.
 6. **Seed, normal and `--large`:** ids restart at 1 after a reset, since the speed tests open `/organizations/1`. The large set keeps its counts and is repeatable, but its random values differ from Python's.
-7. **Compare old and new:** both backends on copies of one database, with the same reads, writes and bad requests. The new one may list more input errors than the old, never fewer. Fix every other difference.
+7. **Compare old and new:** both backends on copies of one database, with the same reads, writes and bad requests. The new one may list more input errors than the old, never fewer. Fix every other difference, apart from those listed under Input errors.
 8. **Switch over:** `package.json`, `playwright.config.ts`, `e2e/persistence.spec.ts`, `lefthook.yml` (before a commit, Kotlin is compiled but not formatted), `ci.yml`, `.gitignore`, `eslint.config.mjs`. Seed and end-to-end tests run the built jar, so resets stay quick. `npm run dev` still reloads on a change.
 9. **Delete Python:** `backend/**/*.py`, `pyproject.toml`, `uv.lock`, `.python-version`.
 10. **Docs:** `AGENTS.md` (checks table, with a new Architecture row), `docs/TECH_STACK.md`, `docs/spec.md` (decision 8, data, architecture, input errors, libraries, tests), `docs/STATUS.md` (needs Java 25, not uv).

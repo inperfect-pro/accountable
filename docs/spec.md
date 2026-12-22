@@ -27,7 +27,7 @@ Rules that settle questions the requirements below rely on.
 5. **Speed with several thousand records.** Tables page, search and sort on the server, 25 rows a page. `npm run seed -- --large` loads about 1,000 organizations, 5,000 contacts, 2,000 deals and 20,000 activities, so the speed can be tried by hand, and the tests use the same data set.
 6. **A crowded pipeline.** Every card is rendered, with light markup, in plain (not virtual) columns. With the large data set a drag starts in about 0.2s. If that changes, the drag-and-drop library's virtual-list mode is the fallback.
 7. **No internet.** The three fonts are bundled through the Fontsource npm packages.
-8. **One command for someone non-technical.** Node.js and uv are installed once, then `npm install` once and `npm run dev` from then on. `uv` installs the Python packages by itself on the first run. `docs/STATUS.md` says how.
+8. **One command for someone non-technical.** Node.js and Java 25 are installed once, then `npm install` once and `npm run dev` from then on. The first run downloads Gradle and the backend's libraries by itself. `docs/STATUS.md` says how.
 9. **Stage colors.** New Marigold, Qualified Cerulean, Proposal Coral, Negotiation Midnight, Won Sea Green, and Lost a grey mixed from Midnight (`#7D959D`). Raspberry is kept for alerts. This order passes the colour-blindness check and keeps Marigold and Coral, which are hard to tell apart, from being neighbours. It departs from the brand's order for side-by-side series so that neighbours stay distinct and Won reads as success. In dark mode, Negotiation is Sea Mist `#CDD8DB` and Lost a darker grey (`#6E8790`), since Midnight disappears on a dark background. The other four stay the same, and the dark set passes the same check.
 10. **Colored marks never stand alone.** In light mode, Sea Green, Marigold and Coral fall below 3:1 contrast on white. In dark mode, every stage color reaches 3:1 on a dark panel, but Cerulean (3.4:1) and the Lost grey (3.6:1) only just do. So in both modes every stage color comes with the stage name, every chart has labels, a tooltip and a table view, and text uses the shades listed under Look.
 11. **Dates and "today".** Dates are calendar dates in the computer's time zone. A deal is late when it is open and its close date is before today. A follow-up is overdue when it is not done and its date is before today. It is upcoming when it falls today or in the next 7 days. A won or lost deal with a close date after today counts nowhere that looks back in time: not in the Won and Lost columns, revenue won or the win rate.
@@ -124,7 +124,7 @@ Names, companies and notes are realistic and in plain business English. Deal val
 - **Commands:** `npm run dev` starts both servers and prints the address to open. `npm run seed` resets the data. `npm test` runs every test and needs nothing else running. All three work on Mac, Linux and Windows.
 - **Browser:** the current Google Chrome is the supported browser. Light mode by default, with a dark mode (decision 13). Layouts are for laptop and desktop screens, 1280px wide and up.
 - **Offline and local:** it works with no internet connection. Both servers listen on this computer only (localhost), and the API refuses a request addressed to any host name but `localhost` and `127.0.0.1`.
-- **Data:** kept in one SQLite file, `backend/data/accountable.db`, which git ignores. `DATABASE_URL` overrides it. The tests use their own file. Tables are created when the app starts and the file is new. There is no migration tool yet.
+- **Data:** kept in one SQLite file, `backend/data/accountable.db`, which git ignores. `DATABASE_URL` overrides it, in the form `sqlite:///path/to/file.db`. The tests use their own database. Tables are created when the app starts and the file is new. There is no migration tool yet.
 - **Language and formats:** the interface and sample data are in English. Dates like "Dec 20, 2026", times like "3:45 PM", money like "$12,500", with cents shown only when they aren't zero. Large figures on the dashboard may be shortened ("$1.2M"), with the full amount in the tooltip.
 - **Speed:** with the large data set, every screen shows its data in under a second on a typical laptop, and search, sorting and dragging respond with no visible delay.
 - **Quality:** there are no errors in the browser console on any screen, in either mode. The one exception is opening a record that doesn't exist: the server answers 404, and Chrome logs that as an error.
@@ -142,14 +142,18 @@ Passing tests is necessary but not enough. Before a change that the user can see
 ### Architecture
 
 ```
-frontend/ (React, Vite, TypeScript)  --JSON over HTTP-->  backend/ (FastAPI)  -->  SQLite (SQLAlchemy Core)
+frontend/ (React, Vite, TypeScript)  --JSON over HTTP-->  backend/ (Spring Boot, Kotlin)  -->  SQLite (Exposed)
 ```
 
-- The root `package.json` holds the scripts and has `frontend/` as an npm workspace. `pyproject.toml` and `uv.lock` are at the repo root, as `TECH_STACK.md` says.
+- The root `package.json` holds the scripts and has `frontend/` as an npm workspace. `backend/` is a Gradle project with its own wrapper, which the npm scripts call.
 - In development, Vite serves the frontend and forwards `/api` to the backend, so the browser talks to one address.
-- The backend uses SQLAlchemy Core with no raw SQL. It checks every request with Pydantic models, and errors come back as 4xx with a message the form can show next to the field.
+- The backend uses Exposed's SQL DSL with no raw SQL. Requests to the database take turns, since SQLite has one writer at a time.
+- **Errors** come back as 4xx with `{"errors": {field: message}}`, in plain English, so a form can show each message next to its field. `form` stands for the request as a whole.
+- **Every problem with a request is listed in one response** (422), so that nobody has to fix them one at a time: missing fields, wrong types, values out of range or not among the options, badly formed emails, links to records that are gone, and rules across fields. The same goes for ids, filters, sorting and paging in the address. Each field has one message, a rule across fields says nothing about a field that is already refused, and nothing is saved unless the list is empty.
+- Three errors come on their own: a body that isn't a JSON object, a record that no longer exists (404, once the request itself is fine), and a card dropped on a stale board.
 - Money is stored as whole cents in an integer.
-- **Code is grouped by business module,** not by kind of file. Today there is one module, `crm` (`backend/crm/`, `frontend/src/crm/`), with one file per kind of record on the backend and one folder on the frontend. Shared code (`backend/*.py`, `frontend/src/api`, `lib` and `components`) never imports from a module. A module registers itself with one line each in `backend/main.py` (routers), `backend/seed.py` (sample data) and `frontend/src/App.tsx` (routes and rail items). Backend record files hold plain functions that take a connection, with thin endpoints at the bottom; tests and the seed call the same functions. Every module's tables use the one `MetaData` in `backend/db.py`.
+- **Code is grouped by business module,** not by kind of file. Today there is one module, `crm` (`accountable.crm` in `backend/src/main/kotlin/`, `frontend/src/crm/`), split into layers on the backend and with one folder per kind of record on the frontend. Shared code (`shared` on the backend, `frontend/src/api`, `lib` and `components`) never imports from a module. On the frontend, a module registers itself with one line in `frontend/src/App.tsx` (routes and rail items). On the backend, Spring finds its controllers, its sample data (a `SampleData`) and its tables (a `ModuleTables`).
+- **The backend follows a clean architecture:** dependencies point inward, from the adapters to the use cases to the domain. `docs/STANDARDS.md` describes the layers, and ArchUnit tests enforce them. The seed command calls the same use cases as the API.
 
 ### Libraries
 
@@ -167,7 +171,7 @@ frontend/ (React, Vite, TypeScript)  --JSON over HTTP-->  backend/ (FastAPI)  --
 | Searchable pickers | Downshift |
 | Save confirmations | Sonner |
 | Icons | lucide-react |
-| Backend | FastAPI, Uvicorn, SQLAlchemy Core, Pydantic |
+| Backend | Spring Boot (Web MVC), Exposed, SQLite JDBC |
 | Running both servers | concurrently |
 
 ### Database
@@ -258,13 +262,15 @@ Following the brand skill, which takes priority over any general design guidance
 
 ### Tests
 
-- **Backend (pytest):**
+- **Backend (JUnit, ArchUnit):**
+  - the layers and what each may use
+  - the business rules on their own, without a database
   - probability rules, moving deals and positions
   - unlinking and cascades on delete
   - timelines, including deal activities on the main contact's page
   - the 30-day filter for Won and Lost
   - every dashboard figure, checked against known data
-  - search, sorting, paging and validation errors
+  - search, sorting, paging and validation errors, including several at once
 - **Frontend (Vitest):**
   - the money, date, late and overdue helpers
   - form validation

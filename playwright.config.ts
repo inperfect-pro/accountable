@@ -23,11 +23,12 @@ export default defineConfig({
     {
       name: "api",
       // Servers start before any global setup, so the sample data is loaded here.
-      command: `uv run python -m backend.seed && uv run uvicorn backend.main:app --host 127.0.0.1 --port ${API_PORT}`,
+      command: `npm run seed && java -jar backend/build/libs/accountable.jar --server.port=${API_PORT}`,
       url: `http://127.0.0.1:${API_PORT}/api/health`,
       env: { DATABASE_URL: E2E_DATABASE_URL },
       reuseExistingServer: false,
-      timeout: 30_000,
+      // Long enough to build the backend the first time.
+      timeout: 180_000,
     },
     {
       name: "web",

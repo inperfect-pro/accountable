@@ -1,0 +1,79 @@
+package accountable.crm.application
+
+import accountable.crm.domain.Organization
+import accountable.shared.application.Field
+import accountable.shared.application.Listing
+import accountable.shared.application.TimeSource
+import accountable.shared.application.or
+import accountable.shared.application.value
+import accountable.shared.domain.Problems
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+
+private const val KIND = "organization"
+
+data class OrganizationFields(
+    val name: Field<String> = Field.LeftOut,
+    val website: Field<String?> = Field.LeftOut,
+    val industry: Field<String?> = Field.LeftOut,
+    val notes: Field<String?> = Field.LeftOut,
+)
+
+/** What deleting an organization unlinks. */
+data class OrganizationImpact(
+    val contacts: Long,
+    val deals: Long,
+)
+
+@Service
+@Transactional
+class Organizations(
+    private val organizations: OrganizationStore,
+    private val deals: DealStore,
+    private val time: TimeSource,
+) {
+    fun list(listing: Listing<OrganizationSort>) = organizations.page(listing)
+
+    fun get(id: Long) = found(KIND, organizations.find(id))
+
+    fun create(
+        fields: OrganizationFields,
+        problems: Problems = Problems(),
+    ): Organization {
+        problems.throwIfAny()
+        val now = time.now()
+        val organization =
+            Organization(
+                name = fields.name.value(),
+                website = fields.website.or(null),
+                industry = fields.industry.or(null),
+                notes = fields.notes.or(null),
+                createdAt = now,
+                updatedAt = now,
+            )
+        return get(organizations.insert(organization))
+    }
+
+    fun update(
+        id: Long,
+        fields: OrganizationFields,
+        problems: Problems,
+    ): Organization {
+        val current = problems.found(KIND, organizations.find(id))
+        problems.throwIfAny()
+        organizations.update(
+            current.copy(
+                name = fields.name.or(current.name),
+                website = fields.website.or(current.website),
+                industry = fields.industry.or(current.industry),
+                notes = fields.notes.or(current.notes),
+                updatedAt = time.now(),
+            ),
+        )
+        return get(id)
+    }
+
+    fun deleteImpact(id: Long) = OrganizationImpact(get(id).contactCount, deals.count(DealFilter(organizationId = id)))
+
+    fun delete(id: Long) = mustExist(KIND, organizations.delete(id))
+}

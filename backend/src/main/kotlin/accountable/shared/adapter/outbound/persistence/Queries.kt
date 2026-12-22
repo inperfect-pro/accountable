@@ -1,0 +1,42 @@
+package accountable.shared.adapter.outbound.persistence
+
+import accountable.shared.application.Listing
+import accountable.shared.application.Page
+import org.jetbrains.exposed.v1.core.Column
+import org.jetbrains.exposed.v1.core.Expression
+import org.jetbrains.exposed.v1.core.LikePattern
+import org.jetbrains.exposed.v1.core.ResultRow
+import org.jetbrains.exposed.v1.core.SortOrder
+import org.jetbrains.exposed.v1.core.compoundOr
+import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.like
+import org.jetbrains.exposed.v1.jdbc.Query
+import org.jetbrains.exposed.v1.jdbc.andWhere
+import org.jetbrains.exposed.v1.jdbc.select
+
+/** One page of this query, with the rows that [listing] searches for in any of [searched]. */
+fun <S, T> Query.page(
+    listing: Listing<S>,
+    searched: List<Expression<out String?>>,
+    sortedBy: Expression<*>,
+    id: Column<Long>,
+    read: (ResultRow) -> T,
+): Page<T> {
+    val term = listing.search.trim()
+    if (term.isNotEmpty()) {
+        // Literal: % and _ in the search text stand for themselves. SQLite's LIKE ignores case.
+        val literal = LikePattern.ofLiteral(term)
+        val pattern = LikePattern("%${literal.pattern}%", literal.escapeChar)
+        andWhere { searched.map { it like pattern }.compoundOr() }
+    }
+    val total = count()
+    val order = if (listing.descending) SortOrder.DESC_NULLS_LAST else SortOrder.ASC_NULLS_LAST
+    val items =
+        orderBy(sortedBy to order, id to SortOrder.ASC)
+            .limit(listing.pageSize)
+            .offset((listing.page - 1L) * listing.pageSize)
+            .map(read)
+    return Page(items, total, listing.page, listing.pageSize)
+}
+
+fun RecordTable.has(id: Long): Boolean = !select(this.id).where { this@has.id eq id }.empty()

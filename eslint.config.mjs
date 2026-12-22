@@ -11,6 +11,7 @@ export default defineConfig([
     "**/coverage/",
     "**/node_modules/",
     "**/dist/",
+    "backend/build/",
     "test-results/",
     "playwright-report/",
     "community_contributions/",

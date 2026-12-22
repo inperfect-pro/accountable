@@ -10,7 +10,7 @@ const DATABASE_URL = "sqlite:///backend/data/e2e-persistence.db";
 let server: ChildProcess | undefined;
 
 async function start(request: APIRequestContext) {
-  server = spawn("uv", ["run", "uvicorn", "backend.main:app", "--host", "127.0.0.1", "--port", String(PORT)], {
+  server = spawn("java", ["-jar", "backend/build/libs/accountable.jar", `--server.port=${PORT}`], {
     env: { ...process.env, DATABASE_URL },
     stdio: "ignore",
   });

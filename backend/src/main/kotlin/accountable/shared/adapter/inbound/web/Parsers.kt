@@ -1,5 +1,7 @@
 package accountable.shared.adapter.inbound.web
 
+import accountable.shared.domain.NOT_AN_OPTION
+import accountable.shared.domain.limitProblem
 import tools.jackson.databind.JsonNode
 import java.math.BigDecimal
 import java.time.DateTimeException
@@ -10,7 +12,6 @@ import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
-private const val CHOOSE = "Choose one of the options."
 private const val WHOLE_NUMBER = "Enter a whole number."
 
 /** Enough for any amount, and short enough to read at once. */
@@ -36,18 +37,19 @@ val anyText = Parser { if (it.isString) it.stringValue() else throw Refusal("Ent
 /** Text without the spaces around it. Blank text counts as none. */
 val text = Parser { node -> anyText.read(node)?.trim()?.ifEmpty { null } }
 
+/**
+ * A whole number of any size, for a field that has its limits in the domain. One that is too long to hold
+ * becomes the nearest that isn't, which is still far outside those limits.
+ */
+val anyWhole = Parser { wholeNumber(it).coerceIn(Long.MIN_VALUE.toBigDecimal(), Long.MAX_VALUE.toBigDecimal()).toLong() }
+
 fun whole(
     min: Long,
     max: Long,
-    tooMuch: String = "Must be $max or less.",
 ) = Parser { node ->
-    val number = node.numberOrNull()?.shortened()
-    when {
-        number == null || number.scale() > 0 -> throw Refusal(WHOLE_NUMBER)
-        number < min.toBigDecimal() -> throw Refusal("Must be $min or more.")
-        number > max.toBigDecimal() -> throw Refusal(tooMuch)
-        else -> number.longValueExact()
-    }
+    val number = wholeNumber(node)
+    limitProblem(number, min..max)?.let { throw Refusal(it) }
+    number.longValueExact()
 }
 
 val anyId = whole(Long.MIN_VALUE, Long.MAX_VALUE)
@@ -84,10 +86,13 @@ val moment =
 
 fun <T : Any> oneOf(
     options: Map<String, T>,
-    refusal: String = CHOOSE,
+    refusal: String = NOT_AN_OPTION,
 ) = Parser(ifNull = refusal) { node ->
     (if (node.isString) options[node.stringValue()] else null) ?: throw Refusal(refusal)
 }
+
+private fun wholeNumber(node: JsonNode): BigDecimal =
+    node.numberOrNull()?.shortened()?.takeIf { it.scale() <= 0 } ?: throw Refusal(WHOLE_NUMBER)
 
 private fun JsonNode.numberOrNull(): BigDecimal? =
     when {

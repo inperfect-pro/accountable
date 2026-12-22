@@ -2,12 +2,14 @@ package accountable.crm.application
 
 import accountable.crm.domain.Contact
 import accountable.crm.domain.ContactStatus
+import accountable.crm.domain.emailProblem
 import accountable.shared.application.Field
 import accountable.shared.application.Listing
 import accountable.shared.application.TimeSource
 import accountable.shared.application.or
 import accountable.shared.application.value
 import accountable.shared.domain.Problems
+import accountable.shared.domain.blankProblem
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -48,7 +50,8 @@ class Contacts(
         fields: ContactFields,
         problems: Problems = Problems(),
     ): Contact {
-        checkLinks(fields, problems)
+        problems.checkGiven("name", fields.name)
+        check(fields, problems)
         problems.throwIfAny()
         val now = time.now()
         val contact =
@@ -70,7 +73,7 @@ class Contacts(
         fields: ContactFields,
         problems: Problems,
     ): Contact {
-        checkLinks(fields, problems)
+        check(fields, problems)
         val current = problems.found(KIND, contacts.find(id))
         problems.throwIfAny()
         contacts.update(
@@ -94,8 +97,12 @@ class Contacts(
 
     fun delete(id: Long) = mustExist(KIND, contacts.delete(id))
 
-    private fun checkLinks(
+    private fun check(
         fields: ContactFields,
         problems: Problems,
-    ) = problems.checkLink("organization_id", "organization", fields.organizationId, organizations::exists)
+    ) {
+        problems.checkRule("name", fields.name, ::blankProblem)
+        problems.checkRule("email", fields.email, ::emailProblem)
+        problems.checkLink("organization_id", "organization", fields.organizationId, organizations::exists)
+    }
 }

@@ -4,6 +4,7 @@ import accountable.crm.domain.Activity
 import accountable.crm.domain.ActivityType
 import accountable.crm.domain.RecordKind
 import accountable.crm.domain.RecordLink
+import accountable.crm.domain.loggedByHandProblem
 import accountable.shared.application.Field
 import accountable.shared.application.TimeSource
 import accountable.shared.application.or
@@ -11,6 +12,7 @@ import accountable.shared.application.value
 import accountable.shared.domain.Invalid
 import accountable.shared.domain.Problems
 import accountable.shared.domain.WHOLE_FORM
+import accountable.shared.domain.blankProblem
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
@@ -44,6 +46,9 @@ class Activities(
         fields: ActivityFields,
         problems: Problems = Problems(),
     ): Activity {
+        problems.checkGiven("type", fields.type)
+        problems.checkGiven("description", fields.description)
+        checkRules(fields, problems)
         val record = recordOf(fields, problems)
         checkDone(fields.done.or(false), fields.followUpDate, null, problems)
         problems.throwIfAny()
@@ -67,6 +72,7 @@ class Activities(
         fields: ActivityFields,
         problems: Problems,
     ): Activity {
+        checkRules(fields, problems)
         val current = problems.found(KIND, activities.find(id))
         val followUpDate = fields.followUpDate.or(current.followUpDate)
         // Removing the follow-up date also removes "done".
@@ -109,6 +115,14 @@ class Activities(
     fun ofOrganization(organizationId: Long): List<Activity> {
         mustExist("organization", organizations.exists(organizationId))
         return activities.ofOrganization(organizationId)
+    }
+
+    private fun checkRules(
+        fields: ActivityFields,
+        problems: Problems,
+    ) {
+        problems.checkRule("type", fields.type, ::loggedByHandProblem)
+        problems.checkRule("description", fields.description, ::blankProblem)
     }
 
     /** The one contact or deal it belongs to, or null when there is a problem with it. */

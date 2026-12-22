@@ -7,6 +7,7 @@ import accountable.shared.application.TimeSource
 import accountable.shared.application.or
 import accountable.shared.application.value
 import accountable.shared.domain.Problems
+import accountable.shared.domain.blankProblem
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -40,6 +41,8 @@ class Organizations(
         fields: OrganizationFields,
         problems: Problems = Problems(),
     ): Organization {
+        problems.checkGiven("name", fields.name)
+        checkRules(fields, problems)
         problems.throwIfAny()
         val now = time.now()
         val organization =
@@ -59,6 +62,7 @@ class Organizations(
         fields: OrganizationFields,
         problems: Problems,
     ): Organization {
+        checkRules(fields, problems)
         val current = problems.found(KIND, organizations.find(id))
         problems.throwIfAny()
         organizations.update(
@@ -76,4 +80,9 @@ class Organizations(
     fun deleteImpact(id: Long) = OrganizationImpact(get(id).contactCount, deals.count(DealFilter(organizationId = id)))
 
     fun delete(id: Long) = mustExist(KIND, organizations.delete(id))
+
+    private fun checkRules(
+        fields: OrganizationFields,
+        problems: Problems,
+    ) = problems.checkRule("name", fields.name, ::blankProblem)
 }

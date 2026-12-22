@@ -1,0 +1,100 @@
+package accountable.crm
+
+import accountable.ApiTest
+import accountable.TODAY
+import accountable.crm.application.Activities
+import accountable.crm.application.ActivityFields
+import accountable.crm.application.ContactFields
+import accountable.crm.application.Contacts
+import accountable.crm.application.DealFields
+import accountable.crm.application.Deals
+import accountable.crm.application.OrganizationFields
+import accountable.crm.application.Organizations
+import accountable.crm.domain.ActivityType
+import accountable.shared.application.Field.Given
+import accountable.shared.domain.Invalid
+import accountable.shared.domain.Problems
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.springframework.beans.factory.annotation.Autowired
+import kotlin.test.assertEquals
+
+private const val REQUIRED = "This field is required."
+
+/** The use cases refuse bad values by themselves, whoever calls them. */
+class FieldRulesTest : ApiTest() {
+    @Autowired
+    private lateinit var organizations: Organizations
+
+    @Autowired
+    private lateinit var contacts: Contacts
+
+    @Autowired
+    private lateinit var deals: Deals
+
+    @Autowired
+    private lateinit var activities: Activities
+
+    private fun errorsOf(use: () -> Unit) = assertThrows<Invalid> { use() }.errors
+
+    @Test
+    fun `a new record needs its required fields`() {
+        assertEquals(mapOf("name" to REQUIRED), errorsOf { organizations.create(OrganizationFields()) })
+        assertEquals(mapOf("name" to REQUIRED), errorsOf { contacts.create(ContactFields()) })
+        assertEquals(
+            mapOf("name" to REQUIRED, "value_cents" to REQUIRED, "close_date" to REQUIRED),
+            errorsOf { deals.create(DealFields()) },
+        )
+        assertEquals(
+            mapOf("type" to REQUIRED, "description" to REQUIRED, "form" to "Choose either a contact or a deal."),
+            errorsOf { activities.create(ActivityFields()) },
+        )
+    }
+
+    @Test
+    fun `values that break a rule are all listed`() {
+        assertEquals(
+            mapOf("name" to REQUIRED, "email" to "Enter an email address like name@company.com."),
+            errorsOf { contacts.create(ContactFields(name = Given(" "), email = Given("ann@lumen"))) },
+        )
+        assertEquals(
+            mapOf("value_cents" to "Must be 0 or more.", "probability" to "Must be 100 or less."),
+            errorsOf {
+                deals.create(
+                    DealFields(
+                        name = Given("Kiosks"),
+                        valueCents = Given(-1),
+                        probability = Given(150),
+                        closeDate = Given(TODAY),
+                    ),
+                )
+            },
+        )
+        val byHand = ActivityFields(type = Given(ActivityType.STAGE_CHANGE), description = Given(""))
+        assertEquals(
+            mapOf("type" to "Choose one of the options.", "description" to REQUIRED),
+            errorsOf { activities.create(byHand.copy(contactId = Given(createContact("name" to "Ann").id))) },
+        )
+    }
+
+    @Test
+    fun `a change follows the same rules, but can leave fields out`() {
+        val organization = createOrganization("name" to "Lumen").id
+        val contact = createContact("name" to "Ann").id
+        val deal = createDeal("name" to "Kiosks").id
+
+        assertEquals(
+            mapOf("name" to REQUIRED),
+            errorsOf { organizations.update(organization, OrganizationFields(name = Given("")), Problems()) },
+        )
+        assertEquals(
+            setOf("email"),
+            errorsOf { contacts.update(contact, ContactFields(email = Given("ann")), Problems()) }.keys,
+        )
+        assertEquals(
+            mapOf("value_cents" to "Enter an amount up to $100,000,000,000.", "probability" to "Must be 0 or more."),
+            errorsOf { deals.update(deal, DealFields(valueCents = Given(Long.MAX_VALUE), probability = Given(-1))) },
+        )
+        assertEquals("Ann", contacts.update(contact, ContactFields(), Problems()).name)
+    }
+}

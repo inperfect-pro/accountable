@@ -43,7 +43,7 @@ class OrganizationController(
         @RequestBody body: JsonNode,
     ): OrganizationResponse {
         val input = Input.ofBody(body)
-        return OrganizationResponse(organizations.create(input.organizationFields(isNew = true), input.problems))
+        return OrganizationResponse(organizations.create(input.organizationFields(), input.problems))
     }
 
     @GetMapping("/{id}")
@@ -58,7 +58,7 @@ class OrganizationController(
     ): OrganizationResponse {
         val input = Input.ofBody(body)
         val organizationId = input.pathId(ID, id)
-        val fields = input.organizationFields(isNew = false)
+        val fields = input.organizationFields()
         return OrganizationResponse(organizations.update(organizationId, fields, input.problems))
     }
 

@@ -80,9 +80,6 @@ data class Deal(
     )
 }
 
-/** The most a deal can be worth. */
-const val MAX_VALUE_CENTS = 10_000_000_000_000
-
 enum class ActivityType {
     NOTE,
     CALL,

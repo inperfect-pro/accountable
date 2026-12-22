@@ -2,6 +2,7 @@ package accountable.crm.adapter.outbound.persistence
 
 import accountable.crm.domain.ActivityType
 import accountable.crm.domain.ContactStatus
+import accountable.crm.domain.PROBABILITY
 import accountable.crm.domain.Stage
 import accountable.shared.adapter.outbound.persistence.ModuleTables
 import accountable.shared.adapter.outbound.persistence.RecordTable
@@ -86,7 +87,7 @@ internal object Deals : RecordTable("deals") {
 
     init {
         check("deal_stage") { stage inList Stage.entries }
-        check("deal_probability") { probability.between(0, 100) }
+        check("deal_probability") { probability.between(PROBABILITY.first, PROBABILITY.last) }
         check("deal_value") { valueCents greaterEq 0L }
         index("ix_deals_stage_position", isUnique = false, stage, position)
     }

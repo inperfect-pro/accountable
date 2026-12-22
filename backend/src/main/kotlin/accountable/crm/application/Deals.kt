@@ -3,13 +3,16 @@ package accountable.crm.application
 import accountable.crm.domain.Activity
 import accountable.crm.domain.Deal
 import accountable.crm.domain.Stage
+import accountable.crm.domain.probabilityProblem
 import accountable.crm.domain.topPosition
+import accountable.crm.domain.valueProblem
 import accountable.shared.application.Field
 import accountable.shared.application.Listing
 import accountable.shared.application.TimeSource
 import accountable.shared.application.or
 import accountable.shared.application.value
 import accountable.shared.domain.Problems
+import accountable.shared.domain.blankProblem
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
@@ -55,7 +58,10 @@ class Deals(
         problems: Problems = Problems(),
         at: Instant? = null,
     ): Deal {
-        checkLinks(fields, problems)
+        problems.checkGiven("name", fields.name)
+        problems.checkGiven("value_cents", fields.valueCents)
+        problems.checkGiven("close_date", fields.closeDate)
+        check(fields, problems)
         problems.throwIfAny()
         val now = at ?: time.now()
         val stage = fields.stage.or(Stage.NEW)
@@ -81,7 +87,7 @@ class Deals(
         problems: Problems = Problems(),
         at: Instant? = null,
     ): Deal {
-        checkLinks(fields, problems)
+        check(fields, problems)
         val current = problems.found(KIND, deals.find(id))
         problems.throwIfAny()
         val changed =
@@ -138,10 +144,13 @@ class Deals(
         )
     }
 
-    private fun checkLinks(
+    private fun check(
         fields: DealFields,
         problems: Problems,
     ) {
+        problems.checkRule("name", fields.name, ::blankProblem)
+        problems.checkRule("value_cents", fields.valueCents, ::valueProblem)
+        problems.checkRule("probability", fields.probability, ::probabilityProblem)
         problems.checkLink("organization_id", "organization", fields.organizationId, organizations::exists)
         problems.checkLink("contact_id", "contact", fields.contactId, contacts::exists)
     }

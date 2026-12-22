@@ -11,8 +11,11 @@ import accountable.crm.domain.RecordLink
 import accountable.crm.domain.SalesFigures
 import accountable.crm.domain.Stage
 import accountable.crm.domain.StageChange
+import accountable.crm.domain.emailProblem
 import accountable.crm.domain.groupFollowUps
+import accountable.crm.domain.probabilityProblem
 import accountable.crm.domain.topPosition
+import accountable.crm.domain.valueProblem
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
@@ -62,6 +65,21 @@ class DomainTest {
         probability: Int,
         expected: Long,
     ) = assertEquals(expected, deal(valueCents = value, probability = probability).expectedCents)
+
+    @ParameterizedTest
+    @CsvSource("ann@lumen.example,true", "ann@lumen,false", "ann lumen@x.example,false", "a@b@c.example,false", "@x.example,false")
+    fun `an email address has a name and a domain`(
+        email: String,
+        isFine: Boolean,
+    ) = assertEquals(isFine, emailProblem(email) == null)
+
+    @Test
+    fun `limits include their ends`() {
+        assertEquals(listOf(null, null), listOf(0, 100).map(::probabilityProblem))
+        assertEquals(listOf("Must be 0 or more.", "Must be 100 or less."), listOf(-1, 101).map(::probabilityProblem))
+        assertEquals(listOf(null, null), listOf(0, 10_000_000_000_000).map(::valueProblem))
+        assertEquals("Enter an amount up to $100,000,000,000.", valueProblem(10_000_000_000_001))
+    }
 
     @Test
     fun `a deal that moves takes the probability of its stage, and closes today`() {

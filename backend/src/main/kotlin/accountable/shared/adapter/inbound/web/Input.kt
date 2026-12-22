@@ -5,12 +5,12 @@ import accountable.shared.application.Listing
 import accountable.shared.application.or
 import accountable.shared.domain.Invalid
 import accountable.shared.domain.Problems
+import accountable.shared.domain.REQUIRED
 import accountable.shared.domain.WHOLE_FORM
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.node.JsonNodeFactory
 import tools.jackson.databind.node.ObjectNode
 
-private const val REQUIRED = "This field is required."
 private const val MAX_PAGE = 1_000_000L
 private const val MAX_PAGE_SIZE = 100L
 private const val PAGE_SIZE = 25L

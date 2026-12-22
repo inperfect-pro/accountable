@@ -4,6 +4,24 @@ import accountable.shared.application.Field
 import accountable.shared.application.or
 import accountable.shared.domain.NotFound
 import accountable.shared.domain.Problems
+import accountable.shared.domain.REQUIRED
+
+/** Lists a field that was left out, but that a new record can't do without. */
+internal fun Problems.checkGiven(
+    field: String,
+    given: Field<*>,
+) {
+    if (given == Field.LeftOut) add(field, REQUIRED)
+}
+
+/** Lists a value that breaks a [rule]. */
+internal fun <T : Any> Problems.checkRule(
+    field: String,
+    given: Field<T?>,
+    rule: (T) -> String?,
+) {
+    given.or(null)?.let(rule)?.let { add(field, it) }
+}
 
 /** Lists a link to a record that is gone. */
 internal fun Problems.checkLink(

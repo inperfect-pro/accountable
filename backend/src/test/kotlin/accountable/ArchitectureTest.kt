@@ -81,7 +81,14 @@ class ArchitectureTest {
         noClasses()
             .that().resideOutsideOfPackage(PERSISTENCE)
             .should().dependOnClassesThat()
-            .resideInAnyPackage("org.jetbrains.exposed..", "java.sql..", "javax.sql..", "org.sqlite..", "com.zaxxer..")
+            .resideInAnyPackage(
+                "org.jetbrains.exposed..",
+                "org.springframework.jdbc..",
+                "java.sql..",
+                "javax.sql..",
+                "org.sqlite..",
+                "com.zaxxer..",
+            )
 
     @ArchTest
     val `only web knows HTTP and JSON`: ArchRule =

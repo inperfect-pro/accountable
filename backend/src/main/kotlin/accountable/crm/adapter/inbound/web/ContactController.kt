@@ -51,7 +51,7 @@ class ContactController(
         @RequestBody body: JsonNode,
     ): ContactResponse {
         val input = Input.ofBody(body)
-        return ContactResponse(contacts.create(input.contactFields(isNew = true), input.problems))
+        return ContactResponse(contacts.create(input.contactFields(), input.problems))
     }
 
     @GetMapping("/{id}")
@@ -66,7 +66,7 @@ class ContactController(
     ): ContactResponse {
         val input = Input.ofBody(body)
         val contactId = input.pathId(ID, id)
-        val fields = input.contactFields(isNew = false)
+        val fields = input.contactFields()
         return ContactResponse(contacts.update(contactId, fields, input.problems))
     }
 

@@ -249,3 +249,26 @@ test("each column header is tinted its stage colour, and its text stays readable
     expect(Math.min(...contrasts), stage).toBeGreaterThanOrEqual(4.5);
   }
 });
+
+test("the New deal panel and its backdrop cover the whole board", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 }); // narrow enough for the panel to reach the cards
+  await page.goto("/pipeline");
+  await expect(card(page, "Document portal")).toBeVisible();
+  await page.getByRole("button", { name: "New deal" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+
+  const onTop = await page.evaluate(() => {
+    // An open panel turns off the mouse for the page, which would hide the page from elementFromPoint.
+    document.body.style.pointerEvents = "auto";
+    const shell = document.querySelector("main")!.parentElement!;
+    const found = new Set<string>();
+    for (let x = 10; x < innerWidth; x += 20) {
+      for (let y = 10; y < innerHeight; y += 20) {
+        const element = document.elementFromPoint(x, y);
+        if (shell.contains(element)) found.add(element!.textContent!);
+      }
+    }
+    return [...found];
+  });
+  expect(onTop).toEqual([]);
+});

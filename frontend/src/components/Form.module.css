@@ -7,6 +7,11 @@
   margin-bottom: var(--space-4);
 }
 
+/* In a row, it takes the room its date and time need, which depends on the browser's language. */
+.field:has([type="datetime-local"]) {
+  min-width: max-content;
+}
+
 .field label {
   font-size: 13px;
   font-weight: 600;

@@ -81,3 +81,19 @@ test("a stage change offers no edit or delete", async ({ page }) => {
   await expect(change).toBeVisible();
   await expect(change.getByRole("button")).toHaveCount(0);
 });
+
+test("the When field is wide enough for its whole date and time", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Log activity" }).click();
+
+  const { width, needed } = await page.getByLabel("When").evaluate((input: HTMLInputElement) => {
+    const copy = input.cloneNode() as HTMLInputElement;
+    copy.style.width = "auto";
+    copy.style.alignSelf = "flex-start";
+    input.after(copy);
+    const sizes = { width: input.offsetWidth, needed: copy.offsetWidth };
+    copy.remove();
+    return sizes;
+  });
+  expect(width).toBeGreaterThanOrEqual(needed);
+});

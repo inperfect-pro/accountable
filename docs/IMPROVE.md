@@ -14,7 +14,7 @@ Run this at Deploy, after the review fixes and before the merge.
 | `docs/STATUS.md` not updated, though AGENTS.md asks for it | mvp, harness | Check: `.claude/hooks/status-reminder.mjs` |
 | The spec or plan disagrees with the build, or leaves behavior out | mvp (review rounds 2, 3 and 5), dark-mode | Rule in AGENTS.md |
 | A bug fixed in one place and left in another: future close dates, on the board and then in the revenue figures | mvp (rounds 1 and 4) | Rule in AGENTS.md |
-| A failed save shows no message, an old one or the wrong board | mvp (rounds 1 to 4) | Suggested for docs/STANDARDS.md; the person decides |
+| A failed save shows no message, an old one or the wrong board | mvp (rounds 1 to 4) | Suggested for docs/STANDARDS.md; the person decides: "Every save handles failure: say what went wrong, clear old errors, undo only what failed, and test it." |
 | The hook that protects the secrets file refuses commands that only mention its name | harness, dark-mode | Asked the person, since it loosens a rule |
 | A library's built-in colors missed when colors became tokens | dark-mode | Tests in `RevenueLine.test.tsx` and `WonLostBars.test.tsx` |
 | Screenshots in `docs/acceptance/` not retaken after the screen changed | mvp (round 3) | Nothing yet: seen once |

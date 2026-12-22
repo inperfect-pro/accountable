@@ -1,11 +1,17 @@
 // Stop hook: when Claude finishes a turn, run `npm run check:quick`.
 // On a failure, block the stop once and send the output back to Claude to fix.
-// If Claude is already continuing because of this hook, let it stop, so it can never loop.
+// If this hook already sent a failure back this turn, let Claude stop, so it can never loop.
+// After another Stop hook's block it still runs, since Claude may have changed the code since.
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const input = JSON.parse(readFileSync(0, "utf8") || "{}");
-if (input.stop_hook_active) process.exit(0);
+// stop_hook_active is true after any Stop hook's block, so this hook marks its own.
+const sentBack = join(tmpdir(), `check-on-stop-${input.session_id}`);
+if (!input.stop_hook_active) rmSync(sentBack, { force: true });
+else if (existsSync(sentBack)) process.exit(0);
 
 const run = spawnSync("npm", ["run", "check:quick"], {
   cwd: process.env.CLAUDE_PROJECT_DIR ?? process.cwd(),
@@ -23,6 +29,7 @@ const output = `${run.stdout ?? ""}${run.stderr ?? ""}${run.error ? `\n${run.err
   .slice(-150)
   .join("\n");
 
+writeFileSync(sentBack, "");
 console.log(
   JSON.stringify({
     decision: "block",

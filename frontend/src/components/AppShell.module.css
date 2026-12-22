@@ -1,6 +1,8 @@
 .shell {
   display: flex;
   min-height: 100vh;
+  /* Keeps every z-index in the page below the panels and dialogs, which open outside it. */
+  isolation: isolate;
 }
 
 .main {

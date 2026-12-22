@@ -10,8 +10,55 @@ const sourceFiles = readdirSync(src, { recursive: true, withFileTypes: true })
   .map((entry) => relative(src, join(entry.parentPath, entry.name)))
   .filter((path) => path !== tokensFile && !/\.test\.tsx?$/.test(path) && !path.startsWith("test"));
 
+/** Every color name in CSS. */
+const COLOR_NAMES = `
+  aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood
+  cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray
+  darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen
+  darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue
+  firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew
+  hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan
+  lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray
+  lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid
+  mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream
+  mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen
+  paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue
+  saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen
+  steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen
+`;
+
 /** A color written out, rather than taken from a token. A shadow may set only its own opacity. */
-const FIXED_COLOR = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\((?!var\(--shadow-rgb\),)|(?<![-\w])(?:white|black)(?![-\w])/gi;
+const FIXED_COLOR = new RegExp(
+  [
+    String.raw`#[0-9a-f]{3,8}\b`,
+    String.raw`(?<![-\w])(?:rgba?|hsla?|hwb|(?:ok)?lab|(?:ok)?lch|color)\((?!var\(--shadow-rgb\),)`,
+    String.raw`(?<![-\w])(?:${COLOR_NAMES.trim().split(/\s+/).join("|")})(?![-\w])`,
+  ].join("|"),
+  "gi",
+);
+
+test.each([
+  "color: red;",
+  "border: 1px solid tomato;",
+  'fill="rebeccapurple"',
+  "color: oklch(70% 0.1 200);",
+  "color: lab(50% 40 59);",
+  "color: hwb(194 0% 0%);",
+  "color: color(display-p3 1 0 0);",
+  "color: #fff;",
+  "color: white;",
+])("the color check catches %s", (line) => {
+  expect(line.match(FIXED_COLOR)).toHaveLength(1);
+});
+
+test.each([
+  "color: var(--sea-green);",
+  "background: color-mix(in srgb, var(--stage) 20%, var(--surface));",
+  "box-shadow: 0 1px 2px rgba(var(--shadow-rgb), 0.1);",
+  "color: inherit;",
+])("the color check allows %s", (line) => {
+  expect(line.match(FIXED_COLOR)).toBeNull();
+});
 
 test("no color is set outside tokens.css", () => {
   expect(sourceFiles.length).toBeGreaterThan(50);

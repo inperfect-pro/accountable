@@ -8,7 +8,7 @@ The rules for every table, form and record page are in `docs/specs/records.md`.
 |---|---|---|
 | Organization | name*, website, industry, notes | Has many contacts and deals. |
 
-\* required. Every record also has created and updated times.
+\* required. Every record also has created and updated times, who added and last changed it, and a version number.
 
 ## Table
 

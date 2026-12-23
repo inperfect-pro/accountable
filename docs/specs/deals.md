@@ -13,7 +13,7 @@ The rules for every table, form and record page are in `docs/specs/records.md`, 
 |---|---|---|
 | Deal | name*, organization, main contact, stage* (default New), value* (US dollars, cents optional, 0 up to $100,000,000,000), probability* (0 to 100%), close date* (expected or actual), position in its column | Probability follows the stage, below. |
 
-\* required. Every record also has created and updated times.
+\* required. Every record also has created and updated times, who added and last changed it, and a version number.
 
 ## Rules
 

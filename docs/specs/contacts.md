@@ -12,7 +12,7 @@ The rules for every table, form and record page are in `docs/specs/records.md`.
 |---|---|---|
 | Contact | name*, email, phone, job title, organization, status* (lead, qualified, customer; default lead) | Email, if given, must look like an email. A lead is a contact with the lead status, so there is no separate list of leads. |
 
-\* required. Every record also has created and updated times.
+\* required. Every record also has created and updated times, who added and last changed it, and a version number.
 
 ## Table
 

@@ -14,3 +14,13 @@ test("only the name is required, and blanks are sent as nothing", () => {
     "This field is required.",
   );
 });
+
+test.each(["name", "website", "industry"])("refuses a %s that is too long, but notes can be longer", (field) => {
+  const form = { name: "Northwind", website: "", industry: "", notes: "n".repeat(5000) };
+  const long = (length: number) => organizationSchema.safeParse({ ...form, [field]: "x".repeat(length) });
+
+  expect(long(255).success).toBe(true);
+  expect(long(256).error?.issues.map((issue) => [issue.path[0], issue.message])).toEqual([
+    [field, "Must be 255 characters or fewer."],
+  ]);
+});

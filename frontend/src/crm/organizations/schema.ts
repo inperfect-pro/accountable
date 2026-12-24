@@ -1,15 +1,14 @@
 import { z } from "zod";
-
-const optional = z
-  .string()
-  .trim()
-  .transform((text) => text || null);
+import { optionalShortText, requiredShortText } from "../../lib/fields";
 
 export const organizationSchema = z.object({
-  name: z.string().trim().min(1, "This field is required."),
-  website: optional,
-  industry: optional,
-  notes: optional,
+  name: requiredShortText,
+  website: optionalShortText,
+  industry: optionalShortText,
+  notes: z
+    .string()
+    .trim()
+    .transform((text) => text || null),
 });
 
 export type OrganizationFields = z.input<typeof organizationSchema>;

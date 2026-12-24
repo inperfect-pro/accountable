@@ -200,6 +200,46 @@ test("a request that was sent as one person is never sent again as the next", as
   expect(tab.session().account?.email).toBe(TOM);
 });
 
+/** What the sign-in service grants: Tom his own session, and Maya a first token and then a renewed one. */
+const grantedTo = (body: unknown) => {
+  if ((body as { email?: string }).email === TOM) return granted("token-tom", TOM, "tom");
+  return granted((body as { email?: string }).email ? "token-1" : "token-2");
+};
+
+test("a request refused again only after someone else has signed in leaves them signed in", async () => {
+  const { tab } = await signedInTab({
+    "POST /auth/v1/token": ({ body }: { body: unknown }) => grantedTo(body),
+    "GET /deals": async ({ token }: { token: string | null }) => {
+      if (token === "token-2") {
+        await tab.signOut();
+        await tab.signIn(TOM, samples.password);
+      }
+      return failure(401, { form: "Sign in to continue." });
+    },
+  });
+
+  await expect(tab.api.get("/deals")).rejects.toMatchObject({ status: 401 });
+
+  expect(tab.session().account?.email).toBe(TOM);
+});
+
+test("a renewal refused only after someone else has signed in leaves them signed in", async () => {
+  const { tab, calls } = await signedInTab({
+    "POST /auth/v1/token": async ({ body }: { body: unknown }) => {
+      if ("email" in (body as object)) return grantedTo(body);
+      await tab.signOut();
+      await tab.signIn(TOM, samples.password);
+      return refused();
+    },
+    "GET /deals": () => failure(401, { form: "Sign in to continue." }),
+  });
+
+  await expect(tab.api.get("/deals")).rejects.toMatchObject({ status: 401 });
+
+  expect(tab.session().account?.email).toBe(TOM);
+  expect(calls.filter((call) => call.path === "/deals")).toHaveLength(1);
+});
+
 test("a token that is still refused after it was renewed ends the session", async () => {
   const { tab } = await signedInTab({ "GET /deals": () => failure(401, { form: "Sign in to continue." }) });
 

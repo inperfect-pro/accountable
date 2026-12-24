@@ -36,6 +36,11 @@ describe("refuses", () => {
     ]);
   });
 
+  test("a name that is too long", () => {
+    expect(messages({ name: "x".repeat(256) })).toEqual([["name", "Must be 255 characters or fewer."]]);
+    expect(messages({ name: "x".repeat(255) })).toBeUndefined();
+  });
+
   test("a value below 0 or not a number", () => {
     for (const value of ["-1", "lots"]) {
       expect(messages({ value })).toEqual([["value", "Enter an amount of 0 or more, such as 12,500."]]);

@@ -116,6 +116,35 @@ class PipelineTest : ApiTest() {
     }
 
     @Test
+    fun `of two drops into one place from the same board, the second is refused`() {
+        val board = Board()
+        val y = createDeal("name" to "y", "stage" to "proposal")
+        val z = createDeal("name" to "z", "stage" to "proposal")
+        val refused = "form" to "The board has changed. Refresh the page and move the card again."
+
+        assertEquals(200, move(board.x, "new", before = board.a, after = board.b).status)
+        assertErrors(move(y, "new", before = board.a, after = board.b), refused)
+        assertEquals(200, move(y, "new", after = board.a).status)
+        assertErrors(move(z, "new", after = board.a), refused) // no longer the top
+        assertEquals(200, move(z, "new", before = board.c).status)
+        assertErrors(move(y, "new", before = board.c), refused) // no longer the bottom
+        assertErrors(move(y, "new"), refused) // not an empty column
+
+        assertEquals(listOf("y", "a", "x", "b", "c", "z"), column("new"))
+    }
+
+    @Test
+    fun `a closed deal that the board leaves out is no reason to refuse a drop beside it`() {
+        val bottom = createDeal("name" to "bottom", "stage" to "won", "close_date" to "2026-06-01")
+        createDeal("name" to "long ago", "stage" to "won", "close_date" to "2026-01-01")
+        val top = createDeal("name" to "top", "stage" to "won", "close_date" to "2026-06-01")
+
+        assertEquals(200, move(createDeal("name" to "x"), "won", before = top, after = bottom).status)
+
+        assertEquals(listOf("top", "x", "bottom"), fetchBoard()["won"])
+    }
+
+    @Test
     fun `everything wrong with a move is listed at once`() {
         assertErrors(
             post("deals/x/move", "stage" to "maybe", "before_id" to "a", "after_id" to 1.5),

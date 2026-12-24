@@ -3,7 +3,15 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { AddedBy } from "../../components/AddedBy";
 import { PageHeader } from "../../components/PageHeader";
-import { Details, Panel, PanelPages, RecordColumns, RecordMissing, usePanelPage } from "../../components/RecordPage";
+import {
+  Details,
+  isGone,
+  Panel,
+  PanelPages,
+  RecordColumns,
+  RecordMissing,
+  usePanelPage,
+} from "../../components/RecordPage";
 import { useLastPageGuard } from "../../components/useListParams";
 import { ActivityForm } from "../activities/ActivityForm";
 import { useTimeline } from "../activities/api";
@@ -26,7 +34,9 @@ export function ContactPage() {
   const [deleting, setDeleting] = useState(false);
   const [logging, setLogging] = useState(false);
 
-  if (!contact) return <RecordMissing error={error} back="/contacts" label="All contacts" />;
+  // An open form keeps what was typed in it, until it is closed.
+  if (!contact || (isGone(error) && !(editing || logging)))
+    return <RecordMissing error={error} back="/contacts" label="All contacts" />;
 
   const subtitle = [contact.job_title, contact.organization_name].filter(Boolean).join(" · ");
 

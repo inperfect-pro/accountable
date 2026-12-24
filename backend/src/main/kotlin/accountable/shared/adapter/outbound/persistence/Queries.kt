@@ -4,14 +4,15 @@ import accountable.shared.application.Listing
 import accountable.shared.application.Page
 import org.jetbrains.exposed.v1.core.Column
 import org.jetbrains.exposed.v1.core.Expression
+import org.jetbrains.exposed.v1.core.LikeEscapeOp
 import org.jetbrains.exposed.v1.core.LikePattern
 import org.jetbrains.exposed.v1.core.Op
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.compoundOr
 import org.jetbrains.exposed.v1.core.eq
-import org.jetbrains.exposed.v1.core.like
 import org.jetbrains.exposed.v1.core.lowerCase
+import org.jetbrains.exposed.v1.core.stringParam
 import org.jetbrains.exposed.v1.core.vendors.ForUpdateOption
 import org.jetbrains.exposed.v1.jdbc.Query
 import org.jetbrains.exposed.v1.jdbc.andWhere
@@ -23,8 +24,10 @@ infix fun Expression<out String?>.contains(text: String): Op<Boolean> = matches(
 infix fun Expression<out String?>.startsWith(text: String): Op<Boolean> = matches("", text)
 
 private fun Expression<out String?>.matches(before: String, text: String): Op<Boolean> {
-    val literal = LikePattern.ofLiteral(text.lowercase())
-    return lowerCase() like LikePattern("$before${literal.pattern}%", literal.escapeChar)
+    val literal = LikePattern.ofLiteral(text)
+    // Postgres puts both sides in lower case: Kotlin does it differently for some letters, such as İ.
+    val pattern = stringParam("$before${literal.pattern}%").lowerCase()
+    return LikeEscapeOp(lowerCase(), pattern, true, literal.escapeChar)
 }
 
 /** One page of this query, with the rows that [listing] searches for in any of [searched]. */

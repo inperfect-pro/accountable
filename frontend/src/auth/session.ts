@@ -101,7 +101,8 @@ export async function renew(token: string): Promise<string | undefined> {
   if (state.account?.token === token) {
     const { error } = await client!.refreshSession();
     if (isAuthRetryableFetchError(error)) throw new Error(offline);
-    if (error) await signOut(true);
+    // Someone else may have signed in while it was asked for: their session goes on.
+    if (error && state.account?.token === token) await signOut(true);
   }
   // Otherwise another request has renewed it already, or the person has signed out.
   return state.account?.token;

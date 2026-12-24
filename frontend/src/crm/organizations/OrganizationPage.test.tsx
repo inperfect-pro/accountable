@@ -211,3 +211,18 @@ test("Cancel in the delete dialog keeps the organization", async () => {
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   expect(screen.getByRole("heading", { level: 1, name: "Atlas Dental Group" })).toBeVisible();
 });
+
+test("an organization that a teammate deletes says so on return to the tab, instead of the old details", async () => {
+  let deleted = false;
+  server({
+    "GET /organizations/1": () => (deleted ? failure(404, { form: "This organization no longer exists." }) : atlas),
+  });
+  open();
+  await screen.findByRole("heading", { level: 1, name: "Atlas Dental Group" });
+
+  deleted = true;
+  window.dispatchEvent(new Event("visibilitychange"));
+
+  expect(await screen.findByText("This organization no longer exists.")).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
+});

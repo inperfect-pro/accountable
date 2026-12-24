@@ -40,8 +40,9 @@ Each part owns its files, and no file is in two parts. A part that needs a chang
 - `persistence/`: `DatabaseSetup.kt` (Postgres address, encryption, a small pool; no password in any message), `Columns.kt` (real times and ids, `version`), `SqlStorage.kt` (new means: no users yet), `Queries.kt` (search in any case), `Users.kt` and `SqlPeople.kt` (new).
 - `domain/`: `Person.kt` (new), and in `Problems.kt` a `Stale` error.
 - `application/`: `People.kt` (new: finds or saves the person behind a token), `SampleTeammates.kt` (new), `SampleDataReset.kt` (also counts and clears samples).
-- `web/`: `Security.kt` (what needs a token, the headers), `TokenCheck.kt`, `SignedIn.kt` (gives controllers the `Person`), `SampleSignIn.kt` (only in `local`), `ConfigController.kt`, `MeController.kt`, `PageController.kt` (page addresses get the app), all new. `ErrorResponses.kt` (401, 409, 503), `HealthController.kt` (moves to `/health`), `HostFilter.kt` (Render's host name).
-- `cli/SampleDataCommands.kt` and `App.kt`: `clear-samples`, and refusing to seed another computer's database.
+- `web/`: `Security.kt` (what needs a token, the headers), `TokenCheck.kt`, `SignedIn.kt` (gives controllers the `Person`), `SampleSignIn.kt` (only in `local`), `ConfigController.kt`, `MeController.kt`, all new. `ErrorResponses.kt` (401, 409, 503), `HealthController.kt` (moves to `/health`), `HostFilter.kt` (Render's host name).
+- `web/BuiltFiles.kt` (new): serves the built frontend. Page addresses get the app, and browsers keep the files whose names change with each build.
+- `cli/SampleDataCommands.kt` and `App.kt`: `clear-samples`, which `DatabaseSetup.kt` keeps from migrating, and refusing to seed another computer's database.
 - `ArchitectureTest.kt`: one line in "only persistence knows the database" adds `org.postgresql..` and `org.flywaydb..` to the packages the rule covers, which makes it stricter. You approved this on 2026-12-23. After the first test exceeded a second, you also approved loading the same production classes once in JUnit suite setup. Every rule and its coverage stay in place.
 - Tests: `ApiTest.kt`, `shared/AppTest.kt`, `shared/ListingTest.kt`, and new `TestDatabase.kt`, `SignInTest.kt`, `MigrationsTest.kt`, `SettingsTest.kt`. `python-database.sql` goes.
 

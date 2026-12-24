@@ -95,10 +95,12 @@ class SqlDealStore : DealStore {
     override fun all() = query().map(::read)
 
     override fun onBoard(
+        stages: List<Stage>,
         closedFrom: LocalDate,
         closedTo: LocalDate,
     ) = query()
         .where { (Deals.stage inList Stage.OPEN) or Deals.closeDate.between(closedFrom, closedTo) }
+        .andWhere { Deals.stage inList stages }
         .orderBy(Deals.position to SortOrder.ASC, Deals.id to SortOrder.ASC)
         .map(::read)
 

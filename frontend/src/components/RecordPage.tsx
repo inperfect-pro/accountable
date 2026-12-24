@@ -1,5 +1,6 @@
 import { type ReactNode, useId, useState } from "react";
 import { Link } from "react-router";
+import { ApiError } from "../api/client";
 import { EmptyState } from "./EmptyState";
 import { Pagination } from "./Pagination";
 import styles from "./RecordPage.module.css";
@@ -61,6 +62,9 @@ export function Details({ items }: { items: [string, ReactNode][] }) {
     </dl>
   );
 }
+
+/** Whether the record was deleted. The page may still hold the details it loaded before that. */
+export const isGone = (error: Error | null) => error instanceof ApiError && error.status === 404;
 
 /** Shown while a record loads, or when it can't be. */
 export function RecordMissing({ error, back, label }: { error: Error | null; back: string; label: string }) {

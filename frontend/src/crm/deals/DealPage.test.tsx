@@ -205,3 +205,58 @@ test("Edit opens the deal in the form, and Log activity opens the activity form 
   await user.click(screen.getByRole("button", { name: "Cancel" }));
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 });
+
+test("a deal that a teammate deletes says so on return to the tab, instead of the old details", async () => {
+  let deleted = false;
+  const gone = () => failure(404, { form: "This deal no longer exists." });
+  stubServer({
+    "GET /deals/3": () => (deleted ? gone() : renewal),
+    "GET /deals/3/timeline": () => (deleted ? gone() : []),
+  });
+  open();
+  await screen.findByRole("heading", { name: "Renewal", level: 1 });
+
+  deleted = true;
+  window.dispatchEvent(new Event("visibilitychange"));
+
+  expect(await screen.findByRole("link", { name: "All deals" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
+});
+
+test("a page that can't be refreshed for another reason keeps the deal", async () => {
+  let down = false;
+  const calls = stubServer({
+    "GET /deals/3": () => (down ? failure(503, { form: "Can't reach the database." }) : renewal),
+    "GET /deals/3/timeline": [],
+  });
+  open();
+  await screen.findByRole("heading", { name: "Renewal", level: 1 });
+
+  down = true;
+  window.dispatchEvent(new Event("visibilitychange"));
+
+  await waitFor(() => expect(calls.filter((one) => one.path === "/deals/3")).toHaveLength(2));
+  expect(screen.getByRole("heading", { name: "Renewal", level: 1 })).toBeVisible();
+});
+
+test.each([
+  ["Log activity", "Description"],
+  ["Edit", "Name"],
+])("what was typed in %s stays when the deal is deleted meanwhile, until the form is closed", async (button, field) => {
+  let deleted = false;
+  const calls = stubServer({
+    "GET /deals/3": () => (deleted ? failure(404, { form: "This deal no longer exists." }) : renewal),
+    "GET /deals/3/timeline": [],
+  });
+  const { user } = open();
+  await user.click(await screen.findByRole("button", { name: button }));
+  await user.type(await screen.findByLabelText(field), " typed");
+
+  deleted = true;
+  window.dispatchEvent(new Event("visibilitychange"));
+  await waitFor(() => expect(calls.filter((one) => one.path === "/deals/3")).toHaveLength(2));
+
+  expect((screen.getByLabelText(field) as HTMLInputElement).value).toMatch(/ typed$/);
+  await user.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(await screen.findByRole("link", { name: "All deals" })).toBeVisible();
+});

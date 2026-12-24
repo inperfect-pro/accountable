@@ -8,6 +8,9 @@ interface Storage {
     /** Where the data is, to show to a person. */
     val address: String
 
+    /** Makes others that ask for this wait until the transaction ends, even in another instance of the app. */
+    fun lock()
+
     /** True when no users have been saved yet. */
     val isNew: Boolean
 
@@ -48,6 +51,8 @@ class SampleDataReset(
     /** Only a new database gets the sample data: one that was emptied by hand stays empty. */
     @Transactional
     fun prepare() {
+        // Of two first starts at once, the second must see what the first has loaded.
+        storage.lock()
         if (storage.isNew) {
             SampleTeammates.all.forEach(people::remember)
             modules.forEach { it.load() }

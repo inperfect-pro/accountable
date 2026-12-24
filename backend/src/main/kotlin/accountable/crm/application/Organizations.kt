@@ -10,6 +10,7 @@ import accountable.shared.application.value
 import accountable.shared.domain.Person
 import accountable.shared.domain.Problems
 import accountable.shared.domain.blankProblem
+import accountable.shared.domain.lengthProblem
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -94,5 +95,10 @@ class Organizations(
     private fun checkRules(
         fields: OrganizationFields,
         problems: Problems,
-    ) = problems.checkRule("name", fields.name, ::blankProblem)
+    ) {
+        problems.checkRule("name", fields.name, ::blankProblem)
+        problems.checkRule("name", fields.name, ::lengthProblem)
+        problems.checkRule("website", fields.website, ::lengthProblem)
+        problems.checkRule("industry", fields.industry, ::lengthProblem)
+    }
 }

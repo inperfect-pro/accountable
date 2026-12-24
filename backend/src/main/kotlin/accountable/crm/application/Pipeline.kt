@@ -31,9 +31,13 @@ class Pipeline(
 ) {
     /** Every stage with its cards, top first. The browser works out the totals. */
     fun board(): Map<Stage, List<Deal>> {
-        val today = time.today()
-        val cards = deals.onBoard(today.minusDays(CLOSED_DAYS), today).groupBy { it.stage }
+        val cards = cards(Stage.entries).groupBy { it.stage }
         return Stage.entries.associateWith { cards[it].orEmpty() }
+    }
+
+    private fun cards(stages: List<Stage>): List<Deal> {
+        val today = time.today()
+        return deals.onBoard(stages, today.minusDays(CLOSED_DAYS), today)
     }
 
     fun move(
@@ -52,19 +56,17 @@ class Pipeline(
         return dealChanges.move(person, version, id, drop.stage, point.position)
     }
 
+    /** The cards above and below must still be next to each other, or at the end of the column when there is only one. */
     private fun dropPoint(
         id: Long,
         drop: Drop,
     ): DropPoint {
-        fun neighbour(neighbourId: Long?): Double? {
-            if (neighbourId == null) return null
-            val card = deals.find(neighbourId)
-            if (card == null || card.stage != drop.stage || card.id == id) throw staleBoard()
-            return card.position
-        }
-        val point = DropPoint(neighbour(drop.beforeId), neighbour(drop.afterId))
-        if (!point.isInOrder) throw staleBoard()
-        return point
+        val others = cards(listOf(drop.stage)).filter { it.id != id }
+        val place = others.indexOfFirst { it.id == drop.beforeId } + 1
+        val above = others.getOrNull(place - 1)
+        val below = others.getOrNull(place)
+        if (above?.id != drop.beforeId || below?.id != drop.afterId) throw staleBoard()
+        return DropPoint(above?.position, below?.position)
     }
 
     /** Spreads out the cards of a column, apart from the one that is moving. */

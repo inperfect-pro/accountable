@@ -40,6 +40,17 @@ class SearchTest : ApiTest() {
         assertEquals(listOf("Łukasz Nowak"), search(text).names("contacts"))
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = ["İpek", "ΟΣ", "ẞ", "ǅ"])
+    fun `a name is found as it is written, whatever its letters, in the box and in the table`(name: String) {
+        createContact("name" to "$name Review")
+
+        for (text in listOf("$name Review", name)) {
+            assertEquals(listOf("$name Review"), search(text).names("contacts"), text)
+            assertEquals(listOf("$name Review"), names("contacts", "q" to text), text)
+        }
+    }
+
     @Test
     fun `signs that mean something to the database stand for themselves`() {
         listOf("100% Cotton", "1000 Cottons", "a_b", "acb", "back\\slash").forEach { createOrganization("name" to it) }

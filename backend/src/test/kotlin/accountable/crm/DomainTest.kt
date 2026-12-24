@@ -109,10 +109,7 @@ class DomainTest {
     }
 
     @Test
-    fun `a stale board and a gap without room are noticed`() {
-        assertTrue(DropPoint(1.0, 1.0).isInOrder)
-        assertFalse(DropPoint(2.0, 1.0).isInOrder)
-        assertTrue(DropPoint(2.0, null).isInOrder)
+    fun `a gap without room is noticed`() {
         assertTrue(DropPoint(1.0, 1.0000001).isCrowded)
         assertFalse(DropPoint(1.0, 1.1).isCrowded)
         assertFalse(DropPoint(null, 1.0).isCrowded)

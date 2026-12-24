@@ -4,7 +4,7 @@ The search box in the top bar, which finds any record by its name. Each table al
 
 ## Decisions
 
-- **19. Case never matters in a search.** "harbor", "Harbor" and "HARBOR" find the same records, and so do "łukasz" and "Łukasz". Accents do matter: "lukasz" doesn't find "Łukasz". This holds for the top bar, the tables and the pickers. `%` and `_` stand for themselves.
+- **19. Case never matters in a search.** "harbor", "Harbor" and "HARBOR" find the same records, and so do "łukasz" and "Łukasz". Accents do matter: "lukasz" doesn't find "Łukasz". A name is always found as it is written, whatever its letters, such as "İpek". This holds for the top bar, the tables and the pickers. `%` and `_` stand for themselves.
 
 ## The search box
 

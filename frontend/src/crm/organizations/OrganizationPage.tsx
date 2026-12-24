@@ -4,7 +4,15 @@ import { Link, useNavigate, useParams } from "react-router";
 import { AddedBy } from "../../components/AddedBy";
 import { EmptyState } from "../../components/EmptyState";
 import { PageHeader } from "../../components/PageHeader";
-import { Details, Panel, PanelPages, RecordColumns, RecordMissing, usePanelPage } from "../../components/RecordPage";
+import {
+  Details,
+  isGone,
+  Panel,
+  PanelPages,
+  RecordColumns,
+  RecordMissing,
+  usePanelPage,
+} from "../../components/RecordPage";
 import styles from "../../components/RecordPage.module.css";
 import { useLastPageGuard } from "../../components/useListParams";
 import { useTimeline } from "../activities/api";
@@ -30,7 +38,9 @@ export function OrganizationPage() {
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  if (!organization) return <RecordMissing error={error} back="/organizations" label="All organizations" />;
+  // An open form keeps what was typed in it, until it is closed.
+  if (!organization || (isGone(error) && !editing))
+    return <RecordMissing error={error} back="/organizations" label="All organizations" />;
 
   return (
     <>

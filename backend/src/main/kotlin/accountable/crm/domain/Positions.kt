@@ -14,9 +14,6 @@ data class DropPoint(
     val above: Double?,
     val below: Double?,
 ) {
-    /** False when the card above sits lower than the card below, which only a stale board shows. */
-    val isInOrder get() = above == null || below == null || above <= below
-
     val isCrowded get() = above != null && below != null && below - above < MIN_GAP
 
     val position get() =

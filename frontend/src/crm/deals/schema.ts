@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { requiredShortText } from "../../lib/fields";
 import { parseDollars } from "../../lib/format";
 import { STAGES } from "./stages";
 
@@ -9,7 +10,7 @@ const picked = z.object({ id: z.number(), name: z.string() }).nullable();
 
 export const dealSchema = z
   .object({
-    name: z.string().trim().min(1, "This field is required."),
+    name: requiredShortText,
     organization: picked,
     contact: picked,
     stage: z.enum(STAGES),

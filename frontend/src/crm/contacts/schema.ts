@@ -1,25 +1,19 @@
 import { z } from "zod";
-
-const optional = z
-  .string()
-  .trim()
-  .transform((text) => text || null);
+import { optionalShortText, requiredShortText, shortText } from "../../lib/fields";
 
 export const CONTACT_STATUSES = ["lead", "qualified", "customer"] as const;
 
 export const contactSchema = z
   .object({
-    name: z.string().trim().min(1, "This field is required."),
-    email: z
-      .string()
-      .trim()
+    name: requiredShortText,
+    email: shortText
       .refine(
         (text) => text === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text),
         "Enter an email address like name@company.com.",
       )
       .transform((text) => text || null),
-    phone: optional,
-    job_title: optional,
+    phone: optionalShortText,
+    job_title: optionalShortText,
     status: z.enum(CONTACT_STATUSES),
     organization: z.object({ id: z.number(), name: z.string() }).nullable(),
   })

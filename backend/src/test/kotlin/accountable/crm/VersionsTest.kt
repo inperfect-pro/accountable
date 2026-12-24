@@ -40,6 +40,29 @@ class VersionsTest : ApiTest() {
     }
 
     @Test
+    fun `an old form whose link was deleted meanwhile hears that the record changed`() {
+        val organization = createOrganization()
+        val main = createContact()
+        val contact = "contacts/${createContact("organization_id" to organization.id).id}"
+        val deal = "deals/${createDeal("organization_id" to organization.id, "contact_id" to main.id).id}"
+        delete("organizations/${organization.id}")
+        delete("contacts/${main.id}")
+        val gone = "That organization no longer exists."
+
+        assertEquals(409, patch(contact, "organization_id" to organization.id, "version" to 1).status)
+        assertEquals(409, patch(deal, "organization_id" to organization.id, "contact_id" to main.id, "version" to 1).status)
+
+        // With the latest version, or something else to put right first, the link is what is wrong.
+        assertErrors(patch(contact, "organization_id" to organization.id), "organization_id" to gone)
+        assertErrors(patch(deal, "organization_id" to organization.id), "organization_id" to gone)
+        assertErrors(
+            patch(contact, "name" to " ", "organization_id" to organization.id, "version" to 1),
+            "name" to "This field is required.",
+            "organization_id" to gone,
+        )
+    }
+
+    @Test
     fun `two concurrent edits from one version have exactly one winner`() {
         val path = "organizations/${createOrganization().id}"
         val start = CyclicBarrier(2)

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { actionError } from "../../api/client";
 import { AddedBy } from "../../components/AddedBy";
 import { PageHeader } from "../../components/PageHeader";
-import { Details, Panel, RecordColumns, RecordMissing } from "../../components/RecordPage";
+import { Details, isGone, Panel, RecordColumns, RecordMissing } from "../../components/RecordPage";
 import { formatMoney } from "../../lib/format";
 import { ActivityForm } from "../activities/ActivityForm";
 import { useTimeline } from "../activities/api";
@@ -26,7 +26,9 @@ export function DealPage() {
   const [deleting, setDeleting] = useState(false);
   const [logging, setLogging] = useState(false);
 
-  if (!deal) return <RecordMissing error={error} back="/deals" label="All deals" />;
+  // An open form keeps what was typed in it, until it is closed.
+  if (!deal || (isGone(error) && !(editing || logging)))
+    return <RecordMissing error={error} back="/deals" label="All deals" />;
 
   return (
     <>

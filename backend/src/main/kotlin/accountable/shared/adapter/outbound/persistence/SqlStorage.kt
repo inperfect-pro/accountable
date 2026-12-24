@@ -3,6 +3,7 @@ package accountable.shared.adapter.outbound.persistence
 import accountable.shared.application.Storage
 import org.jetbrains.exposed.v1.core.CustomFunction
 import org.jetbrains.exposed.v1.core.LongColumnType
+import org.jetbrains.exposed.v1.core.TextColumnType
 import org.jetbrains.exposed.v1.core.Table
 import org.jetbrains.exposed.v1.core.booleanLiteral
 import org.jetbrains.exposed.v1.core.longLiteral
@@ -25,6 +26,10 @@ class SqlStorage(
     private val tables = modules.flatMap { it.tables.asList() }
 
     override val address get() = database.display
+    override fun lock() {
+        select(CustomFunction<String>("pg_advisory_xact_lock", TextColumnType(), longLiteral(27102))).single()
+    }
+
     override val isNew get() = Users.selectAll().empty()
 
     override fun empty() {

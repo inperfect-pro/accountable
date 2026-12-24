@@ -79,6 +79,34 @@ class FieldRulesTest : ApiTest() {
     }
 
     @Test
+    fun `a text that an index holds has a longest length, whatever its letters`() {
+        // Three bytes a letter and no repetition, which is the most that an index has to hold.
+        val longest = String(CharArray(255) { '\u4e00' + it * 7 })
+        val email = longest.take(243) + "@example.com"
+        val tooLong = "Must be 255 characters or fewer."
+
+        createOrganization("name" to longest, "website" to longest, "industry" to longest, "notes" to longest.repeat(20))
+        createContact("name" to longest, "email" to email, "phone" to longest, "job_title" to longest)
+        createDeal("name" to longest)
+
+        assertErrors(
+            post("organizations", "name" to longest + "x", "website" to longest + "x", "industry" to longest + "x"),
+            "name" to tooLong,
+            "website" to tooLong,
+            "industry" to tooLong,
+        )
+        assertErrors(
+            post("contacts", "name" to longest + "x", "email" to "x$email", "phone" to longest + "x", "job_title" to longest + "x"),
+            "name" to tooLong,
+            "email" to tooLong,
+            "phone" to tooLong,
+            "job_title" to tooLong,
+        )
+        val deal = createDeal()
+        assertErrors(patch("deals/${deal.id}", "name" to longest + "x"), "name" to tooLong)
+    }
+
+    @Test
     fun `a change follows the same rules, but can leave fields out`() {
         val organization = createOrganization("name" to "Lumen").id
         val contact = createContact("name" to "Ann").id

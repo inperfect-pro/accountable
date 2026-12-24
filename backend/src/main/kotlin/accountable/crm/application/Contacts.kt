@@ -12,6 +12,7 @@ import accountable.shared.application.value
 import accountable.shared.domain.Person
 import accountable.shared.domain.Problems
 import accountable.shared.domain.blankProblem
+import accountable.shared.domain.lengthProblem
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -54,7 +55,8 @@ class Contacts(
         problems: Problems = Problems(),
     ): Contact {
         problems.checkGiven("name", fields.name)
-        check(fields, problems)
+        checkRules(fields, problems)
+        checkLinks(fields, problems)
         problems.throwIfAny()
         val now = time.now()
         val contact =
@@ -79,8 +81,12 @@ class Contacts(
         fields: ContactFields,
         problems: Problems,
     ): Contact {
-        check(fields, problems)
+        checkRules(fields, problems)
+        val isWellFormed = problems.isEmpty
+        checkLinks(fields, problems)
         val current = problems.found(KIND, contacts.find(id))
+        // Deleting a linked record changes this one too. Say that first: the latest version no longer has the link.
+        if (isWellFormed) current.revision.changed(person, version)
         problems.throwIfAny()
         contacts.update(
             current.copy(
@@ -107,12 +113,20 @@ class Contacts(
         contacts.delete(id, version)
     }
 
-    private fun check(
+    private fun checkRules(
         fields: ContactFields,
         problems: Problems,
     ) {
         problems.checkRule("name", fields.name, ::blankProblem)
+        problems.checkRule("name", fields.name, ::lengthProblem)
+        problems.checkRule("email", fields.email, ::lengthProblem)
         problems.checkRule("email", fields.email, ::emailProblem)
-        problems.checkLink("organization_id", "organization", fields.organizationId, organizations::keep)
+        problems.checkRule("phone", fields.phone, ::lengthProblem)
+        problems.checkRule("job_title", fields.jobTitle, ::lengthProblem)
     }
+
+    private fun checkLinks(
+        fields: ContactFields,
+        problems: Problems,
+    ) = problems.checkLink("organization_id", "organization", fields.organizationId, organizations::keep)
 }

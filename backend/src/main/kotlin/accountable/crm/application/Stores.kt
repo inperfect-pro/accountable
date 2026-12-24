@@ -87,8 +87,9 @@ interface DealStore {
 
     fun all(): List<Deal>
 
-    /** Every open deal, and those closed in a period, in the order of their cards. */
+    /** The deals in [stages] that are open or were closed in a period, in the order of their cards. */
     fun onBoard(
+        stages: List<Stage>,
         closedFrom: LocalDate,
         closedTo: LocalDate,
     ): List<Deal>

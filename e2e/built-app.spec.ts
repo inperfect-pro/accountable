@@ -24,3 +24,11 @@ test("the built app works under its security headers, also after a refresh on a 
   await page.getByRole("button", { name: "Log activity" }).click();
   await expect(page.getByRole("dialog", { name: "Log activity" })).toBeVisible();
 });
+
+test("an address that matches no page asks to sign in, then says so, also with a dot in it", async ({ page }) => {
+  await page.goto("/report.pdf");
+  await signIn(page, TEAMMATES.maya.email);
+
+  await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
+  await expect(page).toHaveURL("/report.pdf");
+});

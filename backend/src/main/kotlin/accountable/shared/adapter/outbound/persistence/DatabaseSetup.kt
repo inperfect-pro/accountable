@@ -3,8 +3,10 @@ package accountable.shared.adapter.outbound.persistence
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
 import org.postgresql.ds.PGSimpleDataSource
+import org.springframework.boot.flyway.autoconfigure.FlywayMigrationStrategy
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.context.annotation.Profile
 import org.springframework.dao.DataAccessResourceFailureException
 import java.net.URI
 import java.nio.file.Files
@@ -75,4 +77,15 @@ class DatabaseSetup {
                 connectionTimeout = 5_000
             },
         )
+
+    /** Clearing the samples changes nothing before the question is answered, so it leaves migrations to `npm start`. */
+    @Bean
+    @Profile("clear-samples")
+    fun checkWithoutMigrating() =
+        FlywayMigrationStrategy { flyway ->
+            check(flyway.info().pending().isEmpty()) {
+                "The database is older than this version of the app. Nothing was changed. Run npm start first."
+            }
+            flyway.validate()
+        }
 }

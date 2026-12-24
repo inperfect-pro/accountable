@@ -182,3 +182,18 @@ test("Cancel in the delete dialog keeps the contact", async () => {
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   expect(screen.getByRole("heading", { level: 1, name: "Nora Quinn" })).toBeVisible();
 });
+
+test("a contact that a teammate deletes says so on return to the tab, instead of the old details", async () => {
+  let deleted = false;
+  server({
+    "GET /contacts/7": () => (deleted ? failure(404, { form: "This contact no longer exists." }) : nora),
+  });
+  open();
+  await screen.findByRole("heading", { level: 1, name: "Nora Quinn" });
+
+  deleted = true;
+  window.dispatchEvent(new Event("visibilitychange"));
+
+  expect(await screen.findByText("This contact no longer exists.")).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
+});

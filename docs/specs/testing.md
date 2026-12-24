@@ -26,22 +26,26 @@ What the tests cover:
   - the 30-day filter for Won and Lost
   - every dashboard figure, checked against known data
   - search, sorting, paging and validation errors, including several at once
-  - search in any case, including letters such as Ł
+  - search in any case, including letters such as Ł and İ
   - every `/api` route refusing a missing, expired, forged, anonymous or foreign token
   - who added and who last changed a record, on every way to save one, and a request that tries to set them
   - refusing an edit, a stage move and a delete made from an older version, or without one, and two saves at the same moment
+  - refusing the second of two drops into one place, and a drop beside cards that are no longer neighbours
+  - two first starts at once loading the sample data once
   - refusing a link to a record that a teammate is deleting at that moment
   - migrations on a new database, and run twice
   - row-level security on every table, so a table added without it fails
   - refusing missing settings, and refusing to seed a database that isn't on this computer
-  - what clearing the sample data deletes and keeps
-  - the security headers, and no address or password in messages and logs
+  - what clearing the sample data deletes and keeps, and that it never migrates
+  - the longest text that an indexed field takes
+  - the security headers, what browsers may keep, and no address or password in messages and logs
 - **Frontend (Vitest):**
   - the money, date, late and overdue helpers
   - form validation
   - pipeline totals updating when a card moves
   - the theme choice, saving it, and following the device
-  - signing in and out, a session that ends, and one that can't be renewed for want of a connection
+  - signing in and out, a session that ends, and one that can't be renewed for want of a connection, and a late refusal that leaves the next person signed in
+  - a record that a teammate deletes while its page is open, with and without an open form
   - a refused save keeping what was typed, and loading the latest version
 - **End to end (Playwright Test, installed Chrome):**
   - every section and action in this spec, from a fresh start on the sample data

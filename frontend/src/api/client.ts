@@ -44,7 +44,8 @@ async function request<Result>(method: string, path: string, body?: unknown): Pr
     // Someone else may have signed in meanwhile: this request isn't theirs.
     if (renewed && session().account?.id === account.id) {
       response = await send(method, path, body, renewed);
-      if (response.status === 401) await signOut(true);
+      // The answer can come after that session is over, and must not end the next one.
+      if (response.status === 401 && session().account?.token === renewed) await signOut(true);
     }
   }
   if (response.status === 204) return undefined as Result;

@@ -14,6 +14,8 @@ class Problems {
         messages.putIfAbsent(field, message)
     }
 
+    val isEmpty get() = messages.isEmpty()
+
     fun throwIfAny() {
         if (messages.isNotEmpty()) throw Invalid(messages.toMap())
     }

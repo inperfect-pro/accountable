@@ -5,41 +5,63 @@ import accountable.App
 import accountable.TEST_URL
 import accountable.freshDatabase
 import accountable.shared.adapter.inbound.cli.seedUsage
+import accountable.shared.adapter.outbound.persistence.DatabaseAddress
 import accountable.shared.application.SampleDataReset
 import accountable.shared.application.Storage
+import accountable.testDatabase
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
+import org.springframework.beans.factory.config.BeanDefinitionCustomizer
 import org.springframework.beans.factory.getBean
 import org.springframework.boot.WebApplicationType
 import org.springframework.boot.builder.SpringApplicationBuilder
 import org.springframework.boot.test.system.CapturedOutput
 import org.springframework.boot.test.system.OutputCaptureExtension
 import org.springframework.context.ConfigurableApplicationContext
+import org.springframework.context.support.GenericApplicationContext
 import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.transaction.support.TransactionTemplate
+import java.util.concurrent.CyclicBarrier
+import java.util.concurrent.Executors
+import java.util.function.Supplier
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFails
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 class AppTest : ApiTest() {
     @Test
-    fun `pages forward to the app with security headers, API misses do not`() {
-        for (page in listOf("/", "/contacts/23", "/some/other/page")) {
+    fun `every page address gets the app with security headers, API misses do not`() {
+        val pages = listOf("/", "/contacts/23", "/some/other/page", "/unknown.page", "/a.b/c.pdf", "/assets", "/auth")
+        for (page in pages) {
             val response = mvc.perform(MockMvcRequestBuilders.get(page))
                 .andReturn().response
-            assertEquals("/index.html", response.forwardedUrl)
+            assertEquals(200, response.status, page)
+            // The mock server only notes that "/" goes on to the app.
+            if (page == "/") assertEquals("index.html", response.forwardedUrl?.removePrefix("/"))
+            else assertContains(response.contentAsString, "Stands in for the built frontend", message = page)
             val policy = response.getHeader("Content-Security-Policy").orEmpty()
             assertContains(policy, "default-src 'self'")
             assertContains(policy, "frame-ancestors 'none'")
             assertEquals("nosniff", response.getHeader("X-Content-Type-Options"))
         }
-        assertEquals(404, get("unknown").status)
+        for (missing in listOf("unknown", "unknown.page", "/assets/gone.js")) assertEquals(404, get(missing).status, missing)
         assertEquals(403, send(HttpMethod.GET, "me", headers = mapOf("Origin" to "https://other.example")).status)
         assertEquals(200, send(HttpMethod.GET, "/health", headers = mapOf("Host" to "other.example")).status)
+    }
+
+    @Test
+    fun `browsers keep the built files, whose names change with each build, and nothing else`() {
+        fun caching(path: String) = mvc.perform(MockMvcRequestBuilders.get(path)).andReturn().response.getHeader("Cache-Control")
+
+        assertEquals("max-age=31536000, public, immutable", caching("/assets/built-for-tests.js"))
+        for (path in listOf("/", "/assets/gone.js", "/config.json", "/api/me")) {
+            assertContains(caching(path).orEmpty(), "no-store", message = path)
+        }
     }
 
     @Test
@@ -179,11 +201,55 @@ class StartAndSeedTest {
     }
 
     @Test
+    fun `two first starts at the same moment load the sample data once`() {
+        app { counts, sampleData, storage, transaction ->
+            transaction.executeWithoutResult { storage.empty() }
+            testDatabase("startup_test") { execute("DELETE FROM users") }
+            val start = CyclicBarrier(2)
+            Executors.newFixedThreadPool(2).use { pool ->
+                List(2) { pool.submit { start.await().also { sampleData.prepare() } } }.forEach { it.get() }
+            }
+
+            assertEquals(45, counts()["contacts"])
+        }
+    }
+
+    @Test
     fun `the log of a start never shows the database's address`(output: CapturedOutput) {
         app { _, _, _, _ -> }
 
         assertContains(output.all, "HikariPool")
         assertFalse("jdbc:postgresql" in output.all)
+    }
+
+    @Test
+    fun `clearing samples never migrates, and says so when the database is behind`(output: CapturedOutput) {
+        fun clearSamples() =
+            SpringApplicationBuilder(App::class.java).web(WebApplicationType.NONE).profiles("clear-samples")
+                // The shared app's settings, with this computer's database in place of the one they name.
+                .initializers({ context ->
+                    val primary = BeanDefinitionCustomizer { it.isPrimary = true }
+                    val address = Supplier { DatabaseAddress(url, true) }
+                    (context as GenericApplicationContext)
+                        .registerBean("testAddress", DatabaseAddress::class.java, address, primary)
+                })
+                .run(
+                    "clear-samples",
+                    "--DATABASE_URL=postgresql://user:password@db.example:5432/postgres",
+                    "--SUPABASE_URL=https://example.supabase.co",
+                    "--SUPABASE_PUBLISHABLE_KEY=sb_publishable_test_key_for_local_testing_only",
+                ).close()
+
+        freshDatabase("startup_test")
+        val refused = generateSequence<Throwable>(assertFails { clearSamples() }) { it.cause }.last()
+        assertEquals("The database is older than this version of the app. Nothing was changed. Run npm start first.", refused.message)
+        testDatabase("startup_test") {
+            assertFalse(executeQuery("SELECT 1 FROM pg_tables WHERE schemaname IN ('public', 'accountable_history')").next())
+        }
+
+        app { _, _, storage, transaction -> transaction.executeWithoutResult { storage.empty() } }
+        clearSamples()
+        assertContains(output.out, "There are no samples to clear.")
     }
 
     @Test

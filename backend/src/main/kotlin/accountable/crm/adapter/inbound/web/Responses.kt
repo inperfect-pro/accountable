@@ -1,6 +1,9 @@
 package accountable.crm.adapter.inbound.web
 
 import accountable.crm.application.Dashboard
+import accountable.crm.application.Found
+import accountable.crm.application.Matches
+import accountable.crm.application.SearchResults
 import accountable.crm.domain.Activity
 import accountable.crm.domain.Contact
 import accountable.crm.domain.Deal
@@ -81,6 +84,30 @@ class DealResponse(
     val position = deal.position
     val createdAt = deal.createdAt
     val updatedAt = deal.updatedAt
+}
+
+class FoundResponse(
+    found: Found,
+) {
+    val id = found.id
+    val name = found.name
+    val organizationName = found.organizationName
+    val stage = found.stage?.key
+}
+
+class MatchesResponse(
+    matches: Matches,
+) {
+    val items = matches.items.map(::FoundResponse)
+    val total = matches.total
+}
+
+class SearchResponse(
+    results: SearchResults,
+) {
+    val organizations = MatchesResponse(results.organizations)
+    val contacts = MatchesResponse(results.contacts)
+    val deals = MatchesResponse(results.deals)
 }
 
 class ColumnResponse(

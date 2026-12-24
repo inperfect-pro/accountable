@@ -139,8 +139,11 @@ function header(mode: Mode, stage: string): Rgb {
 }
 
 const READABLE: [text: string, backgrounds: string[]][] = [
-  ["--ink", ["--page", "--surface", "--field", "--hover", "--sea-green-pale", "--raised", "--floating"]],
-  ["--ink-soft", ["--page", "--surface", "--field", "--hover", "--sea-green-pale", "--floating"]],
+  [
+    "--ink",
+    ["--page", "--surface", "--field", "--hover", "--sea-green-pale", "--raised", "--floating", "--floating-hover"],
+  ],
+  ["--ink-soft", ["--page", "--surface", "--field", "--hover", "--sea-green-pale", "--floating", "--floating-hover"]],
   ["--sea-green-ink", ["--surface", "--hover"]],
   ["--marigold-ink", ["--surface", "--hover"]],
   ["--raspberry-ink", ["--surface", "--hover"]],

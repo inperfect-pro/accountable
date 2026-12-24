@@ -68,13 +68,16 @@ class Input private constructor(
             NO_ID
         }
 
+    /** The text to search for. */
+    fun search() = optional("q", anyText).or("").orEmpty()
+
     /** Search, sort and paging, which are the same for every table. */
     fun <S : Any> listing(
         sorts: Map<String, S>,
         default: S,
     ): Listing<S> =
         Listing(
-            search = optional("q", anyText).or("").orEmpty(),
+            search = search(),
             sort = optional("sort", oneOf(sorts + ("" to default), "You can't sort by that column.")).or(default) ?: default,
             descending = value("order", oneOf(mapOf("asc" to false, "desc" to true))).or(false),
             page = value("page", whole(1, MAX_PAGE)).or(1).toInt(),

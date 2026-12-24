@@ -1,12 +1,18 @@
 import type { ReactNode } from "react";
 import styles from "./AppShell.module.css";
 import { IconRail, type RailItem } from "./IconRail";
+import { TopBar } from "./TopBar";
 
-export function AppShell({ items, children }: { items: RailItem[]; children: ReactNode }) {
+type Props = { items: RailItem[]; search: ReactNode; children: ReactNode };
+
+export function AppShell({ items, search, children }: Props) {
   return (
     <div className={styles.shell}>
       <IconRail items={items} />
-      <main className={styles.main}>{children}</main>
+      <main className={styles.main}>
+        <TopBar search={search} />
+        {children}
+      </main>
     </div>
   );
 }

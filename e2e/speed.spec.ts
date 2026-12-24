@@ -44,6 +44,12 @@ test("search and sorting answer in under a second", async ({ page }) => {
     () => expect(page.getByText(/of \d{2,3}$/)).toBeVisible(),
   );
   await timed(
+    "Search every record from the top bar",
+    () => page.getByRole("combobox", { name: "Find an organization" }).fill("Priya"),
+    () => page.getByRole("option").first().waitFor(),
+  );
+  await page.keyboard.press("Escape"); // the list covers the table
+  await timed(
     "Sort contacts by organization",
     () => page.getByRole("button", { name: "Organization", exact: true }).click(),
     () => expect(page.locator("th[aria-sort]")).toHaveText("Organization"),

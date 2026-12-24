@@ -5,6 +5,7 @@ import accountable.shared.application.Page
 import org.jetbrains.exposed.v1.core.Column
 import org.jetbrains.exposed.v1.core.Expression
 import org.jetbrains.exposed.v1.core.LikePattern
+import org.jetbrains.exposed.v1.core.Op
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.compoundOr
@@ -14,6 +15,16 @@ import org.jetbrains.exposed.v1.core.lowerCase
 import org.jetbrains.exposed.v1.jdbc.Query
 import org.jetbrains.exposed.v1.jdbc.andWhere
 import org.jetbrains.exposed.v1.jdbc.select
+
+/** Case never matters, and % and _ in [text] stand for themselves. */
+infix fun Expression<out String?>.contains(text: String): Op<Boolean> = matches("%", text)
+
+infix fun Expression<out String?>.startsWith(text: String): Op<Boolean> = matches("", text)
+
+private fun Expression<out String?>.matches(before: String, text: String): Op<Boolean> {
+    val literal = LikePattern.ofLiteral(text.lowercase())
+    return lowerCase() like LikePattern("$before${literal.pattern}%", literal.escapeChar)
+}
 
 /** One page of this query, with the rows that [listing] searches for in any of [searched]. */
 fun <S, T> Query.page(
@@ -25,10 +36,7 @@ fun <S, T> Query.page(
 ): Page<T> {
     val term = listing.search.trim()
     if (term.isNotEmpty()) {
-        // Literal: % and _ in the search text stand for themselves.
-        val literal = LikePattern.ofLiteral(term.lowercase())
-        val pattern = LikePattern("%${literal.pattern}%", literal.escapeChar)
-        andWhere { searched.map { it.lowerCase() like pattern }.compoundOr() }
+        andWhere { searched.map { it contains term }.compoundOr() }
     }
     val total = count()
     val order = if (listing.descending) SortOrder.DESC_NULLS_LAST else SortOrder.ASC_NULLS_LAST

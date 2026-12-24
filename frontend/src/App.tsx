@@ -10,6 +10,7 @@ import { DealPage } from "./crm/deals/DealPage";
 import { DealsPage } from "./crm/deals/DealsPage";
 import { OrganizationPage } from "./crm/organizations/OrganizationPage";
 import { OrganizationsPage } from "./crm/organizations/OrganizationsPage";
+import { RecordSearch } from "./crm/search/RecordSearch";
 import { Placeholder } from "./pages/Placeholder";
 import { OrganizationIcon, PipelineIcon } from "./navIcons";
 
@@ -24,7 +25,7 @@ const sections = [
 
 export function App() {
   return (
-    <AppShell items={sections}>
+    <AppShell items={sections} search={<RecordSearch />}>
       <Routes>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/pipeline" element={<PipelinePage />} />

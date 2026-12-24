@@ -32,7 +32,12 @@ class Parser<T : Any>(
     val read: (JsonNode) -> T?,
 )
 
-val anyText = Parser { if (it.isString) it.stringValue() else throw Refusal("Enter text.") }
+val anyText = Parser { node ->
+    if (!node.isString) throw Refusal("Enter text.")
+    // The one character that Postgres can't hold in a text.
+    if ('\u0000' in node.stringValue()) throw Refusal("This has a character that can't be used.")
+    node.stringValue()
+}
 
 /** Text without the spaces around it. Blank text counts as none. */
 val text = Parser { node -> anyText.read(node)?.trim()?.ifEmpty { null } }

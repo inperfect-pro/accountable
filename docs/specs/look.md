@@ -70,7 +70,7 @@ Following the brand skill, which takes priority over any general design guidance
 **Layout**
 - As in the chosen mockup: the icon rail with the Accountable mark at the top, the page header, and the dashboard and pipeline layouts in `docs/specs/dashboard.md` and `docs/specs/pipeline.md`.
 - **Top bar:** it sits straight on the page background, with no panel of its own and no line under it. The search box looks like the ones above the tables. The menu's button is a pale Sea Green circle, dim in dark mode, with the letter in the text color (10.8:1 in light mode, 7.0:1 in dark). It stays quieter than the page's own Sea Green button.
-- **Search results and the menu:** rounded panels that float over the page with the soft shadow, without an outline. The result under the pointer or chosen with the arrows has the faint hover color. The theme is a row of three buttons, like the Chart and Table toggle.
+- **Search results and the menu:** rounded panels that float over the page with the soft shadow, without an outline. The result under the pointer or chosen with the arrows has the faint hover color, which in dark mode is a step lighter than the list (`#1D4755`). The theme is a row of three buttons, like the Chart and Table toggle.
 - **Sign-in screen:** one panel, 400px wide, in the middle of the page: the Accountable mark, the heading "Sign in to Accountable", the line "Your customers and sales in one place" in Instrument Serif, the two fields and a full-width Sea Green "Sign in" button. The button waits, and says "Signing in", while the check runs. Errors use the alert color for small text.
 
 **Tone**

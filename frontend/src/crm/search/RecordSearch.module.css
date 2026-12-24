@@ -1,0 +1,82 @@
+.search {
+  position: relative;
+  width: 420px;
+}
+
+.search > div:first-child {
+  width: 100%;
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  left: 0;
+  z-index: 3;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: var(--space-2);
+  border-radius: var(--radius-panel);
+  background: var(--floating);
+  box-shadow: var(--shadow-lifted);
+}
+
+.closed {
+  display: none;
+}
+
+.group + .group {
+  margin-top: var(--space-2);
+}
+
+.group li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 8px var(--space-3);
+  border-radius: var(--radius-small);
+  font-size: 12px;
+}
+
+.group li[role="option"] {
+  cursor: pointer;
+}
+
+.group li.highlighted {
+  background: var(--floating-hover);
+}
+
+.group li.label {
+  padding-bottom: var(--space-1);
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.group li.more,
+.message {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail {
+  overflow: hidden;
+  max-width: 150px;
+  color: var(--ink-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.message {
+  padding: 8px var(--space-3);
+  overflow-wrap: anywhere;
+}

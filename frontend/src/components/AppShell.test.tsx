@@ -4,7 +4,7 @@ import { expect, test } from "vitest";
 import { OrganizationIcon, PipelineIcon } from "../navIcons";
 import { AppShell } from "./AppShell";
 
-test("the shell puts the rail beside the page", () => {
+test("the shell puts the rail beside the page, with the search above it", () => {
   render(
     <MemoryRouter initialEntries={["/pipeline"]}>
       <AppShell
@@ -12,6 +12,7 @@ test("the shell puts the rail beside the page", () => {
           { path: "/pipeline", label: "Pipeline", icon: PipelineIcon },
           { path: "/organizations", label: "Organizations", icon: OrganizationIcon },
         ]}
+        search={<input aria-label="Find a record" />}
       >
         <h1>The page</h1>
       </AppShell>
@@ -19,6 +20,7 @@ test("the shell puts the rail beside the page", () => {
   );
 
   expect(within(screen.getByRole("main")).getByRole("heading", { name: "The page" })).toBeVisible();
+  expect(screen.getByRole("textbox", { name: "Find a record" })).toBeVisible();
   const rail = screen.getByRole("navigation", { name: "Sections" });
   expect(within(rail).getByRole("link", { name: "Pipeline" })).toHaveAttribute("aria-current", "page");
   expect(within(rail).getByRole("link", { name: "Organizations" })).toHaveAttribute("href", "/organizations");

@@ -17,6 +17,8 @@ import accountable.shared.domain.Problems
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
+import javax.sql.DataSource
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
 private const val REQUIRED = "This field is required."
@@ -104,6 +106,31 @@ class FieldRulesTest : ApiTest() {
         )
         val deal = createDeal()
         assertErrors(patch("deals/${deal.id}", "name" to longest + "x"), "name" to tooLong)
+    }
+
+    /** Postgres refuses a long text in an index, so a new index on a text needs a rule for its length. */
+    @Test
+    fun `every text in an index refuses one that is too long for it`(@Autowired database: DataSource) {
+        val indexed = database.connection.use { connection ->
+            val rows = connection.createStatement().executeQuery(
+                """SELECT DISTINCT indrelid::regclass::text, attname FROM pg_index
+                   JOIN pg_class ON pg_class.oid = indrelid JOIN pg_attribute ON attrelid = indrelid AND attnum = ANY(indkey)
+                   WHERE relnamespace = 'public'::regnamespace AND atttypid = 'text'::regtype""",
+            )
+            buildList { while (rows.next()) add(rows.getString(1) to rows.getString(2)) }
+        }
+        val paths = mapOf(
+            "organizations" to "organizations/${createOrganization().id}",
+            "contacts" to "contacts/${createContact().id}",
+            "deals" to "deals/${createDeal().id}",
+        )
+
+        assertContains(indexed, "deals" to "name")
+        for ((table, column) in indexed) {
+            val reply = patch(paths.getValue(table), column to "x".repeat(3000))
+            assertEquals(422, reply.status, "$table.$column")
+            assertEquals(listOf(column), reply["errors"].propertyNames().toList())
+        }
     }
 
     @Test

@@ -37,7 +37,7 @@ What the tests cover:
   - row-level security on every table, so a table added without it fails
   - refusing missing settings, and refusing to seed a database that isn't on this computer
   - what clearing the sample data deletes and keeps, and that it never migrates
-  - the longest text that an indexed field takes
+  - the longest text that an indexed field takes, and every text in an index refusing a longer one
   - the security headers, what browsers may keep, and no address or password in messages and logs
 - **Frontend (Vitest):**
   - the money, date, late and overdue helpers

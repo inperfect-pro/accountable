@@ -13,8 +13,6 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/STANDARDS.md`: how to standardize the source code
 - `docs/IMPROVE.md`: follow it at Deploy, after the review fixes and before the merge
 
-Update `docs/STATUS.md` when you finish a piece of work
-
 Keep Readme's and status docs concise.
 
 ## Mistakes to avoid
@@ -22,7 +20,8 @@ Keep Readme's and status docs concise.
 Each of these has happened more than once:
 
 - **Docs left behind:** when you add or change behavior, including a limit, an error case or a fallback, describe it in its area's file in `docs/specs/` in the same piece of work, and in `docs/spec.md` if the summary or the index changes. Then search `docs/spec.md`, all of `docs/specs/` and the change's `plan.md` for every other line about it, so that they agree with each other and with the code.
-- **Fixed in one place only:** when you fix a bug, look for the same mistake elsewhere, in both the frontend and the backend, and fix it there too.
+- **Fixed in one place only:** when you fix a bug, look for the same mistake elsewhere, in both the frontend and the backend, and fix it there too. The same goes for a guard: put it on every path that needs it.
+- **Only the calm case handled:** for everything you build, ask what happens when two people or two copies of the app do it at once, when a record is deleted meanwhile, when an answer comes late, and when an input is very long or has unusual letters or signs. Test the ones that can happen.
 
 ## Checks
 

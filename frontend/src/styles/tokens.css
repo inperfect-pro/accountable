@@ -79,7 +79,7 @@
   --font-numbers: "JetBrains Mono", ui-monospace, monospace;
 }
 
-/* Dark mode: only what differs. ModeToggle and the script in index.html set the attribute. */
+/* Dark mode: only what differs. theme.ts and public/theme.js set the attribute. */
 :root[data-mode="dark"] {
   color-scheme: dark;
 

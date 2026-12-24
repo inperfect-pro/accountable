@@ -26,3 +26,19 @@ export async function signIn(page: Page, email: string, password = "sample teamm
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
 }
+
+/** The round button at the top right, and what it opens. */
+export const menuButton = (page: Page) => page.getByRole("button", { name: /^Menu for / });
+export const menu = (page: Page) => page.getByRole("dialog", { name: /@/ });
+
+export async function chooseTheme(page: Page, theme: "Light" | "Dark" | "System") {
+  await menuButton(page).click();
+  await menu(page).getByRole("button", { name: theme }).click();
+  await page.keyboard.press("Escape");
+  await menu(page).waitFor({ state: "hidden" });
+}
+
+export async function signOut(page: Page) {
+  await menuButton(page).click();
+  await menu(page).getByRole("button", { name: "Sign out" }).click();
+}

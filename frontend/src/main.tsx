@@ -14,6 +14,7 @@ import { BrowserRouter } from "react-router";
 import { Toaster } from "sonner";
 import { App } from "./App";
 import { SignInGate } from "./auth/SignInGate";
+import { followDevice } from "./components/theme";
 
 /** Sonner's own names for the colors of a save confirmation. */
 const toastColors = {
@@ -21,6 +22,8 @@ const toastColors = {
   "--normal-text": "var(--toast-ink)",
   "--normal-border": "var(--toast-border)",
 } as CSSProperties;
+
+followDevice();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

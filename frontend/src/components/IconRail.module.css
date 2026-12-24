@@ -45,11 +45,6 @@
   font-weight: 600;
 }
 
-/* Pinned to the bottom of the rail. */
-.toggle {
-  margin-top: auto;
-}
-
 .item:hover {
   background: var(--hover);
   text-decoration: none;

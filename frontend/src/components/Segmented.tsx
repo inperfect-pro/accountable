@@ -1,14 +1,14 @@
 import styles from "./Segmented.module.css";
 
-type Props = {
+type Props<Value extends string> = {
   label: string;
-  options: { value: string; label: string }[];
-  value: string;
-  onChange: (value: string) => void;
+  options: { value: Value; label: string }[];
+  value: Value;
+  onChange: (value: Value) => void;
 };
 
 /** A small row of buttons where one is chosen. */
-export function Segmented({ label, options, value, onChange }: Props) {
+export function Segmented<Value extends string>({ label, options, value, onChange }: Props<Value>) {
   return (
     <div className={styles.segmented} role="group" aria-label={label}>
       {options.map((option) => (

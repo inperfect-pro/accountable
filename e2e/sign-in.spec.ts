@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, resetData, SIGNED_OUT, TEAMMATES, test } from "./fixtures";
-import { row, signIn } from "./helpers";
+import { row, signIn, signOut } from "./helpers";
 import { OWN_APP, OWN_DATABASE_URL, start, stop } from "./server";
 
 const { maya } = TEAMMATES;
@@ -84,14 +84,12 @@ test("signing out in one tab signs out the others", async ({ page, context }) =>
   await other.goto("/deals");
   await expect(other.getByRole("heading", { level: 1, name: "Deals" })).toBeVisible();
 
-  // There is no button for it yet, so call the code behind it.
-  await other.evaluate(async () => {
-    const module = "/src/auth/session.ts";
-    await (await import(/* @vite-ignore */ module)).signOut();
-  });
+  await signOut(other);
 
   await expect(signInScreen(other)).toBeVisible();
+  await expect(other.getByRole("alert")).toHaveCount(0);
   await expect(signInScreen(page)).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveText("You've been signed out. Sign in again.");
 });
 
 test.describe("with an app of its own", () => {

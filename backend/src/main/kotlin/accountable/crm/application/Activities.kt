@@ -139,8 +139,8 @@ class Activities(
         fields: ActivityFields,
         problems: Problems,
     ): RecordLink? {
-        problems.checkLink("contact_id", "contact", fields.contactId, contacts::exists)
-        problems.checkLink("deal_id", "deal", fields.dealId, deals::exists)
+        problems.checkLink("contact_id", "contact", fields.contactId, contacts::keep)
+        problems.checkLink("deal_id", "deal", fields.dealId, deals::keep)
         if (fields.contactId == Field.Refused || fields.dealId == Field.Refused) return null
         val links =
             listOfNotNull(

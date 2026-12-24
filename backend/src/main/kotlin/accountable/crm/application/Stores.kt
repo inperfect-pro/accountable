@@ -13,6 +13,7 @@ import java.time.LocalDate
 
 // What the use cases need from the database. Saving takes the record's own fields and leaves out those
 // that are looked up when it is read. An insert returns the new id, and a delete says if there was one.
+// Keeping a record says if there is one, and until the transaction ends nobody can delete it.
 
 enum class OrganizationSort { NAME, INDUSTRY, WEBSITE, CONTACT_COUNT, OPEN_DEAL_COUNT, OPEN_VALUE_CENTS }
 
@@ -22,6 +23,8 @@ interface OrganizationStore {
     fun find(id: Long): Organization?
 
     fun exists(id: Long): Boolean
+
+    fun keep(id: Long): Boolean
 
     fun insert(organization: Organization): Long
 
@@ -47,6 +50,8 @@ interface ContactStore {
     fun find(id: Long): Contact?
 
     fun exists(id: Long): Boolean
+
+    fun keep(id: Long): Boolean
 
     fun insert(contact: Contact): Long
 
@@ -91,6 +96,8 @@ interface DealStore {
     fun find(id: Long): Deal?
 
     fun exists(id: Long): Boolean
+
+    fun keep(id: Long): Boolean
 
     fun insert(deal: Deal): Long
 

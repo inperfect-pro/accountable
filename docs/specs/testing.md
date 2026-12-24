@@ -30,6 +30,7 @@ What the tests cover:
   - every `/api` route refusing a missing, expired, forged, anonymous or foreign token
   - who added and who last changed a record, on every way to save one, and a request that tries to set them
   - refusing an edit, a stage move and a delete made from an older version, or without one, and two saves at the same moment
+  - refusing a link to a record that a teammate is deleting at that moment
   - migrations on a new database, and run twice
   - row-level security on every table, so a table added without it fails
   - refusing missing settings, and refusing to seed a database that isn't on this computer
@@ -40,7 +41,7 @@ What the tests cover:
   - form validation
   - pipeline totals updating when a card moves
   - the theme choice, saving it, and following the device
-  - signing in and out, and a session that ends
+  - signing in and out, a session that ends, and one that can't be renewed for want of a connection
   - a refused save keeping what was typed, and loading the latest version
 - **End to end (Playwright Test, installed Chrome):**
   - every section and action in this spec, from a fresh start on the sample data

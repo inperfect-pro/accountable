@@ -5,6 +5,7 @@ import accountable.crm.application.OrganizationStore
 import accountable.crm.domain.Organization
 import accountable.crm.domain.Stage
 import accountable.shared.adapter.outbound.persistence.has
+import accountable.shared.adapter.outbound.persistence.keep
 import accountable.shared.adapter.outbound.persistence.page
 import accountable.shared.application.Listing
 import org.jetbrains.exposed.v1.core.Expression
@@ -68,6 +69,8 @@ class SqlOrganizationStore : OrganizationStore {
     override fun find(id: Long) = query().where { Organizations.id eq id }.singleOrNull()?.let(::read)
 
     override fun exists(id: Long) = Organizations.has(id)
+
+    override fun keep(id: Long) = Organizations.keep(id)
 
     override fun insert(organization: Organization) =
         Organizations.insertReturning(listOf(Organizations.id)) { it.write(organization) }.single()[Organizations.id]

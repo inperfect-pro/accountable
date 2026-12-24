@@ -6,6 +6,7 @@ import accountable.crm.application.DealStore
 import accountable.crm.domain.Deal
 import accountable.crm.domain.Stage
 import accountable.shared.adapter.outbound.persistence.has
+import accountable.shared.adapter.outbound.persistence.keep
 import accountable.shared.adapter.outbound.persistence.page
 import accountable.shared.application.Listing
 import org.jetbrains.exposed.v1.core.CustomFunction
@@ -104,6 +105,8 @@ class SqlDealStore : DealStore {
     override fun find(id: Long) = query().where { Deals.id eq id }.singleOrNull()?.let(::read)
 
     override fun exists(id: Long) = Deals.has(id)
+
+    override fun keep(id: Long) = Deals.keep(id)
 
     override fun insert(deal: Deal) = Deals.insertReturning(listOf(Deals.id)) { it.write(deal) }.single()[Deals.id]
 

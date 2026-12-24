@@ -6,6 +6,7 @@ import accountable.crm.application.ContactStore
 import accountable.crm.domain.Contact
 import accountable.crm.domain.ContactStatus
 import accountable.shared.adapter.outbound.persistence.has
+import accountable.shared.adapter.outbound.persistence.keep
 import accountable.shared.adapter.outbound.persistence.page
 import accountable.shared.application.Listing
 import accountable.shared.application.Page
@@ -69,6 +70,8 @@ class SqlContactStore : ContactStore {
     override fun find(id: Long) = query().where { Contacts.id eq id }.singleOrNull()?.let(::read)
 
     override fun exists(id: Long) = Contacts.has(id)
+
+    override fun keep(id: Long) = Contacts.keep(id)
 
     override fun insert(contact: Contact) =
         Contacts.insertReturning(listOf(Contacts.id)) { it.write(contact) }.single()[Contacts.id]

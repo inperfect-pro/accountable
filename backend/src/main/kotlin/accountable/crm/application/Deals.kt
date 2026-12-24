@@ -173,7 +173,7 @@ class Deals(
         problems.checkRule("name", fields.name, ::blankProblem)
         problems.checkRule("value_cents", fields.valueCents, ::valueProblem)
         problems.checkRule("probability", fields.probability, ::probabilityProblem)
-        problems.checkLink("organization_id", "organization", fields.organizationId, organizations::exists)
-        problems.checkLink("contact_id", "contact", fields.contactId, contacts::exists)
+        problems.checkLink("organization_id", "organization", fields.organizationId, organizations::keep)
+        problems.checkLink("contact_id", "contact", fields.contactId, contacts::keep)
     }
 }

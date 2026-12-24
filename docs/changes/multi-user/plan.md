@@ -142,6 +142,7 @@ Each step ends with `npm run check:quick`, and each phase with `npm run check` a
 - `MigrationsTest`: a new database, a second run, a failing migration that leaves nothing behind, and the same columns in the code and the database. Row-level security is on for every table, and the `anon` and `authenticated` roles can neither read nor write.
 - `AuthorsTest`: every way to save sets who added and who changed, a request can't set either, and unlinking or renumbering changes neither.
 - `VersionsTest`: an old or missing version is refused for edits, marking done, deleting and stage moves. Of two saves at the same moment, one wins. Unlinking raises the version, and a move within a column doesn't.
+- `DeletesTest`: linking to a record while a teammate deletes it is refused as gone, for every kind of link.
 - `ClearSamplesTest`: untouched samples go. Those that a person changed, or that a kept record belongs to, stay with their activities. Any answer but "yes" changes nothing.
 - `SearchTest`: part of a name in any case, "łukasz" and "Łukasz", `%` and `_`, names that start with the text first, 5 of each with the full count, and an empty search.
 - `AppTest`: page addresses get the app, unknown `/api` addresses don't, host names, and the security headers.
@@ -149,7 +150,7 @@ Each step ends with `npm run check:quick`, and each phase with `npm run check` a
 
 **Unit tests, frontend**
 
-- `session`, `SignInGate`, `SignInPage`: empty fields, a wrong password, no connection, the asked-for page after signing in, a session that ends, signing out in every tab, and the loaded records forgotten.
+- `session`, `SignInGate`, `SignInPage`: empty fields, a wrong password, no connection (also when a stored session has to be renewed), the asked-for page after signing in, a session that ends, signing out in every tab, and the loaded records forgotten.
 - `client`: the token goes with each request, and never to another address.
 - `Form` and the four record forms: a refused save keeps what was typed, "Load the latest version" replaces it, and the version stays the one the form opened with.
 - `AddedBy`, `Timeline`, `RecentActivity`, `FollowUps`: who added it. `pipeline/api`: two quick moves of one card.

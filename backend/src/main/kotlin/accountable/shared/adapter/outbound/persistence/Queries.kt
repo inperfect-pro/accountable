@@ -12,6 +12,7 @@ import org.jetbrains.exposed.v1.core.compoundOr
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.like
 import org.jetbrains.exposed.v1.core.lowerCase
+import org.jetbrains.exposed.v1.core.vendors.ForUpdateOption
 import org.jetbrains.exposed.v1.jdbc.Query
 import org.jetbrains.exposed.v1.jdbc.andWhere
 import org.jetbrains.exposed.v1.jdbc.select
@@ -48,4 +49,9 @@ fun <S, T> Query.page(
     return Page(items, total, listing.page, listing.pageSize)
 }
 
-fun RecordTable.has(id: Long): Boolean = !select(this.id).where { this@has.id eq id }.empty()
+private fun RecordTable.row(id: Long) = select(this.id).where { this@row.id eq id }
+
+fun RecordTable.has(id: Long): Boolean = !row(id).empty()
+
+/** Waits for a delete that is being saved, and holds off any other. Edits can go on. */
+fun RecordTable.keep(id: Long): Boolean = row(id).forUpdate(ForUpdateOption.PostgreSQL.ForKeyShare()).any()

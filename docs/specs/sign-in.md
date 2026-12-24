@@ -21,7 +21,7 @@ Who can use Accountable, how they sign in and out, and how they are shown. The m
 - People stay signed in on that browser, after a refresh and after closing it, until they sign out.
 - A token that has run out, such as after the computer slept, is renewed and the request sent again, without the person noticing. It is never sent again if someone else has signed in meanwhile.
 - If a session ends some other way, the sign-in screen says "You've been signed out. Sign in again." Signing in goes back to the same page.
-- If the app can't be reached when a page opens, the page says "Can't reach the sign-in service. Check your connection and try again." with a "Try again" button.
+- If the app can't be reached when a page opens, the page says "Can't reach the sign-in service. Check your connection and try again." with a "Try again" button. It says the same when the person's token has run out and Supabase can't be reached to renew it, after trying for up to half a minute. They are still signed in: the page they asked for opens after "Try again", or by itself within a minute or two, once Supabase can be reached.
 
 ## Signing out
 

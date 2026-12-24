@@ -36,22 +36,33 @@ function changed(event: AuthChangeEvent, value: Session | null) {
   publish({ ready: true, account, samples: state.samples, ended: !account && (lost || state.ended) });
 }
 
+function unreachable() {
+  starting = undefined;
+  publish({ offline: true, samples: state.samples });
+}
+
 async function start() {
   try {
     const response = await fetch("/config.json", { redirect: "error" });
     if (!response.ok) throw new Error(offline);
     const config: Config = await response.json();
     if ("teammates" in config) state = { samples: config };
+    const storageKey = "key" in config ? "accountable-session" : "accountable-local";
+    // A new one tries again at once. The old one would wait a minute after a failure.
+    await client?.dispose();
     client = new GoTrueClient({
       url: ("url" in config ? config.url : location.origin) + "/auth/v1",
       headers: "key" in config ? { apikey: config.key } : {},
-      storageKey: "key" in config ? "accountable-session" : "accountable-local",
+      storageKey,
       detectSessionInUrl: false,
     });
-    client.onAuthStateChange(changed);
+    client.onAuthStateChange((event, value) => {
+      // A session that is over is removed. One that is still stored only couldn't be renewed, for want of a connection.
+      if (event === "INITIAL_SESSION" && !value && localStorage.getItem(storageKey)) unreachable();
+      else changed(event, value);
+    });
   } catch {
-    starting = undefined;
-    publish({ offline: true });
+    unreachable();
   }
 }
 

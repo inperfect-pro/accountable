@@ -113,6 +113,6 @@ class Contacts(
     ) {
         problems.checkRule("name", fields.name, ::blankProblem)
         problems.checkRule("email", fields.email, ::emailProblem)
-        problems.checkLink("organization_id", "organization", fields.organizationId, organizations::exists)
+        problems.checkLink("organization_id", "organization", fields.organizationId, organizations::keep)
     }
 }

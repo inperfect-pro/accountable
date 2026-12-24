@@ -23,15 +23,15 @@ internal fun <T : Any> Problems.checkRule(
     given.or(null)?.let(rule)?.let { add(field, it) }
 }
 
-/** Lists a link to a record that is gone. */
+/** Lists a link to a record that is gone. One that is there is kept until the link to it is saved. */
 internal fun Problems.checkLink(
     field: String,
     kind: String,
     id: Field<Long?>,
-    exists: (Long) -> Boolean,
+    keep: (Long) -> Boolean,
 ) {
     val given = id.or(null)
-    if (given != null && !exists(given)) add(field, "That $kind no longer exists.")
+    if (given != null && !keep(given)) add(field, "That $kind no longer exists.")
 }
 
 /** The record a request is about. When it is gone, problems with the request itself come first. */

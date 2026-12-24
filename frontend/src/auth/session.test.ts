@@ -118,6 +118,48 @@ test("a stored session that can't be renewed any more ends, and says so", async 
   await vi.waitFor(() => expect(tab.session()).toMatchObject({ ready: true, account: undefined, ended: true }));
 });
 
+/** A tab that opens with a session that ran out, while the sign-in service can't be reached. */
+async function offlineTab() {
+  const old = { ...granted("token-old"), expires_at: Math.floor(Date.now() / 1000) - 60 };
+  localStorage.setItem("accountable-local", JSON.stringify(old));
+  stubServer({
+    ...signInRoutes,
+    "POST /auth/v1/token": () => {
+      throw new TypeError("Failed to fetch");
+    },
+  });
+  vi.useFakeTimers();
+  const tab = await openTab();
+  const states: ReturnType<typeof tab.session>[] = [];
+  tab.subscribe(() => states.push(tab.session()));
+  await tab.connect();
+  // The sign-in library tries again for half a minute first.
+  await vi.advanceTimersByTimeAsync(40_000);
+  return { tab, states };
+}
+
+test("when a stored session can't be renewed for want of a connection, it says so and can try again", async () => {
+  const { tab, states } = await offlineTab();
+  expect(states).toEqual([{ offline: true, samples }]);
+
+  stubServer(signInRoutes);
+  await tab.connect();
+  await vi.advanceTimersByTimeAsync(1_000);
+
+  expect(tab.session()).toMatchObject({ ready: true, account: { email: MAYA, token: "token-1" }, samples });
+  expect(tab.session().offline).toBeUndefined();
+});
+
+test("a stored session comes back by itself once the sign-in service can be reached", async () => {
+  const { tab } = await offlineTab();
+  stubServer(signInRoutes);
+
+  await vi.advanceTimersByTimeAsync(120_000);
+
+  expect(tab.session()).toMatchObject({ ready: true, account: { email: MAYA }, samples });
+  expect(tab.session().offline).toBeUndefined();
+});
+
 test("a request with a token that ran out renews it and goes again, once for several requests", async () => {
   let token = "token-1";
   const { tab, calls } = await signedInTab({

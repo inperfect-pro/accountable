@@ -35,7 +35,7 @@ test("a new activity is posted with its contact or deal", async () => {
 
 test("an edited activity sends only its own details: it stays with its contact or deal", async () => {
   const calls = stubServer({ "PATCH /activities/20": { id: 20 } });
-  const { result } = renderHook(() => useSaveActivity(20), { wrapper });
+  const { result } = renderHook(() => useSaveActivity(20, 3), { wrapper });
 
   await result.current.mutateAsync(data);
 
@@ -45,6 +45,7 @@ test("an edited activity sends only its own details: it stays with its contact o
     description: "Talked through the terms",
     happened_at: "2026-06-15T09:30:00.000Z",
     follow_up_date: "2026-06-22",
+    version: 3,
   });
 });
 

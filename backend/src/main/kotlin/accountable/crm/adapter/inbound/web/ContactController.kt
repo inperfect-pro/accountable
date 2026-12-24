@@ -5,8 +5,10 @@ import accountable.crm.application.ContactFilter
 import accountable.crm.application.ContactSort
 import accountable.crm.application.Contacts
 import accountable.shared.adapter.inbound.web.Input
+import accountable.shared.adapter.inbound.web.SignedIn
 import accountable.shared.adapter.inbound.web.anyId
 import accountable.shared.application.or
+import accountable.shared.domain.Person
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
@@ -48,10 +50,11 @@ class ContactController(
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun create(
+        @SignedIn person: Person,
         @RequestBody body: JsonNode,
     ): ContactResponse {
         val input = Input.ofBody(body)
-        return ContactResponse(contacts.create(input.contactFields(), input.problems))
+        return ContactResponse(contacts.create(person, input.contactFields(), input.problems))
     }
 
     @GetMapping("/{id}")
@@ -61,20 +64,28 @@ class ContactController(
 
     @PatchMapping("/{id}")
     fun update(
+        @SignedIn person: Person,
         @PathVariable id: String,
         @RequestBody body: JsonNode,
     ): ContactResponse {
         val input = Input.ofBody(body)
         val contactId = input.pathId(ID, id)
         val fields = input.contactFields()
-        return ContactResponse(contacts.update(contactId, fields, input.problems))
+        return ContactResponse(contacts.update(person, input.version(), contactId, fields, input.problems))
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun delete(
         @PathVariable id: String,
-    ) = contacts.delete(Input.onlyId(ID, id))
+        @RequestParam parameters: Map<String, String>,
+    ) {
+        val input = Input.ofQuery(parameters)
+        val recordId = input.pathId(ID, id)
+        val version = input.version()
+        input.problems.throwIfAny()
+        contacts.delete(recordId, version)
+    }
 
     @GetMapping("/{id}/delete-impact")
     fun deleteImpact(

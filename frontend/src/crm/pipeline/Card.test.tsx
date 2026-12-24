@@ -3,10 +3,12 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import { addDays, today } from "../../lib/dates";
+import { revision } from "../../test/records";
 import type { Card as Deal } from "./board";
 import { Card } from "./Card";
 
 const renewal: Deal = {
+  ...revision,
   id: 4,
   name: "Atlas renewal",
   organization_id: 1,

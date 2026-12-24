@@ -13,6 +13,9 @@ internal fun UpdateBuilder<*>.write(organization: Organization) {
     this[Organizations.website] = organization.website
     this[Organizations.industry] = organization.industry
     this[Organizations.notes] = organization.notes
+    this[Organizations.createdBy] = organization.revision.createdBy.id
+    this[Organizations.updatedBy] = organization.revision.updatedBy.id
+    this[Organizations.version] = organization.revision.version
     this[Organizations.createdAt] = organization.createdAt
     this[Organizations.updatedAt] = organization.updatedAt
 }
@@ -24,11 +27,14 @@ internal fun UpdateBuilder<*>.write(contact: Contact) {
     this[Contacts.jobTitle] = contact.jobTitle
     this[Contacts.organizationId] = contact.organizationId
     this[Contacts.status] = contact.status
+    this[Contacts.createdBy] = contact.revision.createdBy.id
+    this[Contacts.updatedBy] = contact.revision.updatedBy.id
+    this[Contacts.version] = contact.revision.version
     this[Contacts.createdAt] = contact.createdAt
     this[Contacts.updatedAt] = contact.updatedAt
 }
 
-internal fun UpdateBuilder<*>.write(deal: Deal) {
+internal fun UpdateBuilder<*>.write(deal: Deal, moved: Boolean = true) {
     this[Deals.name] = deal.name
     this[Deals.organizationId] = deal.organizationId
     this[Deals.contactId] = deal.contactId
@@ -36,7 +42,10 @@ internal fun UpdateBuilder<*>.write(deal: Deal) {
     this[Deals.valueCents] = deal.valueCents
     this[Deals.probability] = deal.probability
     this[Deals.closeDate] = deal.closeDate
-    this[Deals.position] = deal.position
+    if (moved) this[Deals.position] = deal.position
+    this[Deals.createdBy] = deal.revision.createdBy.id
+    this[Deals.updatedBy] = deal.revision.updatedBy.id
+    this[Deals.version] = deal.revision.version
     this[Deals.createdAt] = deal.createdAt
     this[Deals.updatedAt] = deal.updatedAt
 }
@@ -51,6 +60,9 @@ internal fun UpdateBuilder<*>.write(activity: Activity) {
     this[Activities.done] = activity.done
     this[Activities.fromStage] = activity.fromStage
     this[Activities.toStage] = activity.toStage
+    this[Activities.createdBy] = activity.revision.createdBy.id
+    this[Activities.updatedBy] = activity.revision.updatedBy.id
+    this[Activities.version] = activity.revision.version
     this[Activities.createdAt] = activity.createdAt
     this[Activities.updatedAt] = activity.updatedAt
 }

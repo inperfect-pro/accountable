@@ -24,9 +24,12 @@ dependencies {
     developmentOnly(platform(SpringBootPlugin.BOM_COORDINATES))
 
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
     implementation("org.jetbrains.exposed:exposed-spring-boot4-starter:$exposedVersion")
     implementation("org.jetbrains.exposed:exposed-java-time:$exposedVersion")
-    implementation("org.xerial:sqlite-jdbc")
+    implementation("org.postgresql:postgresql")
+    implementation("org.springframework.boot:spring-boot-starter-flyway")
+    implementation("org.flywaydb:flyway-database-postgresql")
     developmentOnly("org.springframework.boot:spring-boot-devtools")
 
     testImplementation(kotlin("test"))
@@ -34,28 +37,16 @@ dependencies {
     testImplementation("com.tngtech.archunit:archunit-junit6:1.5.1")
 }
 
-val repoRoot = layout.projectDirectory.dir("..").asFile
-
-// SQLite's driver loads a native library, which Java asks to allow.
-val nativeAccess = "ALL-UNNAMED"
-
-tasks.bootRun {
-    // The database's default place is relative to the repo root, where the npm commands run.
-    workingDir = repoRoot
-    jvmArgs("--enable-native-access=$nativeAccess")
-}
+tasks.bootRun { args("--spring.profiles.active=local") }
 
 tasks.bootJar {
     archiveFileName = "accountable.jar"
-    manifest { attributes("Enable-Native-Access" to nativeAccess) }
+    from("../frontend/dist") { into("BOOT-INF/classes/static") }
 }
 
 tasks.jar { enabled = false }
 
-tasks.test {
-    useJUnitPlatform()
-    jvmArgs("--enable-native-access=$nativeAccess")
-}
+tasks.test { useJUnitPlatform() }
 
 tasks.jacocoTestCoverageVerification {
     dependsOn(tasks.test)

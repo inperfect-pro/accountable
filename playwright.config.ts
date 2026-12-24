@@ -22,10 +22,11 @@ export default defineConfig({
   webServer: [
     {
       name: "api",
-      // Servers start before any global setup, so the sample data is loaded here.
-      command: `npm run seed && java -jar backend/build/libs/accountable.jar --server.port=${API_PORT}`,
-      url: `http://127.0.0.1:${API_PORT}/api/health`,
-      env: { DATABASE_URL: E2E_DATABASE_URL },
+      // Servers start before any global setup, so the sample data is loaded here. The frontend is built
+      // first, to be in the jar for `built-app.spec.ts`: the jar can't change while it runs.
+      command: `npm run build --workspace frontend && npm run seed && java -jar backend/build/libs/accountable.jar --server.port=${API_PORT}`,
+      url: `http://127.0.0.1:${API_PORT}/health`,
+      env: { SPRING_PROFILES_ACTIVE: "local", DATABASE_URL: E2E_DATABASE_URL },
       reuseExistingServer: false,
       // Long enough to build the backend the first time.
       timeout: 180_000,

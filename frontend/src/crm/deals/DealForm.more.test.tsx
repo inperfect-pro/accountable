@@ -2,6 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { toISODate } from "../../lib/dates";
 import { failure, page, renderApp, stubServer } from "../../test/app";
+import { revision } from "../../test/records";
 import type { Deal } from "./api";
 import { DealForm } from "./DealForm";
 
@@ -10,6 +11,7 @@ afterEach(() => {
 });
 
 const renewal: Deal = {
+  ...revision,
   id: 4,
   name: "Renewal",
   organization_id: 1,

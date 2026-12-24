@@ -23,6 +23,9 @@ class ActivitiesTest : ApiTest() {
             json(
                 mapOf(
                     "id" to onContact.id,
+                    "created_by" to person.email,
+                    "updated_by" to person.email,
+                    "version" to 1,
                     "type" to type,
                     "contact_id" to contact.id,
                     "deal_id" to null,

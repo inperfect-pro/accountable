@@ -1,6 +1,7 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import { AddedBy } from "../../components/AddedBy";
 import { EmptyState } from "../../components/EmptyState";
 import { PageHeader } from "../../components/PageHeader";
 import { Details, Panel, PanelPages, RecordColumns, RecordMissing, usePanelPage } from "../../components/RecordPage";
@@ -52,6 +53,7 @@ export function OrganizationPage() {
                   ["Notes", organization.notes],
                 ]}
               />
+              <AddedBy email={organization.created_by} date={organization.created_at} />
             </Panel>
             <Panel title="Contacts">
               {contacts.data?.total === 0 && <EmptyState message="No contacts yet." />}

@@ -27,7 +27,7 @@ interface OrganizationStore {
 
     fun update(organization: Organization)
 
-    fun delete(id: Long): Boolean
+    fun delete(id: Long, version: Long)
 }
 
 enum class ContactSort { NAME, ORGANIZATION_NAME, JOB_TITLE, EMAIL, PHONE, STATUS }
@@ -52,7 +52,7 @@ interface ContactStore {
 
     fun update(contact: Contact)
 
-    fun delete(id: Long): Boolean
+    fun delete(id: Long, version: Long)
 }
 
 enum class DealSort {
@@ -94,9 +94,13 @@ interface DealStore {
 
     fun insert(deal: Deal): Long
 
-    fun update(deal: Deal)
+    fun update(deal: Deal, moved: Boolean = false)
 
-    fun delete(id: Long): Boolean
+    fun lockBoard()
+
+    fun reorder(deal: Deal)
+
+    fun delete(id: Long, version: Long)
 
     /** The position of the top card of a column, or null when the column is empty. */
     fun highestCard(stage: Stage): Double?
@@ -117,7 +121,7 @@ interface ActivityStore {
 
     fun update(activity: Activity)
 
-    fun delete(id: Long): Boolean
+    fun delete(id: Long, version: Long)
 
     fun countOfContact(contactId: Long): Long
 

@@ -1,8 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, type Page, type Params } from "../../api/client";
+import { type Revision, api, type Page, type Params } from "../../api/client";
 import type { OrganizationData } from "./schema";
 
-export type Organization = {
+export type Organization = Revision & {
   id: number;
   name: string;
   website: string | null;
@@ -33,17 +33,19 @@ export const useOrganizationImpact = (id: number) =>
     queryFn: () => api.get<OrganizationImpact>(`/organizations/${id}/delete-impact`),
   });
 
-export const useSaveOrganization = (id?: number) =>
+export const useSaveOrganization = (id?: number, version?: number) =>
   useMutation({
     mutationFn: (data: OrganizationData) =>
-      id ? api.patch<Organization>(`/organizations/${id}`, data) : api.post<Organization>("/organizations", data),
+      id
+        ? api.patch<Organization>(`/organizations/${id}`, { ...data, version })
+        : api.post<Organization>("/organizations", data),
   });
 
-export function useDeleteOrganization(id: number, onDeleted: () => void) {
+export function useDeleteOrganization(id: number, version: number, onDeleted: () => void) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async () => {
-      await api.delete(`/organizations/${id}`);
+      await api.delete(`/organizations/${id}`, version);
       // Nothing about this record is left to fetch again.
       await client.cancelQueries({ queryKey: ["organizations", id] });
     },

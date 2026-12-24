@@ -1,11 +1,13 @@
 import { expect, test } from "vitest";
 import type { Stage } from "../deals/stages";
+import { revision } from "../../test/records";
 import { type Board, type Card, moveCard, undoMove } from "./board";
 
 let id = 100;
 function card(name: string, stage: Stage): Card {
   id += 1;
   return {
+    ...revision,
     id,
     name,
     stage,

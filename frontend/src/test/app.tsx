@@ -7,7 +7,7 @@ import { Toaster } from "sonner";
 import { vi } from "vitest";
 import { makeQueryClient } from "../queryClient";
 
-export type Call = { method: string; path: string; search: URLSearchParams; body: unknown };
+export type Call = { method: string; path: string; search: URLSearchParams; body: unknown; token: string | null };
 
 /** Answers one request: the body to send back, or a Response for anything unusual (an error, a 204). */
 export type Handler = (call: Call) => unknown;
@@ -23,12 +23,13 @@ export function stubServer(routes: Record<string, Handler | object>): Call[] {
     const method = options?.method ?? "GET";
     const path = url.pathname.replace(/^\/api/, "");
     const body = typeof options?.body === "string" ? JSON.parse(options.body) : undefined;
-    const call = { method, path, search: url.searchParams, body };
+    const token = new Headers(options?.headers).get("Authorization")?.replace("Bearer ", "") ?? null;
+    const call = { method, path, search: url.searchParams, body, token };
     calls.push(call);
     const route = routes[`${method} ${path}`];
     if (route === undefined)
       return new Response(JSON.stringify({ errors: { form: `No stub for ${method} ${path}` } }), { status: 404 });
-    const result = typeof route === "function" ? (route as Handler)(call) : route;
+    const result = await (typeof route === "function" ? (route as Handler)(call) : route);
     if (result instanceof Response) return result;
     if (result === undefined) return new Response(null, { status: 204 });
     return new Response(JSON.stringify(result), { status: method === "POST" ? 201 : 200 });

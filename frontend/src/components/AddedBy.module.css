@@ -1,0 +1,13 @@
+.record,
+.entry {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+.record {
+  margin-top: var(--space-4);
+}

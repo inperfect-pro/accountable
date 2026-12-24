@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { failure, stubServer } from "../test/app";
-import { api, ApiError } from "./client";
+import { signedInTab } from "../test/signIn";
+import { actionError, api, ApiError } from "./client";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -39,15 +40,15 @@ test("post and patch send JSON, and delete sends no body", async () => {
 
   await expect(api.post("/deals", { name: "Renewal" })).resolves.toEqual({ id: 3 });
   await expect(api.patch("/deals/3", { stage: "won" })).resolves.toEqual({ id: 3 });
-  await expect(api.delete("/deals/3")).resolves.toBeUndefined();
+  await expect(api.delete("/deals/3", 2)).resolves.toBeUndefined();
 
   expect(requests.map(({ url, options }) => [options?.method, url, options?.body])).toEqual([
     ["POST", "/api/deals", '{"name":"Renewal"}'],
     ["PATCH", "/api/deals/3", '{"stage":"won"}'],
-    ["DELETE", "/api/deals/3", undefined],
+    ["DELETE", "/api/deals/3?version=2", undefined],
   ]);
   expect(requests[0].options?.headers).toEqual({ "Content-Type": "application/json" });
-  expect(requests[2].options?.headers).toBeUndefined();
+  expect(requests[2].options?.headers).toEqual({});
 });
 
 test("a server that can't be reached says so", async () => {
@@ -102,4 +103,33 @@ test("a failure whose body names no errors still says something went wrong", asy
   const error = await api.get("/deals").catch((caught: unknown) => caught);
 
   expect(error).toMatchObject({ status: 500, message: "Something went wrong. Try again.", errors: {} });
+});
+
+test("the token goes with every request, to this server only", async () => {
+  const { tab } = await signedInTab();
+  const requests: { url: string; options?: RequestInit }[] = [];
+  vi.stubGlobal("fetch", async (url: string, options?: RequestInit) => {
+    requests.push({ url, options });
+    return new Response("{}");
+  });
+
+  await tab.api.get("/deals");
+  await tab.api.post("/deals", {});
+  await tab.api.patch("/deals/3", {});
+  await tab.api.delete("/deals/3", 1);
+
+  for (const { url, options } of requests) {
+    expect(url).toMatch(/^\/api\//);
+    expect(new Headers(options?.headers).get("Authorization")).toBe("Bearer token-1");
+    // Never sent on to wherever the server might point.
+    expect(options?.redirect).toBe("error");
+  }
+  expect(requests).toHaveLength(4);
+});
+
+test("an action refused because the record changed asks for a refresh, and any other failure says why", () => {
+  expect(actionError(new ApiError(409, { form: "Load the latest version." }))).toBe(
+    "This record has changed. Refresh the page and try again.",
+  );
+  expect(actionError(new ApiError(404, { form: "This deal no longer exists." }))).toBe("This deal no longer exists.");
 });

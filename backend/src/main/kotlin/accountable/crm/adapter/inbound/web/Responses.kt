@@ -29,6 +29,9 @@ class OrganizationResponse(
     organization: Organization,
 ) {
     val id = organization.id
+    val createdBy = organization.revision.createdBy.email
+    val updatedBy = organization.revision.updatedBy.email
+    val version = organization.revision.version
     val name = organization.name
     val website = organization.website
     val industry = organization.industry
@@ -44,6 +47,9 @@ class ContactResponse(
     contact: Contact,
 ) {
     val id = contact.id
+    val createdBy = contact.revision.createdBy.email
+    val updatedBy = contact.revision.updatedBy.email
+    val version = contact.revision.version
     val name = contact.name
     val email = contact.email
     val phone = contact.phone
@@ -59,6 +65,9 @@ class DealResponse(
     deal: Deal,
 ) {
     val id = deal.id
+    val createdBy = deal.revision.createdBy.email
+    val updatedBy = deal.revision.updatedBy.email
+    val version = deal.revision.version
     val name = deal.name
     val organizationId = deal.organizationId
     val organizationName = deal.organizationName
@@ -102,6 +111,9 @@ class ActivityResponse(
     activity: Activity,
 ) {
     val id = activity.id
+    val createdBy = activity.revision.createdBy.email
+    val updatedBy = activity.revision.updatedBy.email
+    val version = activity.revision.version
     val type = activity.type.key
     val contactId = activity.contactId
     val dealId = activity.dealId

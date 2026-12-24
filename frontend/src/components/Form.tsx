@@ -1,7 +1,12 @@
-import { type ChangeEvent, type InputHTMLAttributes, type ReactNode, useId } from "react";
+import { type ChangeEvent, type InputHTMLAttributes, type ReactNode, useId, useState } from "react";
 import type { FieldValues, Path, UseFormReturn, UseFormSetError } from "react-hook-form";
 import { ApiError } from "../api/client";
 import styles from "./Form.module.css";
+
+/** The type of the form's own error when the record has changed since the form was opened. */
+const CONFLICT = "conflict";
+
+const messageOf = (error: unknown) => (error instanceof Error ? error.message : "Something went wrong.");
 
 type FieldProps = {
   label: string;
@@ -95,21 +100,51 @@ export function FormRow({ children }: { children: ReactNode }) {
   return <div className={styles.row}>{children}</div>;
 }
 
-type ActionsProps = { error?: string; saving: boolean; onCancel: () => void };
+type ActionsProps<Values extends FieldValues, Output> = {
+  form: UseFormReturn<Values, unknown, Output>;
+  onCancel: () => void;
+  /** Replaces what is in the form with the record as it is now, once someone else has changed it. */
+  loadLatest?: () => Promise<void>;
+};
 
-export function FormActions({ error, saving, onCancel }: ActionsProps) {
+/** Why saving failed, if it did, above Cancel and Save. */
+export function FormActions<Values extends FieldValues, Output>({
+  form,
+  onCancel,
+  loadLatest,
+}: ActionsProps<Values, Output>) {
+  const { errors, isSubmitting } = form.formState;
+  const [loading, setLoading] = useState(false);
+
+  async function load() {
+    setLoading(true);
+    try {
+      await loadLatest!();
+    } catch (error) {
+      form.setError("root", { type: CONFLICT, message: messageOf(error) });
+    }
+    setLoading(false);
+  }
+
   return (
     <>
-      {error && (
-        <p role="alert" className={styles.error}>
-          {error}
-        </p>
+      {errors.root && (
+        <div className={styles.saveError}>
+          <p role="alert" className={styles.error}>
+            {errors.root.message}
+          </p>
+          {loadLatest && errors.root.type === CONFLICT && (
+            <button type="button" className="btn btn-quiet" onClick={load} disabled={loading || isSubmitting}>
+              Load the latest version
+            </button>
+          )}
+        </div>
       )}
       <div className={styles.actions}>
         <button type="button" className="btn btn-quiet" onClick={onCancel}>
           Cancel
         </button>
-        <button type="submit" className="btn btn-primary" disabled={saving}>
+        <button type="submit" className="btn btn-primary" disabled={isSubmitting || loading}>
           Save
         </button>
       </div>
@@ -136,5 +171,9 @@ export function showServerErrors<Values extends FieldValues>(
       placed = true;
     }
   }
-  if (!placed) setError("root", { message: error instanceof Error ? error.message : "Something went wrong." });
+  if (!placed)
+    setError("root", {
+      type: error instanceof ApiError && error.status === 409 ? CONFLICT : "server",
+      message: messageOf(error),
+    });
 }

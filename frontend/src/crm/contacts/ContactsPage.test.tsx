@@ -1,12 +1,14 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { type Call, failure, page, renderApp, stubServer } from "../../test/app";
+import { revision } from "../../test/records";
 import type { Contact } from "./api";
 import { ContactsPage } from "./ContactsPage";
 
 const stamp = { created_at: "2026-11-02T09:30:00Z", updated_at: "2026-12-01T14:05:00Z" };
 
 const nora: Contact = {
+  ...revision,
   id: 7,
   name: "Nora Quinn",
   email: "nora@atlasdental.com",
@@ -18,6 +20,7 @@ const nora: Contact = {
   ...stamp,
 };
 const omar: Contact = {
+  ...revision,
   id: 8,
   name: "Omar Haddad",
   email: null,

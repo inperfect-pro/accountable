@@ -6,6 +6,7 @@ import accountable.crm.domain.POSITION_STEP
 import accountable.crm.domain.Stage
 import accountable.shared.application.TimeSource
 import accountable.shared.domain.Invalid
+import accountable.shared.domain.Person
 import accountable.shared.domain.WHOLE_FORM
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -36,16 +37,19 @@ class Pipeline(
     }
 
     fun move(
+        person: Person,
+        version: Long,
         id: Long,
         drop: Drop,
     ): Deal {
-        dealChanges.get(id)
+        deals.lockBoard()
+        dealChanges.get(id).revision.changed(person, version)
         var point = dropPoint(id, drop)
         if (point.isCrowded) {
             renumber(drop.stage, id)
             point = dropPoint(id, drop)
         }
-        return dealChanges.move(id, drop.stage, point.position)
+        return dealChanges.move(person, version, id, drop.stage, point.position)
     }
 
     private fun dropPoint(

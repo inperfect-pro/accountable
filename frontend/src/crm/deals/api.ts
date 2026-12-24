@@ -1,9 +1,9 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, type Page, type Params } from "../../api/client";
+import { type Revision, api, type Page, type Params } from "../../api/client";
 import type { DealData } from "./schema";
 import type { Stage } from "./stages";
 
-export type Deal = {
+export type Deal = Revision & {
   id: number;
   name: string;
   organization_id: number | null;
@@ -36,17 +36,17 @@ export const useDealImpact = (id: number) =>
     queryFn: () => api.get<DealImpact>(`/deals/${id}/delete-impact`),
   });
 
-export const useSaveDeal = (id?: number) =>
+export const useSaveDeal = (id?: number, version?: number) =>
   useMutation({
     mutationFn: (data: Partial<DealData>) =>
-      id ? api.patch<Deal>(`/deals/${id}`, data) : api.post<Deal>("/deals", data),
+      id ? api.patch<Deal>(`/deals/${id}`, { ...data, version }) : api.post<Deal>("/deals", data),
   });
 
-export function useDeleteDeal(id: number, onDeleted: () => void) {
+export function useDeleteDeal(id: number, version: number, onDeleted: () => void) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async () => {
-      await api.delete(`/deals/${id}`);
+      await api.delete(`/deals/${id}`, version);
       await client.cancelQueries({ queryKey: ["deals", id] });
     },
     onSuccess: () => {

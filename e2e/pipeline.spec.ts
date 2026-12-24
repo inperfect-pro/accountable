@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { expect, resetData, test } from "./fixtures";
+import { AS_MAYA, expect, resetData, test } from "./fixtures";
 import { pick, row, save } from "./helpers";
 
 test.beforeEach(() => resetData());
@@ -87,6 +87,31 @@ test("a card can be moved with the keyboard", async ({ page }) => {
   await expect(names(page, "New")).not.toContainText(["Route analytics add-on"]);
 });
 
+test("two quick moves of one card are both saved", async ({ page }) => {
+  const answers: number[] = [];
+  page.on("response", (response) => {
+    if (response.url().endsWith("/move")) answers.push(response.status());
+  });
+  // The first answer takes longer than the second move, which then has to wait for its version.
+  await page.route("**/api/deals/*/move", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  await page.goto("/pipeline");
+
+  for (let move = 0; move < 2; move++) {
+    await card(page, "Route analytics add-on").focus();
+    for (const key of ["Space", "ArrowRight", "Space"]) {
+      await page.keyboard.press(key);
+      await page.waitForTimeout(250); // the library animates each step
+    }
+  }
+
+  await expect.poll(() => answers).toEqual([200, 200]);
+  await page.reload();
+  await expect(names(page, "Proposal")).toContainText(["Route analytics add-on"]);
+});
+
 test("a deal added in a column starts at that stage, at the top", async ({ page }) => {
   await page.goto("/pipeline");
   await column(page, "Qualified").getByRole("button", { name: "Add deal" }).click();
@@ -120,7 +145,7 @@ test("Won and Lost show only deals closed in the last 30 days", async ({ page, r
   for (const stage of ["won", "lost"]) {
     for (const days of [20, 45]) {
       const data = { name: `${stage} ${days} days ago`, stage, value_cents: 100, close_date: daysAgo(days) };
-      expect((await request.post("/api/deals", { data })).status()).toBe(201);
+      expect((await request.post("/api/deals", { data, headers: AS_MAYA })).status()).toBe(201);
     }
   }
 

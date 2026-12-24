@@ -1,11 +1,13 @@
 package accountable.crm.application
 
 import accountable.crm.domain.Organization
+import accountable.crm.domain.Revision
 import accountable.shared.application.Field
 import accountable.shared.application.Listing
 import accountable.shared.application.TimeSource
 import accountable.shared.application.or
 import accountable.shared.application.value
+import accountable.shared.domain.Person
 import accountable.shared.domain.Problems
 import accountable.shared.domain.blankProblem
 import org.springframework.stereotype.Service
@@ -38,6 +40,7 @@ class Organizations(
     fun get(id: Long) = found(KIND, organizations.find(id))
 
     fun create(
+        person: Person,
         fields: OrganizationFields,
         problems: Problems = Problems(),
     ): Organization {
@@ -47,6 +50,7 @@ class Organizations(
         val now = time.now()
         val organization =
             Organization(
+                revision = Revision(person),
                 name = fields.name.value(),
                 website = fields.website.or(null),
                 industry = fields.industry.or(null),
@@ -58,6 +62,8 @@ class Organizations(
     }
 
     fun update(
+        person: Person,
+        version: Long,
         id: Long,
         fields: OrganizationFields,
         problems: Problems,
@@ -67,6 +73,7 @@ class Organizations(
         problems.throwIfAny()
         organizations.update(
             current.copy(
+                revision = current.revision.changed(person, version),
                 name = fields.name.or(current.name),
                 website = fields.website.or(current.website),
                 industry = fields.industry.or(current.industry),
@@ -79,7 +86,10 @@ class Organizations(
 
     fun deleteImpact(id: Long) = OrganizationImpact(get(id).contactCount, deals.count(DealFilter(organizationId = id)))
 
-    fun delete(id: Long) = mustExist(KIND, organizations.delete(id))
+    fun delete(id: Long, version: Long) {
+        get(id)
+        organizations.delete(id, version)
+    }
 
     private fun checkRules(
         fields: OrganizationFields,

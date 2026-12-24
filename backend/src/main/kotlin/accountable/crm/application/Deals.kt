@@ -2,6 +2,7 @@ package accountable.crm.application
 
 import accountable.crm.domain.Activity
 import accountable.crm.domain.Deal
+import accountable.crm.domain.Revision
 import accountable.crm.domain.Stage
 import accountable.crm.domain.probabilityProblem
 import accountable.crm.domain.topPosition
@@ -11,6 +12,7 @@ import accountable.shared.application.Listing
 import accountable.shared.application.TimeSource
 import accountable.shared.application.or
 import accountable.shared.application.value
+import accountable.shared.domain.Person
 import accountable.shared.domain.Problems
 import accountable.shared.domain.blankProblem
 import org.springframework.stereotype.Service
@@ -54,6 +56,7 @@ class Deals(
     fun get(id: Long) = found(KIND, deals.find(id))
 
     fun create(
+        person: Person,
         fields: DealFields,
         problems: Problems = Problems(),
         at: Instant? = null,
@@ -64,9 +67,11 @@ class Deals(
         check(fields, problems)
         problems.throwIfAny()
         val now = at ?: time.now()
+        deals.lockBoard()
         val stage = fields.stage.or(Stage.NEW)
         val deal =
             Deal(
+                revision = Revision(person),
                 name = fields.name.value(),
                 organizationId = fields.organizationId.or(null),
                 contactId = fields.contactId.or(null),
@@ -82,16 +87,20 @@ class Deals(
     }
 
     fun update(
+        person: Person,
+        version: Long,
         id: Long,
         fields: DealFields,
         problems: Problems = Problems(),
         at: Instant? = null,
     ): Deal {
         check(fields, problems)
+        if (fields.stage is Field.Given) deals.lockBoard()
         val current = problems.found(KIND, deals.find(id))
         problems.throwIfAny()
         val changed =
             current.copy(
+                revision = current.revision.changed(person, version),
                 name = fields.name.or(current.name),
                 organizationId = fields.organizationId.or(current.organizationId),
                 contactId = fields.contactId.or(current.contactId),
@@ -112,14 +121,17 @@ class Deals(
 
     /** Puts a deal in its [position] of a column, which may be another one. */
     fun move(
+        person: Person,
+        version: Long,
         id: Long,
         stage: Stage,
         position: Double,
     ): Deal {
         val current = get(id)
-        val placed = current.copy(position = position, updatedAt = time.now())
+        val revision = current.revision.changed(person, version)
+        val placed = current.copy(position = position, updatedAt = time.now(), revision = revision)
         if (stage == current.stage) {
-            deals.update(placed)
+            deals.reorder(placed.copy(revision = revision.copy(version = version)))
         } else {
             saveMove(current, placed.movedTo(stage, probability = null, closeDate = null, time.today()))
         }
@@ -131,16 +143,26 @@ class Deals(
         return DealImpact(activities.countOfDeal(id))
     }
 
-    fun delete(id: Long) = mustExist(KIND, deals.delete(id))
+    fun delete(id: Long, version: Long) {
+        get(id)
+        deals.delete(id, version)
+    }
 
     /** Saves a deal that changed stage, and logs the change. */
     private fun saveMove(
         before: Deal,
         after: Deal,
     ) {
-        deals.update(after)
+        deals.update(after, moved = true)
         activities.insert(
-            Activity.ofStageChange(before.id, before.stage, after.stage, happenedAt = after.updatedAt, loggedAt = time.now()),
+            Activity.ofStageChange(
+                after.revision.updatedBy,
+                before.id,
+                before.stage,
+                after.stage,
+                happenedAt = after.updatedAt,
+                loggedAt = time.now(),
+            ),
         )
     }
 

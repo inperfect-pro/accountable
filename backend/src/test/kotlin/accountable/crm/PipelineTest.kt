@@ -2,6 +2,7 @@ package accountable.crm
 
 import accountable.ApiTest
 import accountable.Reply
+import accountable.crm.application.teammate
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
@@ -72,6 +73,7 @@ class PipelineTest : ApiTest() {
         val top = createDeal("name" to "top")
         val expected = mutableListOf("top", "bottom")
         var previous = bottom
+        person = teammate(1)
         repeat(40) { number ->
             val card = createDeal("name" to "card $number", "stage" to "proposal")
             // Always just below the top card, above the one dropped last time.
@@ -81,6 +83,9 @@ class PipelineTest : ApiTest() {
         }
 
         assertEquals(expected, column("new"))
+        val untouched = get("deals/${bottom.id}")
+        assertEquals(bottom["updated_by"], untouched["updated_by"])
+        assertEquals(bottom["version"], untouched["version"])
         assertTrue(positions().zipWithNext { first, second -> second - first }.min() >= 0.000001)
     }
 

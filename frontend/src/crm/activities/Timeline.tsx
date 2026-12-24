@@ -2,6 +2,8 @@ import { Check, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
+import { actionError } from "../../api/client";
+import { AddedBy } from "../../components/AddedBy";
 import { ConfirmDelete } from "../../components/ConfirmDelete";
 import { EmptyState } from "../../components/EmptyState";
 import { Tag } from "../../components/Tag";
@@ -42,6 +44,7 @@ export function Timeline({ entries, own }: Props) {
                 <p className={styles.meta}>
                   {entry.type !== "stage_change" && <span>{TYPE_LABELS[entry.type]}</span>}
                   <span className="num">{formatDateTime(entry.happened_at)}</span>
+                  <AddedBy email={entry.created_by} />
                   {elsewhere && <Link to={recordPath(entry.record)}>{entry.record.name}</Link>}
                 </p>
                 {entry.follow_up_date && (
@@ -60,7 +63,8 @@ export function Timeline({ entries, own }: Props) {
                     <button
                       type="button"
                       className={styles.markDone}
-                      onClick={() => markDone.mutate(entry.id, { onSuccess: () => toast.success("Marked done") })}
+                      disabled={markDone.isPending && markDone.variables.id === entry.id}
+                      onClick={() => markDone.mutate(entry, { onSuccess: () => toast.success("Marked done") })}
                     >
                       <Check size={14} aria-hidden /> Mark done
                     </button>
@@ -91,11 +95,11 @@ export function Timeline({ entries, own }: Props) {
         <ConfirmDelete
           name={`this ${TYPE_LABELS[deleting.type].toLowerCase()}`}
           message="It will be removed from the timeline."
-          error={remove.error?.message}
+          error={remove.error ? actionError(remove.error) : undefined}
           pending={remove.isPending}
           onCancel={() => setDeleting(undefined)}
           onConfirm={() =>
-            remove.mutate(deleting.id, {
+            remove.mutate(deleting, {
               onSuccess: () => {
                 toast.success("Activity deleted");
                 setDeleting(undefined);

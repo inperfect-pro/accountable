@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { failure, renderApp, stubServer } from "../../test/app";
+import { revision } from "../../test/records";
 import type { Activity } from "../activities/api";
 import type { Deal } from "./api";
 import { DealPage } from "./DealPage";
@@ -10,6 +11,7 @@ afterEach(() => {
 });
 
 const renewal: Deal = {
+  ...revision,
   id: 3,
   name: "Renewal",
   organization_id: 1,
@@ -27,6 +29,7 @@ const renewal: Deal = {
 const record = { kind: "deal" as const, id: 3, name: "Renewal", organization_name: "Atlas Dental Group" };
 
 const call: Activity = {
+  ...revision,
   id: 11,
   type: "call",
   record,
@@ -37,6 +40,7 @@ const call: Activity = {
 };
 
 const moved = (id: number, description: string): Activity => ({
+  ...revision,
   id,
   type: "stage_change",
   record,
@@ -170,7 +174,7 @@ test("a failed delete stays on the page and says why", async () => {
     "GET /deals/3": renewal,
     "GET /deals/3/timeline": [],
     "GET /deals/3/delete-impact": { activities: 0 },
-    "DELETE /deals/3": failure(409, { form: "The deal couldn't be deleted. Try again." }),
+    "DELETE /deals/3": failure(500, { form: "The deal couldn't be deleted. Try again." }),
   });
   const { user } = open();
 

@@ -1,41 +1,16 @@
-import { type ChildProcess, spawn } from "node:child_process";
 import type { APIRequestContext } from "@playwright/test";
-import { expect, resetData, test } from "./fixtures";
+import { AS_MAYA, expect, resetData, test } from "./fixtures";
+import { OWN_APP, OWN_DATABASE_URL, start, stop } from "./server";
 
 // Data is kept when the app restarts, and the seed command starts it over.
-const PORT = 8098;
-const API = `http://127.0.0.1:${PORT}/api`;
-const DATABASE_URL = "sqlite:///backend/data/e2e-persistence.db";
+const API = `${OWN_APP}/api`;
 
-let server: ChildProcess | undefined;
-
-async function start(request: APIRequestContext) {
-  server = spawn("java", ["-jar", "backend/build/libs/accountable.jar", `--server.port=${PORT}`], {
-    env: { ...process.env, DATABASE_URL },
-    stdio: "ignore",
-  });
-  await expect.poll(() => isUp(request), { timeout: 20_000 }).toBe(true);
-}
-
-async function stop(request: APIRequestContext) {
-  if (!server) return;
-  const exited = new Promise((resolve) => server!.once("exit", resolve));
-  server.kill();
-  await exited;
-  server = undefined;
-  await expect.poll(() => isUp(request)).toBe(false);
-}
-
-const isUp = (request: APIRequestContext) =>
-  request.get(`${API}/health`).then(
-    (response) => response.ok(),
-    () => false,
-  );
+test.use({ extraHTTPHeaders: AS_MAYA });
 
 const total = async (request: APIRequestContext, path: string) =>
   (await (await request.get(`${API}/${path}`)).json()).total;
 
-test.beforeAll(() => resetData({ databaseUrl: DATABASE_URL }));
+test.beforeAll(() => resetData({ databaseUrl: OWN_DATABASE_URL }));
 test.afterEach(({ request }) => stop(request));
 
 test("records are kept across a restart, and the seed command resets them", async ({ request }) => {
@@ -47,7 +22,7 @@ test("records are kept across a restart, and the seed command resets them", asyn
   await start(request);
   expect(await total(request, "organizations?q=Restart+Proof")).toBe(1);
 
-  resetData({ databaseUrl: DATABASE_URL });
+  resetData({ databaseUrl: OWN_DATABASE_URL });
 
   expect(await total(request, "organizations?q=Restart+Proof")).toBe(0);
   expect(await total(request, "organizations")).toBe(17);

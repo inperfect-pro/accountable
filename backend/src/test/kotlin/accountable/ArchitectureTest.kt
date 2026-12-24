@@ -4,13 +4,13 @@ import com.tngtech.archunit.base.DescribedPredicate.not
 import com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage
 import com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage
 import com.tngtech.archunit.core.domain.JavaClass.Predicates.type
+import com.tngtech.archunit.core.importer.ClassFileImporter
 import com.tngtech.archunit.core.importer.ImportOption
-import com.tngtech.archunit.junit.AnalyzeClasses
-import com.tngtech.archunit.junit.ArchTest
-import com.tngtech.archunit.lang.ArchRule
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses
 import com.tngtech.archunit.library.Architectures.layeredArchitecture
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestInstance
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Isolation
 import org.springframework.transaction.annotation.Propagation
@@ -31,10 +31,15 @@ private val PLAIN_KOTLIN = arrayOf("java.lang..", "java.time..", "java.util..", 
  * The guardrails described in docs/STANDARDS.md. They are sacred: never change, weaken, skip or
  * work around them without asking the owner first.
  */
-@AnalyzeClasses(packages = ["accountable"], importOptions = [ImportOption.DoNotIncludeTests::class])
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class ArchitectureTest {
-    @ArchTest
-    val `dependencies point inward, and inbound and outbound adapters are kept apart`: ArchRule =
+    // Import once as suite setup. Every rule sees the same complete production class graph.
+    private val production = ClassFileImporter()
+        .withImportOption(ImportOption.DoNotIncludeTests())
+        .importPackages("accountable")
+
+    @Test
+    fun `dependencies point inward, and inbound and outbound adapters are kept apart`() {
         layeredArchitecture()
             .consideringOnlyDependenciesInLayers()
             .layer("domain").definedBy(DOMAIN)
@@ -45,26 +50,34 @@ class ArchitectureTest {
             .whereLayer("application").mayOnlyBeAccessedByLayers("inbound adapters", "outbound adapters")
             .whereLayer("inbound adapters").mayNotBeAccessedByAnyLayer()
             .whereLayer("outbound adapters").mayNotBeAccessedByAnyLayer()
+            .check(production)
+    }
 
-    @ArchTest
-    val `every class belongs to a layer, apart from the one that starts the app`: ArchRule =
+    @Test
+    fun `every class belongs to a layer, apart from the one that starts the app`() {
         classes()
             .should().resideInAnyPackage("accountable", DOMAIN, APPLICATION, WEB, CLI, PERSISTENCE)
+            .check(production)
+    }
 
-    @ArchTest
-    val `only the start of the app sits outside the layers`: ArchRule =
+    @Test
+    fun `only the start of the app sits outside the layers`() {
         classes()
             .that().resideInAPackage("accountable")
             .should().haveNameMatching("accountable\\.App(Kt)?")
+            .check(production)
+    }
 
-    @ArchTest
-    val `the domain is plain Kotlin`: ArchRule =
+    @Test
+    fun `the domain is plain Kotlin`() {
         classes()
             .that().resideInAPackage(DOMAIN)
             .should().onlyDependOnClassesThat().resideInAnyPackage(DOMAIN, *PLAIN_KOTLIN)
+            .check(production)
+    }
 
-    @ArchTest
-    val `the application layer uses only the domain and two Spring annotations`: ArchRule =
+    @Test
+    fun `the application layer uses only the domain and two Spring annotations`() {
         classes()
             .that().resideInAPackage(APPLICATION)
             .should().onlyDependOnClassesThat(
@@ -75,9 +88,11 @@ class ArchitectureTest {
                     .or(type(Propagation::class.java))
                     .or(type(Isolation::class.java)),
             )
+            .check(production)
+    }
 
-    @ArchTest
-    val `only persistence knows the database`: ArchRule =
+    @Test
+    fun `only persistence knows the database`() {
         noClasses()
             .that().resideOutsideOfPackage(PERSISTENCE)
             .should().dependOnClassesThat()
@@ -87,11 +102,14 @@ class ArchitectureTest {
                 "java.sql..",
                 "javax.sql..",
                 "org.sqlite..",
+                "org.postgresql..", "org.flywaydb..",
                 "com.zaxxer..",
             )
+            .check(production)
+    }
 
-    @ArchTest
-    val `only web knows HTTP and JSON`: ArchRule =
+    @Test
+    fun `only web knows HTTP and JSON`() {
         noClasses()
             .that().resideOutsideOfPackage(WEB)
             .should().dependOnClassesThat()
@@ -102,12 +120,16 @@ class ArchitectureTest {
                 "tools.jackson..",
                 "com.fasterxml.jackson..",
             )
+            .check(production)
+    }
 
-    @ArchTest
-    val `shared code never uses a module`: ArchRule =
+    @Test
+    fun `shared code never uses a module`() {
         noClasses()
             .that().resideInAPackage("accountable.shared..")
             .should().dependOnClassesThat(
                 resideInAPackage("accountable..").and(not(resideInAPackage("accountable.shared.."))),
             )
+            .check(production)
+    }
 }

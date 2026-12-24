@@ -23,7 +23,7 @@ Names, companies and notes are realistic and in plain business English. Deal val
 
 `npm run clear-samples` deletes the sample data from the database on Supabase, so that the team can start with its own records. It runs on this computer, with the settings in `.env`.
 
-- It first says how many organizations, contacts, deals and activities it will delete and how many it will keep, and waits for "yes". Any other answer changes nothing.
+- It first says how many organizations, contacts, deals and activities it will delete and how many it will keep, and waits for "yes". Any other answer changes nothing. If the selection changes while you decide, the command cancels and asks you to run it again.
 - It deletes only records that a sample teammate added. It never deletes one that a real person added.
 - A sample record that a real person has changed is kept. So is one that a real person's record, or another kept record, belongs to: the contact or deal of an activity, the organization of a contact or deal, and the main contact of a deal. A kept record keeps its activities, so the dashboard's figures for it stay right.
 - Everything goes at once or, if something fails, not at all. It can't be undone.

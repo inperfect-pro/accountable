@@ -5,8 +5,10 @@ import accountable.crm.application.DealFilter
 import accountable.crm.application.DealSort
 import accountable.crm.application.Deals
 import accountable.shared.adapter.inbound.web.Input
+import accountable.shared.adapter.inbound.web.SignedIn
 import accountable.shared.adapter.inbound.web.anyId
 import accountable.shared.application.or
+import accountable.shared.domain.Person
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
@@ -48,10 +50,11 @@ class DealController(
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun create(
+        @SignedIn person: Person,
         @RequestBody body: JsonNode,
     ): DealResponse {
         val input = Input.ofBody(body)
-        return DealResponse(deals.create(input.dealFields(isNew = true), input.problems))
+        return DealResponse(deals.create(person, input.dealFields(isNew = true), input.problems))
     }
 
     @GetMapping("/{id}")
@@ -61,20 +64,28 @@ class DealController(
 
     @PatchMapping("/{id}")
     fun update(
+        @SignedIn person: Person,
         @PathVariable id: String,
         @RequestBody body: JsonNode,
     ): DealResponse {
         val input = Input.ofBody(body)
         val dealId = input.pathId(ID, id)
         val fields = input.dealFields(isNew = false)
-        return DealResponse(deals.update(dealId, fields, input.problems))
+        return DealResponse(deals.update(person, input.version(), dealId, fields, input.problems))
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun delete(
         @PathVariable id: String,
-    ) = deals.delete(Input.onlyId(ID, id))
+        @RequestParam parameters: Map<String, String>,
+    ) {
+        val input = Input.ofQuery(parameters)
+        val recordId = input.pathId(ID, id)
+        val version = input.version()
+        input.problems.throwIfAny()
+        deals.delete(recordId, version)
+    }
 
     @GetMapping("/{id}/delete-impact")
     fun deleteImpact(

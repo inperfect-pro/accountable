@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { useVersionedForm } from "../../components/useVersionedForm";
 import { EntityPicker } from "../../components/EntityPicker";
 import { FormActions, FormRow, Input, Select, showServerErrors } from "../../components/Form";
 import { SlideOver } from "../../components/SlideOver";
@@ -24,8 +25,13 @@ const defaults = (contact?: Contact): ContactFields =>
       }
     : { name: "", email: "", phone: "", job_title: "", status: "lead", organization: null };
 
-export function ContactForm({ contact, onClose }: Props) {
-  const save = useSaveContact(contact?.id);
+export function ContactForm(props: Props) {
+  const { record, loadLatest } = useVersionedForm(props.contact, "contacts");
+  return <Editor key={record?.version} {...props} contact={record} loadLatest={loadLatest} />;
+}
+
+function Editor({ loadLatest, contact, onClose }: Props & { loadLatest: () => Promise<void> }) {
+  const save = useSaveContact(contact?.id, contact?.version);
   const form = useForm<ContactFields, unknown, ContactData>({
     resolver: zodResolver(contactSchema),
     defaultValues: defaults(contact),
@@ -67,7 +73,7 @@ export function ContactForm({ contact, onClose }: Props) {
         </FormRow>
         <Input form={form} name="email" label="Email" type="email" />
         <Input form={form} name="phone" label="Phone" />
-        <FormActions error={errors.root?.message} saving={form.formState.isSubmitting} onCancel={onClose} />
+        <FormActions form={form} loadLatest={loadLatest} onCancel={onClose} />
       </form>
     </SlideOver>
   );

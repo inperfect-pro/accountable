@@ -45,6 +45,12 @@ class ListingTest : ApiTest() {
     }
 
     @Test
+    fun `case also matches Polish letters`() {
+        createContact("name" to "Łukasz")
+        assertEquals(listOf("Łukasz"), names("contacts", "q" to "łUKASZ"))
+    }
+
+    @Test
     fun `percent, underscore and backslash are searched for as typed`() {
         listOf("100% Cotton", "1000 Cotton", "a_b", "axb", """c\d""").forEach { createOrganization("name" to it) }
 

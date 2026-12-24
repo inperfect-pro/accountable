@@ -1,6 +1,7 @@
 package accountable.crm
 
 import accountable.TODAY
+import accountable.crm.application.teammate
 import accountable.crm.domain.Activity
 import accountable.crm.domain.ActivityType
 import accountable.crm.domain.Deal
@@ -8,6 +9,7 @@ import accountable.crm.domain.DropPoint
 import accountable.crm.domain.POSITION_STEP
 import accountable.crm.domain.RecordKind
 import accountable.crm.domain.RecordLink
+import accountable.crm.domain.Revision
 import accountable.crm.domain.SalesFigures
 import accountable.crm.domain.Stage
 import accountable.crm.domain.StageChange
@@ -39,6 +41,7 @@ class DomainTest {
     ): Deal {
         val at = createdOn.atStartOfDay().toInstant(ZoneOffset.UTC)
         return Deal(
+            revision = Revision(teammate(0)),
             id = id,
             name = "Deal",
             stage = stage,
@@ -167,6 +170,7 @@ class DomainTest {
         val activities =
             listOf(-1L, 0L, 1L, null).map { days ->
                 Activity(
+                    revision = Revision(teammate(0)),
                     type = ActivityType.NOTE,
                     record = RecordLink(RecordKind.DEAL, 1),
                     description = "$days",

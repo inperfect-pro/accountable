@@ -8,10 +8,8 @@ interface Storage {
     /** Where the data is, to show to a person. */
     val address: String
 
-    /** True when there was no database before the app started. */
+    /** True when no users have been saved yet. */
     val isNew: Boolean
-
-    fun createTables()
 
     fun empty()
 
@@ -30,23 +28,45 @@ interface SampleData {
 @Service
 class SampleDataReset(
     private val storage: Storage,
+    private val people: PeopleStore,
     private val modules: List<SampleData>,
+    private val cleanup: List<SampleCleanup>,
 ) {
+    @Transactional(readOnly = true)
+    fun preview() = cleanup.flatMap { it.selection(lock = false) }
+
+    @Transactional
+    fun clear(expected: List<SampleSelection>): Boolean {
+        val current = cleanup.associateWith { it.selection(lock = true) }
+        if (current.values.flatten() != expected) return false
+        current.forEach { (module, selection) -> module.clear(selection) }
+        return true
+    }
+
     val address get() = storage.address
 
-    /** Creates the tables. Only a new database gets the sample data: one that was emptied by hand stays empty. */
+    /** Only a new database gets the sample data: one that was emptied by hand stays empty. */
     @Transactional
     fun prepare() {
-        storage.createTables()
-        if (storage.isNew) modules.forEach { it.load() }
+        if (storage.isNew) {
+            SampleTeammates.all.forEach(people::remember)
+            modules.forEach { it.load() }
+        }
     }
 
     /** Replaces everything with the sample data, and returns the number of rows in each table. */
     @Transactional
     fun reset(large: Boolean): Map<String, Long> {
-        storage.createTables()
         storage.empty()
+        SampleTeammates.all.forEach(people::remember)
         modules.forEach { if (large) it.loadLarge() else it.load() }
         return storage.counts()
     }
+}
+
+data class SampleSelection(val table: String, val remove: Map<Long, Long>, val keep: Int)
+
+interface SampleCleanup {
+    fun selection(lock: Boolean): List<SampleSelection>
+    fun clear(selection: List<SampleSelection>)
 }

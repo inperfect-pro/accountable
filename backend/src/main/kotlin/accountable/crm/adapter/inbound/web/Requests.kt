@@ -16,6 +16,7 @@ import accountable.shared.adapter.inbound.web.date
 import accountable.shared.adapter.inbound.web.moment
 import accountable.shared.adapter.inbound.web.oneOf
 import accountable.shared.adapter.inbound.web.text
+import accountable.shared.adapter.inbound.web.whole
 import accountable.shared.adapter.inbound.web.yesNo
 import accountable.shared.application.or
 import accountable.shared.application.value
@@ -82,3 +83,5 @@ fun Input.drop(): Drop {
     problems.throwIfAny()
     return Drop(stage.value(), beforeId.or(null), afterId.or(null))
 }
+
+fun Input.version() = value("version", whole(1, Long.MAX_VALUE), required = true).or(0L)

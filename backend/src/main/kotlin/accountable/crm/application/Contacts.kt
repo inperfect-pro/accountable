@@ -2,12 +2,14 @@ package accountable.crm.application
 
 import accountable.crm.domain.Contact
 import accountable.crm.domain.ContactStatus
+import accountable.crm.domain.Revision
 import accountable.crm.domain.emailProblem
 import accountable.shared.application.Field
 import accountable.shared.application.Listing
 import accountable.shared.application.TimeSource
 import accountable.shared.application.or
 import accountable.shared.application.value
+import accountable.shared.domain.Person
 import accountable.shared.domain.Problems
 import accountable.shared.domain.blankProblem
 import org.springframework.stereotype.Service
@@ -47,6 +49,7 @@ class Contacts(
     fun get(id: Long) = found(KIND, contacts.find(id))
 
     fun create(
+        person: Person,
         fields: ContactFields,
         problems: Problems = Problems(),
     ): Contact {
@@ -56,6 +59,7 @@ class Contacts(
         val now = time.now()
         val contact =
             Contact(
+                revision = Revision(person),
                 name = fields.name.value(),
                 email = fields.email.or(null),
                 phone = fields.phone.or(null),
@@ -69,6 +73,8 @@ class Contacts(
     }
 
     fun update(
+        person: Person,
+        version: Long,
         id: Long,
         fields: ContactFields,
         problems: Problems,
@@ -78,6 +84,7 @@ class Contacts(
         problems.throwIfAny()
         contacts.update(
             current.copy(
+                revision = current.revision.changed(person, version),
                 name = fields.name.or(current.name),
                 email = fields.email.or(current.email),
                 phone = fields.phone.or(current.phone),
@@ -95,7 +102,10 @@ class Contacts(
         return ContactImpact(deals.count(DealFilter(contactId = id)), activities.countOfContact(id))
     }
 
-    fun delete(id: Long) = mustExist(KIND, contacts.delete(id))
+    fun delete(id: Long, version: Long) {
+        get(id)
+        contacts.delete(id, version)
+    }
 
     private fun check(
         fields: ContactFields,

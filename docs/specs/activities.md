@@ -24,4 +24,4 @@ Notes, calls, emails and stage changes, with their follow-ups and timelines. The
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /activities`<br>`PATCH, DELETE /activities/{id}` | Log, edit (including done) and delete. Refused for stage_change. Editing and deleting need the activity's `version`, as in `records.md`. |
+| `POST /activities`<br>`GET, PATCH, DELETE /activities/{id}` | Log, load the latest version, edit (including done) and delete. Only reading is allowed for stage_change. Editing and deleting need the activity's `version`, as in `records.md`. |

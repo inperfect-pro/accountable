@@ -3,7 +3,7 @@ import { expect, test, vi } from "vitest";
 import { failure, renderApp, stubServer } from "../../test/app";
 import { DeleteContact } from "./DeleteContact";
 
-const nora = { id: 7, name: "Nora Quinn" };
+const nora = { id: 7, name: "Nora Quinn", version: 4 };
 
 function open({ onDeleted }: { onDeleted?: () => void } = {}) {
   const onClose = vi.fn();

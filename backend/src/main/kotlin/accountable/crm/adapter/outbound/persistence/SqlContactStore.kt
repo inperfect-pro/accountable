@@ -15,7 +15,6 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.leftJoin
 import org.jetbrains.exposed.v1.core.lowerCase
 import org.jetbrains.exposed.v1.jdbc.andWhere
-import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insertReturning
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.update
@@ -23,11 +22,13 @@ import org.springframework.stereotype.Repository
 
 @Repository
 class SqlContactStore : ContactStore {
-    private fun query() = (Contacts leftJoin Organizations).select(Contacts.columns + Organizations.name)
+    private fun query() = (Contacts leftJoin Organizations).withPeople(Contacts)
+        .select(Contacts.recordColumns + Organizations.name)
 
     private fun read(row: ResultRow) =
         Contact(
             id = row[Contacts.id],
+            revision = Contacts.revision(row),
             name = row[Contacts.name],
             email = row[Contacts.email],
             phone = row[Contacts.phone],
@@ -73,8 +74,11 @@ class SqlContactStore : ContactStore {
         Contacts.insertReturning(listOf(Contacts.id)) { it.write(contact) }.single()[Contacts.id]
 
     override fun update(contact: Contact) {
-        Contacts.update({ Contacts.id eq contact.id }) { it.write(contact) }
+        val saved = Contacts.update({ Contacts.matches(contact.id, contact.revision.version - 1) }) {
+            it.write(contact)
+        }
+        checkSaved(saved)
     }
 
-    override fun delete(id: Long) = Contacts.deleteWhere { Contacts.id eq id } > 0
+    override fun delete(id: Long, version: Long) = Contacts.remove(id, version)
 }

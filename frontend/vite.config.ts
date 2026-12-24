@@ -8,7 +8,17 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
-    proxy: { "/api": `http://127.0.0.1:${apiPort}` },
+    proxy: Object.fromEntries(
+      ["/api", "/health", "/auth", "/config.json"].map((path) => [
+        path,
+        // The host stays the browser's own: the backend refuses a change whose origin is another host.
+        { target: `http://127.0.0.1:${apiPort}`, changeOrigin: false },
+      ]),
+    ),
+  },
+  build: {
+    // Fonts stay files, however small: the security headers allow none inside the styles.
+    assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
   },
   test: {
     environment: "jsdom",

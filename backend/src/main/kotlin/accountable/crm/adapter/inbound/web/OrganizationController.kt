@@ -4,6 +4,8 @@ import accountable.crm.application.Activities
 import accountable.crm.application.OrganizationSort
 import accountable.crm.application.Organizations
 import accountable.shared.adapter.inbound.web.Input
+import accountable.shared.adapter.inbound.web.SignedIn
+import accountable.shared.domain.Person
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
@@ -40,10 +42,11 @@ class OrganizationController(
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun create(
+        @SignedIn person: Person,
         @RequestBody body: JsonNode,
     ): OrganizationResponse {
         val input = Input.ofBody(body)
-        return OrganizationResponse(organizations.create(input.organizationFields(), input.problems))
+        return OrganizationResponse(organizations.create(person, input.organizationFields(), input.problems))
     }
 
     @GetMapping("/{id}")
@@ -53,20 +56,28 @@ class OrganizationController(
 
     @PatchMapping("/{id}")
     fun update(
+        @SignedIn person: Person,
         @PathVariable id: String,
         @RequestBody body: JsonNode,
     ): OrganizationResponse {
         val input = Input.ofBody(body)
         val organizationId = input.pathId(ID, id)
         val fields = input.organizationFields()
-        return OrganizationResponse(organizations.update(organizationId, fields, input.problems))
+        return OrganizationResponse(organizations.update(person, input.version(), organizationId, fields, input.problems))
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun delete(
         @PathVariable id: String,
-    ) = organizations.delete(Input.onlyId(ID, id))
+        @RequestParam parameters: Map<String, String>,
+    ) {
+        val input = Input.ofQuery(parameters)
+        val recordId = input.pathId(ID, id)
+        val version = input.version()
+        input.problems.throwIfAny()
+        organizations.delete(recordId, version)
+    }
 
     @GetMapping("/{id}/delete-impact")
     fun deleteImpact(

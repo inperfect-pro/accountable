@@ -1,10 +1,12 @@
 import { screen, within } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { renderApp } from "../../test/app";
+import { revision } from "../../test/records";
 import type { Deal } from "./api";
 import { DealList } from "./DealList";
 
 const deal = (id: number, name: string, changes: Partial<Deal> = {}): Deal => ({
+  ...revision,
   id,
   name,
   organization_id: 1,

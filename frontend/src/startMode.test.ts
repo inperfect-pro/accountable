@@ -8,9 +8,9 @@ const head = new DOMParser().parseFromString(html, "text/html").head;
 
 /** Runs the script that index.html runs before anything is drawn. */
 function startPage() {
-  const script = head.querySelector("script:not([src])");
+  const script = head.querySelector("script[src='/theme.js']");
   if (!script) throw new Error("index.html has no start-up script in its head");
-  new Function(script.textContent)();
+  new Function(readFileSync(join(import.meta.dirname, "..", "public", "theme.js"), "utf8"))();
 }
 
 const mode = () => document.documentElement.getAttribute("data-mode");

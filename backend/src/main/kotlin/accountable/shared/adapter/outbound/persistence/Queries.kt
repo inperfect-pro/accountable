@@ -10,6 +10,7 @@ import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.compoundOr
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.like
+import org.jetbrains.exposed.v1.core.lowerCase
 import org.jetbrains.exposed.v1.jdbc.Query
 import org.jetbrains.exposed.v1.jdbc.andWhere
 import org.jetbrains.exposed.v1.jdbc.select
@@ -24,10 +25,10 @@ fun <S, T> Query.page(
 ): Page<T> {
     val term = listing.search.trim()
     if (term.isNotEmpty()) {
-        // Literal: % and _ in the search text stand for themselves. SQLite's LIKE ignores case.
-        val literal = LikePattern.ofLiteral(term)
+        // Literal: % and _ in the search text stand for themselves.
+        val literal = LikePattern.ofLiteral(term.lowercase())
         val pattern = LikePattern("%${literal.pattern}%", literal.escapeChar)
-        andWhere { searched.map { it like pattern }.compoundOr() }
+        andWhere { searched.map { it.lowerCase() like pattern }.compoundOr() }
     }
     val total = count()
     val order = if (listing.descending) SortOrder.DESC_NULLS_LAST else SortOrder.ASC_NULLS_LAST

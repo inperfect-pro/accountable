@@ -2,6 +2,8 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
+import { actionError } from "../../api/client";
+import { AddedBy } from "../../components/AddedBy";
 import { PageHeader } from "../../components/PageHeader";
 import { Details, Panel, RecordColumns, RecordMissing } from "../../components/RecordPage";
 import { formatMoney } from "../../lib/format";
@@ -18,7 +20,7 @@ export function DealPage() {
   const id = Number(useParams().id);
   const { data: deal, error } = useDeal(id);
   const timeline = useTimeline("deals", id);
-  const changeStage = useSaveDeal(id);
+  const changeStage = useSaveDeal(id, deal?.version);
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -64,7 +66,7 @@ export function DealPage() {
                         { stage },
                         {
                           onSuccess: () => toast.success("Deal saved"),
-                          onError: (failure) => toast.error(failure.message),
+                          onError: (failure) => toast.error(actionError(failure)),
                         },
                       )
                     }
@@ -76,6 +78,7 @@ export function DealPage() {
                 ["Expected revenue", <span className="num">{formatMoney(deal.expected_cents)}</span>],
               ]}
             />
+            <AddedBy email={deal.created_by} date={deal.created_at} />
           </Panel>
         }
         right={

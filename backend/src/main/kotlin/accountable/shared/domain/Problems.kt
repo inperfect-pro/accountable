@@ -29,3 +29,7 @@ class Invalid(
 class NotFound(
     kind: String,
 ) : RuntimeException("This $kind no longer exists.")
+
+class Stale : RuntimeException(
+    "This record has changed since you opened it. Load the latest version, then make your change again.",
+)

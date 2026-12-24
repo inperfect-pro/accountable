@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, type Page, type Params } from "../../api/client";
+import { type Revision, api, type Page, type Params } from "../../api/client";
 import type { CONTACT_STATUSES, ContactData } from "./schema";
 
 export type ContactStatus = (typeof CONTACT_STATUSES)[number];
@@ -10,7 +10,7 @@ export const STATUS_LABELS: Record<ContactStatus, string> = {
   customer: "Customer",
 };
 
-export type Contact = {
+export type Contact = Revision & {
   id: number;
   name: string;
   email: string | null;
@@ -41,17 +41,17 @@ export const useContactImpact = (id: number) =>
     queryFn: () => api.get<ContactImpact>(`/contacts/${id}/delete-impact`),
   });
 
-export const useSaveContact = (id?: number) =>
+export const useSaveContact = (id?: number, version?: number) =>
   useMutation({
     mutationFn: (data: ContactData) =>
-      id ? api.patch<Contact>(`/contacts/${id}`, data) : api.post<Contact>("/contacts", data),
+      id ? api.patch<Contact>(`/contacts/${id}`, { ...data, version }) : api.post<Contact>("/contacts", data),
   });
 
-export function useDeleteContact(id: number, onDeleted: () => void) {
+export function useDeleteContact(id: number, version: number, onDeleted: () => void) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async () => {
-      await api.delete(`/contacts/${id}`);
+      await api.delete(`/contacts/${id}`, version);
       await client.cancelQueries({ queryKey: ["contacts", id] });
     },
     onSuccess: () => {

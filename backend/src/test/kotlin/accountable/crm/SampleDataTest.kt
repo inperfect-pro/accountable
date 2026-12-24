@@ -3,7 +3,9 @@ package accountable.crm
 import accountable.ApiTest
 import accountable.TODAY
 import accountable.crm.application.ActivityStore
+import accountable.crm.application.BulkStore
 import accountable.crm.application.DealStore
+import accountable.crm.application.LargeData
 import accountable.crm.domain.Activity
 import accountable.crm.domain.ActivityType
 import accountable.crm.domain.Deal
@@ -117,24 +119,36 @@ class SampleDataTest : ApiTest() {
 
     @Test
     fun `the large data set has its counts and is the same every time`() {
-        val counts = sampleData.reset(large = true)
-        assertEquals(
-            mapOf("organizations" to 1_000L, "contacts" to 5_000L, "deals" to 2_000L, "activities" to 20_000L),
-            counts,
-        )
-
-        fun snapshot() = listOf("organizations", "contacts", "deals").map { get(it).json } to activities()
-        val first = snapshot()
-        val byStage = deals().groupBy { it.stage }
+        fun generate() = LargeData(TODAY, clock.instant(), clock.zone)
+        val data = generate()
+        assertEquals(1_000, data.organizations.size)
+        assertEquals(5_000, data.contacts.size)
+        assertEquals(2_000, data.deals.size)
+        assertEquals(20_000, data.activities.size)
+        val byStage = data.deals.groupBy { it.stage }
         assertEquals(List(4) { 200 }, Stage.OPEN.map { byStage[it]?.size })
-        assertEquals(60, deals().count { !it.stage.isOpen && it.closeDate >= TODAY.minusDays(30) })
-        val due = activities().mapNotNull { it.followUpDate }
+        assertEquals(60, data.deals.count { !it.stage.isOpen && it.closeDate >= TODAY.minusDays(30) })
+        val due = data.activities.mapNotNull { it.followUpDate }
         assertEquals(300, due.size)
         assertTrue(due.any { it < TODAY })
-        assertTrue(activities().all { it.happenedAt <= clock.instant() })
+        assertTrue(data.activities.all { it.happenedAt <= clock.instant() })
 
-        sampleData.reset(large = true)
+        val next = generate()
+        assertEquals(data.organizations, next.organizations)
+        assertEquals(data.contacts, next.contacts)
+        assertEquals(data.deals, next.deals)
+        assertEquals(data.activities, next.activities)
+    }
 
-        assertEquals(first, snapshot())
+    @Test
+    fun `bulk save preserves links and the next generated id`(@Autowired bulk: BulkStore) {
+        val data = LargeData(TODAY, clock.instant(), clock.zone, divisor = 10)
+        val counts = inTransaction {
+            bulk.insertAll(data.organizations, data.contacts, data.deals, data.activities)
+            storage.counts()
+        }
+        assertEquals(mapOf("organizations" to 100L, "contacts" to 500L, "deals" to 200L, "activities" to 2_000L), counts)
+        assertEquals(data.deals.map { it.contactId }, deals().sortedBy { it.id }.map { it.contactId })
+        assertEquals(101L, createOrganization().id)
     }
 }

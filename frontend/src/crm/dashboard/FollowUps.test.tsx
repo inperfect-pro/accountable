@@ -5,12 +5,14 @@ import { MemoryRouter } from "react-router";
 import { toast } from "sonner";
 import { expect, test, vi } from "vitest";
 import { today } from "../../lib/dates";
+import { revision } from "../../test/records";
 import type { Activity } from "../activities/api";
 import { FollowUps } from "./FollowUps";
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const followUp: Activity = {
+  ...revision,
   id: 3,
   type: "call",
   record: { kind: "contact", id: 7, name: "Nora Quinn", organization_name: null },

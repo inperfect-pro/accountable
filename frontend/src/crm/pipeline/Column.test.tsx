@@ -5,12 +5,14 @@ import type { ComponentProps } from "react";
 import { expect, test, vi } from "vitest";
 import type { Deal } from "../deals/api";
 import type { Stage } from "../deals/stages";
+import { revision } from "../../test/records";
 import { Column } from "./Column";
 
 let next = 0;
 function deal(name: string, stage: Stage): Deal {
   next += 1;
   return {
+    ...revision,
     id: next,
     name,
     stage,

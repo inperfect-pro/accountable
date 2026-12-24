@@ -5,32 +5,34 @@ import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.core.Ordered
 import org.springframework.core.annotation.Order
-import org.springframework.http.HttpHeaders
-import org.springframework.http.HttpStatus
+import org.springframework.core.env.Environment
 import org.springframework.stereotype.Component
 import org.springframework.web.filter.OncePerRequestFilter
 
-/**
- * The only names this computer's browser uses for the app. Any other Host header is refused,
- * so a web page that points its own domain name at this computer can't read the data.
- */
-private val ALLOWED_HOSTS = setOf("localhost", "127.0.0.1")
-
 @Component
-@Order(Ordered.HIGHEST_PRECEDENCE)
-class HostFilter : OncePerRequestFilter() {
+@Order(Ordered.HIGHEST_PRECEDENCE + 10)
+class HostFilter(environment: Environment) : OncePerRequestFilter() {
+    private val render = environment.matchesProfiles("render")
+    private val hosts =
+        if (render) setOf(environment.getRequiredProperty("RENDER_EXTERNAL_HOSTNAME"))
+        else setOf("localhost", "127.0.0.1")
+
     override fun doFilterInternal(
         request: HttpServletRequest,
         response: HttpServletResponse,
         chain: FilterChain,
     ) {
-        val host = request.getHeader(HttpHeaders.HOST)?.substringBefore(':')
-        if (host in ALLOWED_HOSTS) {
-            chain.doFilter(request, response)
-        } else {
-            response.status = HttpStatus.BAD_REQUEST.value()
-            response.contentType = "text/plain"
-            response.writer.write("Invalid host header")
+        val host = request.getHeader("Host").orEmpty()
+        val origin = request.getHeader("Origin")
+        val scheme = if (render) "https" else "http"
+        when {
+            request.requestURI == "/health" -> chain.doFilter(request, response)
+            host.substringBefore(':') !in hosts -> response.status = 400
+            render && !request.isSecure -> response.status = 403
+            origin != null && origin != "$scheme://$host" -> response.status = 403
+            request.getHeader("Sec-Fetch-Site") == "cross-site" && request.requestURI.startsWith("/api") ->
+                response.status = 403
+            else -> chain.doFilter(request, response)
         }
     }
 }

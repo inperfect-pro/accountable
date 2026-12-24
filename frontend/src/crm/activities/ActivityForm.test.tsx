@@ -2,12 +2,14 @@ import { screen, waitFor } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { toLocalDateTime } from "../../lib/dates";
 import { failure, page, renderApp, stubServer } from "../../test/app";
+import { revision } from "../../test/records";
 import { ActivityForm } from "./ActivityForm";
 import type { Activity } from "./api";
 
 const nora = { kind: "contact" as const, id: 7, name: "Nora Quinn" };
 
 const call: Activity = {
+  ...revision,
   id: 5,
   type: "call",
   record: { ...nora, organization_name: "Atlas Dental Group" },
@@ -87,6 +89,7 @@ test("an activity opens with its details, and only those are saved", async () =>
     description: "Talked about the renewal",
     happened_at: new Date(toLocalDateTime(call.happened_at)).toISOString(),
     follow_up_date: null,
+    version: 1,
   });
 });
 

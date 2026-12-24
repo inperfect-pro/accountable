@@ -12,11 +12,11 @@ What's done, in short. The details are in `docs/spec.md` and `docs/specs/`, each
 - **Fixed after that run:** pipeline cards no longer show through an open panel, the activity form's When field shows its whole time, and the two Stop hooks no longer miss new files, committed work or edits made after a reminder.
 - **Kotlin backend** (`docs/changes/kotlin-build/`): Kotlin and Spring Boot replace Python, with a clean architecture that ArchUnit enforces. It answered the same as the old backend in a side-by-side comparison, and now lists every problem with a request at once. The four findings of its full code review are fixed.
 - **Spec split by area:** `docs/spec.md` is now a summary with an index, and the detail is in `docs/specs/`, with the wording unchanged.
-- **Next:** the owner checks and merges `kotlin-build`, and decides on the rule about failed saves suggested in `docs/IMPROVE.md`.
+- **Multi-user, in progress** (`docs/changes/multi-user/`): local development and tests use PostgreSQL 17 in Docker with Flyway migrations. The old SQLite file stays untouched. Phase 1 is built up to its first run against Supabase (step 7): sign-in, sample teammates, who added each record, refused edits to a changed record, and end-to-end tests for all of it. Search, the user menu and Render come next.
 
 ## Run it
 
-Needs Node 24 or later, Java 25, and for the checks Google Chrome and gitleaks (`brew install gitleaks`).
+Needs Node 24 or later, Java 25, Docker Desktop running, and for the checks Google Chrome and gitleaks (`brew install gitleaks`).
 
 ```
 npm install        # once

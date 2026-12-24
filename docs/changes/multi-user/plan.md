@@ -42,7 +42,7 @@ Each part owns its files, and no file is in two parts. A part that needs a chang
 - `application/`: `People.kt` (new: finds or saves the person behind a token), `SampleTeammates.kt` (new), `SampleDataReset.kt` (also counts and clears samples).
 - `web/`: `Security.kt` (what needs a token, the headers), `TokenCheck.kt`, `SignedIn.kt` (gives controllers the `Person`), `SampleSignIn.kt` (only in `local`), `ConfigController.kt`, `MeController.kt`, `PageController.kt` (page addresses get the app), all new. `ErrorResponses.kt` (401, 409, 503), `HealthController.kt` (moves to `/health`), `HostFilter.kt` (Render's host name).
 - `cli/SampleDataCommands.kt` and `App.kt`: `clear-samples`, and refusing to seed another computer's database.
-- `ArchitectureTest.kt`: one line in "only persistence knows the database" adds `org.postgresql..` and `org.flywaydb..` to the packages the rule covers, which makes it stricter. You approved this on 2026-12-23. No other ArchUnit change is planned, and any other needs your yes first.
+- `ArchitectureTest.kt`: one line in "only persistence knows the database" adds `org.postgresql..` and `org.flywaydb..` to the packages the rule covers, which makes it stricter. You approved this on 2026-12-23. After the first test exceeded a second, you also approved loading the same production classes once in JUnit suite setup. Every rule and its coverage stay in place.
 - Tests: `ApiTest.kt`, `shared/AppTest.kt`, `shared/ListingTest.kt`, and new `TestDatabase.kt`, `SignInTest.kt`, `MigrationsTest.kt`, `SettingsTest.kt`. `python-database.sql` goes.
 
 **Part 3: Backend, records** (`accountable/crm`, main and test)
@@ -86,6 +86,7 @@ Each step ends with `npm run check:quick`, and each phase with `npm run check` a
 
 1. **Postgres replaces SQLite** (parts 1, 2, 3), with nothing new on screen. Compose, Flyway, the columns, the ArchUnit rule, and every existing test on Postgres. Look up the Supabase project's Postgres version and sort order first, through its read-only MCP server.
 2. **Try Render's limits early.** Run the jar in a stock Java container held to 0.1 CPU and 512 MB, and measure the start and the memory. If it takes more than about 3 minutes or runs out of memory, stop and show you the options before building on it.
+   - **Measured on December 23, 2026,** with Postgres beside it: the plain jar took 222s on a new database and 159s on an existing one, with 247 MB. Unpacked, with Java's start-up cache (`-XX:AOTCache`), it took 82s. With `-XX:TieredStopAtLevel=1 -Xmx256m` as well, it took 35s and 192 MB. Suggested for the image in step 10, if you agree.
 3. **Backend sign-in** (part 2): token check, people, sample sign-in, `/me`, `/config.json`, security headers. `ApiTest` signs in from here on.
 4. **Backend records** (part 3): who added and changed, versions and 409s, unlinking that raises versions, moves that take turns, sample data by teammate, and `clear-samples`.
 5. **Frontend** (parts 4 and 5, side by side, once step 4 has fixed the shape of the API): the sign-in screen and token; then "Added by", versions in forms, and "Load the latest version".
@@ -116,7 +117,7 @@ Each step ends with `npm run check:quick`, and each phase with `npm run check` a
 **Could change the plan**
 
 - **Render's free plan may be too slow for Spring Boot.** Step 2 measures it first. If it is slow, Java's start-up cache and a smaller memory setup come before any other option.
-- **Row-level security on Flyway's own table can hang,** because Flyway may hold that table while it migrates. `MigrationsTest` shows this in step 1. If it hangs, the table moves to a schema of its own that browsers can't reach, and the spec's line changes with it.
+- **Flyway locked its history table** during the step 1 migration test. The table now lives in a private schema and gets row-level security after migration.
 - **Postgres is slower in tests than SQLite in memory.** The large sample data test already takes 1.2s, over your limit. It splits in two: the generator is checked in memory, and saving is checked with a tenth of the records. The speed tests still load the full set. The main ArchUnit test took 0.88s, so if it passes a second I'll come to you rather than edit it.
 
 **To get right**

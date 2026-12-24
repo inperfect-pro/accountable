@@ -15,7 +15,6 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.lowerCase
 import org.jetbrains.exposed.v1.core.sum
-import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insertReturning
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.update
@@ -29,11 +28,13 @@ class SqlOrganizationStore : OrganizationStore {
     private val openDealCount = figure(Deals.select(Deals.id.count()).where { isOpenDeal })
     private val openValue = figure(Deals.select(Deals.valueCents.sum()).where { isOpenDeal })
 
-    private fun query() = Organizations.select(Organizations.columns + listOf(contactCount, openDealCount, openValue))
+    private fun query() = Organizations.withPeople(Organizations)
+        .select(Organizations.recordColumns + listOf(contactCount, openDealCount, openValue))
 
     private fun read(row: ResultRow) =
         Organization(
             id = row[Organizations.id],
+            revision = Organizations.revision(row),
             name = row[Organizations.name],
             website = row[Organizations.website],
             industry = row[Organizations.industry],
@@ -72,8 +73,11 @@ class SqlOrganizationStore : OrganizationStore {
         Organizations.insertReturning(listOf(Organizations.id)) { it.write(organization) }.single()[Organizations.id]
 
     override fun update(organization: Organization) {
-        Organizations.update({ Organizations.id eq organization.id }) { it.write(organization) }
+        val saved = Organizations.update({ Organizations.matches(organization.id, organization.revision.version - 1) }) {
+            it.write(organization)
+        }
+        checkSaved(saved)
     }
 
-    override fun delete(id: Long) = Organizations.deleteWhere { Organizations.id eq id } > 0
+    override fun delete(id: Long, version: Long) = Organizations.remove(id, version)
 }

@@ -1,6 +1,7 @@
 import { screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { renderApp } from "../../test/app";
+import { MAYA, revision } from "../../test/records";
 import type { Activity, RecordLink } from "../activities/api";
 import { RecentActivity } from "./RecentActivity";
 
@@ -11,6 +12,7 @@ let next = 0;
 function entry(type: Activity["type"], record: RecordLink, description: string): Activity {
   next += 1;
   return {
+    ...revision,
     id: next,
     type,
     record,
@@ -51,6 +53,7 @@ test("each entry says what happened, to whom, and when", () => {
   expect(screen.getAllByRole("link", { name: "Atlas renewal" })[0]).toHaveAttribute("href", "/deals/5");
   expect(screen.getAllByText(/· Lumen Energy/)).toHaveLength(3);
   expect(screen.getAllByText("Mar 4, 2025")).toHaveLength(6);
+  expect(screen.getAllByText(`by ${MAYA}`)).toHaveLength(6);
   expect(screen.queryByRole("button", { name: "Show more" })).not.toBeInTheDocument();
 });
 

@@ -26,6 +26,8 @@ Each of these has happened more than once:
 
 ## Checks
 
+Keep Docker running. The checks start PostgreSQL 17 on 127.0.0.1:5433 and use separate test databases.
+
 `npm run check` runs every check and fails if any fails. Run it before calling a piece of work done. `npm run check:quick` skips the end-to-end tests; `npm run format` fixes the formatting of the frontend.
 
 | Check        | Frontend   | Backend  | What it checks                                                                 |

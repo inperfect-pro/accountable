@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { toast } from "sonner";
+import { actionError } from "../../api/client";
 import { ConfirmDelete } from "../../components/ConfirmDelete";
 import { plural } from "../../lib/format";
 import { type OrganizationImpact, useDeleteOrganization, useOrganizationImpact } from "./api";
@@ -9,11 +11,16 @@ function message({ contacts, deals }: OrganizationImpact): string {
   return `Its ${linked.join(" and ")} will be kept without an organization.`;
 }
 
-type Props = { organization: { id: number; name: string }; onClose: () => void; onDeleted?: () => void };
+type Props = {
+  organization: { id: number; name: string; version: number };
+  onClose: () => void;
+  onDeleted?: () => void;
+};
 
 export function DeleteOrganization({ organization, onClose, onDeleted }: Props) {
+  const [version] = useState(organization.version);
   const impact = useOrganizationImpact(organization.id);
-  const remove = useDeleteOrganization(organization.id, () => {
+  const remove = useDeleteOrganization(organization.id, version, () => {
     toast.success("Organization deleted");
     (onDeleted ?? onClose)();
   });
@@ -22,7 +29,7 @@ export function DeleteOrganization({ organization, onClose, onDeleted }: Props) 
     <ConfirmDelete
       name={organization.name}
       message={impact.data && message(impact.data)}
-      error={(remove.error ?? impact.error)?.message}
+      error={remove.error ? actionError(remove.error) : impact.error?.message}
       pending={remove.isPending || remove.isSuccess}
       onCancel={onClose}
       onConfirm={() => remove.mutate()}

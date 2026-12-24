@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 import { toISODate } from "../../lib/dates";
+import { revision } from "../../test/records";
 import type { Deal } from "./api";
 import { DealForm } from "./DealForm";
 
@@ -89,6 +90,7 @@ test("a close date typed after choosing Won stays when an open stage is chosen a
 
 test("reopening a deal that was already won keeps its close date", async () => {
   const won: Deal = {
+    ...revision,
     id: 4,
     name: "Renewal",
     organization_id: null,

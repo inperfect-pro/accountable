@@ -1,5 +1,6 @@
 package accountable.crm.domain
 
+import accountable.shared.domain.Person
 import java.time.Instant
 import java.time.LocalDate
 
@@ -12,6 +13,7 @@ data class Organization(
     val website: String? = null,
     val industry: String? = null,
     val notes: String? = null,
+    val revision: Revision,
     val createdAt: Instant,
     val updatedAt: Instant,
     // Worked out from the other records when it is read.
@@ -38,6 +40,7 @@ data class Contact(
     val jobTitle: String? = null,
     val organizationId: Long? = null,
     val status: ContactStatus = ContactStatus.LEAD,
+    val revision: Revision,
     val createdAt: Instant,
     val updatedAt: Instant,
     // Looked up when it is read.
@@ -55,6 +58,7 @@ data class Deal(
     val closeDate: LocalDate,
     /** Its place in its column of the pipeline: the lowest is at the top. */
     val position: Double,
+    val revision: Revision,
     val createdAt: Instant,
     val updatedAt: Instant,
     // Looked up when it is read.
@@ -123,6 +127,7 @@ data class Activity(
     val done: Boolean = false,
     val fromStage: Stage? = null,
     val toStage: Stage? = null,
+    val revision: Revision,
     val createdAt: Instant,
     val updatedAt: Instant,
 ) {
@@ -132,12 +137,14 @@ data class Activity(
     companion object {
         /** The entry the app adds by itself when a deal changes stage. */
         fun ofStageChange(
+            person: Person,
             dealId: Long,
             from: Stage,
             to: Stage,
             happenedAt: Instant,
             loggedAt: Instant,
         ) = Activity(
+            revision = Revision(person),
             type = ActivityType.STAGE_CHANGE,
             record = RecordLink(RecordKind.DEAL, dealId),
             description = "Moved from ${from.label} to ${to.label}",

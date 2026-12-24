@@ -2,9 +2,13 @@ package accountable.shared.adapter.inbound.web
 
 import accountable.shared.domain.Invalid
 import accountable.shared.domain.NotFound
+import accountable.shared.domain.Stale
 import accountable.shared.domain.WHOLE_FORM
+import org.springframework.dao.DataAccessResourceFailureException
 import org.springframework.http.HttpStatus
 import org.springframework.http.converter.HttpMessageNotReadableException
+import org.springframework.security.authentication.AuthenticationServiceException
+import org.springframework.transaction.CannotCreateTransactionException
 import org.springframework.web.HttpMediaTypeNotSupportedException
 import org.springframework.web.HttpRequestMethodNotSupportedException
 import org.springframework.web.bind.annotation.ExceptionHandler
@@ -23,6 +27,19 @@ class ErrorResponse(
 
 @RestControllerAdvice
 class ErrorResponses {
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.CONFLICT)
+    fun stale(error: Stale) = ErrorResponse(error.message.orEmpty())
+
+    @ExceptionHandler(DataAccessResourceFailureException::class, CannotCreateTransactionException::class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    fun unavailable() = ErrorResponse("Can't reach the database. Try again in a minute.")
+
+    /** The project's keys, which a token is checked against, can't be read. */
+    @ExceptionHandler(AuthenticationServiceException::class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    fun uncheckedSignIn() = ErrorResponse("Can't check your sign-in. Try again in a minute.")
+
     @ExceptionHandler
     @ResponseStatus(HttpStatus.UNPROCESSABLE_CONTENT)
     fun invalid(error: Invalid) = ErrorResponse(error.errors)

@@ -1,9 +1,10 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { type Call, failure, type Handler, renderApp, stubServer } from "../../test/app";
+import { revision } from "../../test/records";
 import { ContactPage } from "./ContactPage";
 
-const stamp = { created_at: "2026-11-02T09:30:00Z", updated_at: "2026-12-01T14:05:00Z" };
+const stamp = { ...revision, created_at: "2026-11-02T09:30:00Z", updated_at: "2026-12-01T14:05:00Z" };
 
 const nora = {
   id: 7,
@@ -41,6 +42,7 @@ const note = {
   happened_at: "2026-12-10T15:00:00Z",
   follow_up_date: null,
   done: false,
+  ...revision,
 };
 
 const pageOf =
@@ -74,6 +76,7 @@ test("shows the contact's details, deals and activity", async () => {
   expect(within(details).getByText("Qualified")).toBeVisible();
   expect(within(details).getByText("555-0142")).toBeVisible();
   expect(within(details).getByText("nora@atlasdental.com")).toBeVisible();
+  expect(within(details).getByText(/^Added by maya\.collins@accountable\.example, /)).toBeVisible();
   expect(await within(panel("Deals")).findByRole("link", { name: "Atlas renewal" })).toHaveAttribute(
     "href",
     "/deals/3",

@@ -1,9 +1,10 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { type Call, failure, type Handler, renderApp, stubServer } from "../../test/app";
+import { revision } from "../../test/records";
 import { OrganizationPage } from "./OrganizationPage";
 
-const stamp = { created_at: "2026-11-02T09:30:00Z", updated_at: "2026-12-01T14:05:00Z" };
+const stamp = { ...revision, created_at: "2026-11-02T09:30:00Z", updated_at: "2026-12-01T14:05:00Z" };
 
 const atlas = {
   id: 1,
@@ -53,6 +54,7 @@ const call = {
   happened_at: "2026-12-10T15:00:00Z",
   follow_up_date: null,
   done: false,
+  ...revision,
 };
 
 /** A page of a list, which serves whichever page was asked for. */

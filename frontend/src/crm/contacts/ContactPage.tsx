@@ -1,6 +1,7 @@
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import { AddedBy } from "../../components/AddedBy";
 import { PageHeader } from "../../components/PageHeader";
 import { Details, Panel, PanelPages, RecordColumns, RecordMissing, usePanelPage } from "../../components/RecordPage";
 import { useLastPageGuard } from "../../components/useListParams";
@@ -60,6 +61,7 @@ export function ContactPage() {
                   ["Email", contact.email],
                 ]}
               />
+              <AddedBy email={contact.created_by} date={contact.created_at} />
             </Panel>
             <Panel title="Deals">
               {deals.data && <DealList deals={deals.data.items} />}

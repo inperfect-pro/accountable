@@ -3,7 +3,7 @@ import { expect, test, vi } from "vitest";
 import { failure, renderApp, stubServer } from "../../test/app";
 import { DeleteOrganization } from "./DeleteOrganization";
 
-const atlas = { id: 1, name: "Atlas Dental Group" };
+const atlas = { id: 1, name: "Atlas Dental Group", version: 4 };
 
 function open({ onDeleted }: { onDeleted?: () => void } = {}) {
   const onClose = vi.fn();

@@ -17,7 +17,6 @@ import org.jetbrains.exposed.v1.core.inSubQuery
 import org.jetbrains.exposed.v1.core.lessEq
 import org.jetbrains.exposed.v1.core.or
 import org.jetbrains.exposed.v1.jdbc.Query
-import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insertReturning
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.update
@@ -38,8 +37,9 @@ class SqlActivityStore : ActivityStore {
             .join(contactOrganization, JoinType.LEFT, Contacts.organizationId, contactOrganizationId)
             .join(Deals, JoinType.LEFT, Activities.dealId, Deals.id)
             .join(dealOrganization, JoinType.LEFT, Deals.organizationId, dealOrganizationId)
+            .withPeople(Activities)
             .select(
-                Activities.columns +
+                Activities.recordColumns +
                     listOf(
                         Contacts.name,
                         contactOrganization[Organizations.name],
@@ -62,6 +62,7 @@ class SqlActivityStore : ActivityStore {
     private fun read(row: ResultRow) =
         Activity(
             id = row[Activities.id],
+            revision = Activities.revision(row),
             type = row[Activities.type],
             record = readRecord(row),
             description = row[Activities.description],
@@ -84,10 +85,13 @@ class SqlActivityStore : ActivityStore {
         Activities.insertReturning(listOf(Activities.id)) { it.write(activity) }.single()[Activities.id]
 
     override fun update(activity: Activity) {
-        Activities.update({ Activities.id eq activity.id }) { it.write(activity) }
+        val saved = Activities.update({ Activities.matches(activity.id, activity.revision.version - 1) }) {
+            it.write(activity)
+        }
+        checkSaved(saved)
     }
 
-    override fun delete(id: Long) = Activities.deleteWhere { Activities.id eq id } > 0
+    override fun delete(id: Long, version: Long) = Activities.remove(id, version)
 
     override fun countOfContact(contactId: Long) =
         Activities.select(Activities.id).where { Activities.contactId eq contactId }.count()

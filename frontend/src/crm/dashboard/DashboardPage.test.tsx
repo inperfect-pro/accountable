@@ -3,11 +3,13 @@ import { expect, test } from "vitest";
 import { addDays, today } from "../../lib/dates";
 import { formatLongDate } from "../../lib/format";
 import { failure, renderApp, stubServer } from "../../test/app";
+import { revision } from "../../test/records";
 import type { Activity } from "../activities/api";
 import type { Dashboard } from "./api";
 import { DashboardPage } from "./DashboardPage";
 
 const followUp: Activity = {
+  ...revision,
   id: 3,
   type: "call",
   record: { kind: "contact", id: 7, name: "Nora Quinn", organization_name: "Atlas Dental Group" },
@@ -18,6 +20,7 @@ const followUp: Activity = {
 };
 
 const logged: Activity = {
+  ...revision,
   id: 4,
   type: "email",
   record: { kind: "contact", id: 8, name: "Priya Raman", organization_name: null },

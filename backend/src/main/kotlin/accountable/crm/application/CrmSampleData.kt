@@ -2,6 +2,7 @@ package accountable.crm.application
 
 import accountable.shared.application.Field.Given
 import accountable.shared.application.SampleData
+import accountable.shared.application.SampleTeammates
 import accountable.shared.application.TimeSource
 import org.springframework.stereotype.Service
 import java.time.Instant
@@ -31,7 +32,7 @@ class CrmSampleData(
     }
 
     private fun loadOrganizations() =
-        SAMPLE_ORGANIZATIONS.associate { sample ->
+        SAMPLE_ORGANIZATIONS.mapIndexed { number, sample ->
             val fields =
                 OrganizationFields(
                     name = Given(sample.name),
@@ -39,8 +40,8 @@ class CrmSampleData(
                     website = Given(sample.website),
                     notes = Given(sample.notes),
                 )
-            sample.name to organizations.create(fields).id
-        }
+            sample.name to organizations.create(teammate(number), fields).id
+        }.toMap()
 
     private fun loadContacts(organizationIds: Map<String, Long>): Map<String, Long> {
         val domains = SAMPLE_ORGANIZATIONS.associate { it.name to it.website }
@@ -55,7 +56,7 @@ class CrmSampleData(
                         organizationId = Given(organizationIds.getValue(sample.organization)),
                         status = Given(sample.status),
                     )
-                sample.name to contacts.create(fields).id
+                sample.name to contacts.create(teammate(number), fields).id
             }.toMap()
     }
 
@@ -75,9 +76,11 @@ class CrmSampleData(
                 valueCents = Given(sample.dollars * 100),
                 closeDate = Given(today.plusDays(sample.closesInDays ?: -sample.steps.last().daysAgo)),
             )
-        val id = deals.create(fields, at = moment(created.daysAgo, "09:30")).id
-        for (step in sample.steps.drop(1)) deals.update(id, stepTo(step), at = momentOf(step))
-        return id
+        var deal = deals.create(teammate(SAMPLE_DEALS.indexOf(sample)), fields, at = moment(created.daysAgo, "09:30"))
+        for (step in sample.steps.drop(1)) {
+            deal = deals.update(deal.revision.createdBy, deal.revision.version, deal.id, stepTo(step), at = momentOf(step))
+        }
+        return deal.id
     }
 
     private fun stepTo(step: Step): DealFields {
@@ -96,6 +99,7 @@ class CrmSampleData(
         val dealId = dealIds[sample.record]
         val contactId = if (dealId == null) contactIds.getValue(sample.record) else null
         activities.create(
+            teammate(SAMPLE_ACTIVITIES.indexOf(sample)),
             ActivityFields(
                 type = Given(sample.type),
                 contactId = Given(contactId),
@@ -117,3 +121,5 @@ class CrmSampleData(
         return minOf(day.atTime(LocalTime.parse(at)).atZone(time.zone).toInstant(), time.now())
     }
 }
+
+internal fun teammate(index: Int) = SampleTeammates.all[index % SampleTeammates.all.size]

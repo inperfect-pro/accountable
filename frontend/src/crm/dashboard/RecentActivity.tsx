@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { AddedBy } from "../../components/AddedBy";
 import { EmptyState } from "../../components/EmptyState";
 import { today } from "../../lib/dates";
 import { formatWhen } from "../../lib/format";
@@ -47,6 +48,7 @@ export function RecentActivity({ entries }: { entries: Activity[] }) {
                 <Link to={recordPath(entry.record)}>{entry.record.name}</Link>
                 {entry.record.organization_name && ` · ${entry.record.organization_name}`}
               </p>
+              <AddedBy email={entry.created_by} />
             </div>
             <span className={styles.when}>{formatWhen(entry.happened_at, now)}</span>
           </li>

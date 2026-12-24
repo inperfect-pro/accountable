@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { failure, renderApp, stubServer } from "../../test/app";
+import { revision } from "../../test/records";
 import type { Deal } from "../deals/api";
 import type { Stage } from "../deals/stages";
 import type { Board } from "./board";
@@ -10,6 +11,7 @@ let next = 0;
 function deal(name: string, stage: Stage, value: number, probability: number, extra: Partial<Deal> = {}): Deal {
   next += 1;
   return {
+    ...revision,
     id: next,
     name,
     stage,
@@ -157,7 +159,7 @@ test("a card moved with the keyboard is saved where it was dropped", async () =>
 });
 
 test("a move that isn't saved puts the card back and says so", async () => {
-  open({ "POST /deals/1/move": failure(409, { form: "The deal was deleted." }) });
+  open({ "POST /deals/1/move": failure(404, { form: "The deal was deleted." }) });
   await screen.findByText("Atlas renewal");
 
   await moveDown("Atlas renewal");

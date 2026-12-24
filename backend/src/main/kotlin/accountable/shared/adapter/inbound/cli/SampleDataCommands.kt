@@ -17,7 +17,7 @@ fun seedUsage(options: List<String>): String? {
 
 /** Prepares the database when the app starts, before it answers any request. */
 @Component
-@Profile("!seed")
+@Profile("!seed & !clear-samples")
 class PrepareOnStart(
     private val sampleData: SampleDataReset,
 ) : SmartInitializingSingleton {
@@ -26,7 +26,7 @@ class PrepareOnStart(
 
 /** Empties the database and loads the sample data: seed [--large] */
 @Component
-@Profile("seed")
+@Profile("local & seed")
 class SeedCommand(
     private val sampleData: SampleDataReset,
 ) : ApplicationRunner {
@@ -35,5 +35,26 @@ class SeedCommand(
 
         println("Loaded " + counts.entries.joinToString { (table, rows) -> "$rows $table" })
         println("Database: ${sampleData.address}")
+    }
+}
+
+@Component
+@Profile("clear-samples & !local")
+class ClearSamplesCommand(private val sampleData: SampleDataReset) : ApplicationRunner {
+    override fun run(args: ApplicationArguments) = confirm { readlnOrNull() }
+
+    fun confirm(answer: () -> String?) {
+        val selection = sampleData.preview()
+        if (selection.all { it.remove.isEmpty() }) {
+            println("There are no samples to clear.")
+            return
+        }
+        selection.forEach { println("${it.table}: delete ${it.remove.size}, keep ${it.keep}") }
+        println("This cannot be undone. Type yes to clear these samples.")
+        when {
+            answer() != "yes" -> println("Nothing deleted.")
+            sampleData.clear(selection) -> println("Samples cleared.")
+            else -> println("The records changed. Nothing deleted. Run the command again.")
+        }
     }
 }

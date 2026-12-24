@@ -2,6 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { addDays, today } from "../../lib/dates";
 import { renderApp, stubServer } from "../../test/app";
+import { MAYA, revision } from "../../test/records";
 import type { Activity, RecordLink } from "../activities/api";
 import { FollowUps } from "./FollowUps";
 
@@ -12,6 +13,7 @@ let next = 0;
 function followUp(description: string, inDays: number, record: RecordLink = nora): Activity {
   next += 1;
   return {
+    ...revision,
     id: next,
     type: "call",
     record,
@@ -40,6 +42,7 @@ test("follow-ups show what to do, for whom, and when it is due", () => {
   expect(screen.getByRole("link", { name: "Atlas renewal" })).toHaveAttribute("href", "/deals/5");
   expect(screen.getAllByText(/· Atlas Dental Group/)).toHaveLength(2);
   expect(screen.getAllByRole("checkbox")).toHaveLength(3);
+  expect(screen.getAllByText(`by ${MAYA}`)).toHaveLength(3);
 });
 
 test("with nothing due it says how to add one", () => {
@@ -47,6 +50,16 @@ test("with nothing due it says how to add one", () => {
 
   expect(screen.getByText("0 overdue · 0 in the next 7 days")).toBeVisible();
   expect(screen.getByText("No follow-ups due. Log an activity with a follow-up date.")).toBeVisible();
+});
+
+test("a follow-up can't be ticked again while it is saved", async () => {
+  const item = followUp("Send the revised quote", -1);
+  stubServer({ [`PATCH /activities/${item.id}`]: () => new Promise(() => {}) });
+  const { user } = renderApp(<FollowUps groups={{ overdue: [item], today: [], next_7_days: [] }} />);
+
+  await user.click(screen.getByRole("checkbox"));
+
+  await waitFor(() => expect(screen.getByRole("checkbox")).toBeDisabled());
 });
 
 test("marking a follow-up done saves it and says so", async () => {

@@ -9,6 +9,7 @@ import accountable.crm.domain.Organization
 import accountable.crm.domain.POSITION_STEP
 import accountable.crm.domain.RecordKind
 import accountable.crm.domain.RecordLink
+import accountable.crm.domain.Revision
 import accountable.crm.domain.Stage
 import java.time.Instant
 import java.time.LocalDate
@@ -96,19 +97,20 @@ internal class LargeData(
     private val today: LocalDate,
     private val now: Instant,
     private val zone: ZoneId,
+    private val divisor: Int = 1,
 ) {
     // Java's own generator, because it is specified to give the same numbers in every version.
     private val random = Random(SEED).asKotlinRandom()
 
     val organizations = makeOrganizations()
-    val contacts = List(CONTACT_COUNT) { makeContact(id = it + 1L) }
+    val contacts = List(CONTACT_COUNT / divisor) { makeContact(id = it + 1L) }
     private val contactsOf = contacts.groupBy { it.organizationId }
 
     private val cardsPlaced = mutableMapOf<Stage, Int>()
     private val stageChanges = mutableListOf<Activity>()
     val deals = makeDeals()
     val activities =
-        (stageChanges + List(ACTIVITY_COUNT - stageChanges.size) { makeActivity(it) })
+        (stageChanges + List(ACTIVITY_COUNT / divisor - stageChanges.size) { makeActivity(it) })
             .mapIndexed { number, activity -> activity.copy(id = number + 1L) }
 
     private fun moment(daysAgo: Long): Instant {
@@ -118,9 +120,10 @@ internal class LargeData(
 
     private fun makeOrganizations(): List<Organization> {
         val names = PREFIXES.flatMap { first -> SUFFIXES.map { last -> "$first $last" } }.shuffled(random)
-        return names.take(ORGANIZATION_COUNT).mapIndexed { number, name ->
+        return names.take(ORGANIZATION_COUNT / divisor).mapIndexed { number, name ->
             val at = moment(random.nextLong(1L..700L))
             Organization(
+                revision = Revision(teammate((number + 1L).toInt())),
                 id = number + 1L,
                 name = name,
                 industry = INDUSTRIES.random(random),
@@ -136,6 +139,7 @@ internal class LargeData(
         val last = LAST_NAMES.random(random)
         val at = moment(random.nextLong(1L..700L))
         return Contact(
+            revision = Revision(teammate((id).toInt())),
             id = id,
             name = "$first $last",
             email = "$first.$last$id@example.com".lowercase(),
@@ -149,9 +153,9 @@ internal class LargeData(
     }
 
     private fun makeDeals(): List<Deal> {
-        val open = Stage.OPEN.flatMap { stage -> List(OPEN_PER_STAGE) { stage to null } }
-        val recent = List(RECENTLY_CLOSED) { RESULTS.random(random) to random.nextLong(0L..29L) }
-        val earlier = List(CLOSED_EARLIER) { RESULTS.random(random) to random.nextLong(31L..730L) }
+        val open = Stage.OPEN.flatMap { stage -> List(OPEN_PER_STAGE / divisor) { stage to null } }
+        val recent = List(RECENTLY_CLOSED / divisor) { RESULTS.random(random) to random.nextLong(0L..29L) }
+        val earlier = List(CLOSED_EARLIER / divisor) { RESULTS.random(random) to random.nextLong(31L..730L) }
         return (open + recent + earlier).mapIndexed { number, (stage, closedDaysAgo) ->
             makeDeal(number + 1L, stage, closedDaysAgo)
         }
@@ -170,6 +174,7 @@ internal class LargeData(
         val place = cardsPlaced.merge(stage, 1, Int::plus)!! - 1
         makeHistory(id, stage, createdDaysAgo, lastChange)
         return Deal(
+            revision = Revision(teammate((id).toInt())),
             id = id,
             name = "${PRODUCTS.random(random)} $id",
             organizationId = organizationId,
@@ -202,7 +207,7 @@ internal class LargeData(
         if (!stage.isOpen) days[days.lastIndex] = lastChange
         passed.zipWithNext().zip(days) { (from, to), daysAgo ->
             val at = moment(daysAgo)
-            stageChanges += Activity.ofStageChange(dealId, from, to, happenedAt = at, loggedAt = at)
+            stageChanges += Activity.ofStageChange(teammate(dealId.toInt()), dealId, from, to, happenedAt = at, loggedAt = at)
         }
     }
 
@@ -210,6 +215,7 @@ internal class LargeData(
         val onContact = random.nextDouble() < 0.6
         val at = moment(random.nextLong(0L..700L))
         return Activity(
+            revision = Revision(teammate(number)),
             type = ActivityType.BY_HAND.random(random),
             record =
                 if (onContact) {
@@ -219,7 +225,7 @@ internal class LargeData(
                 },
             description = NOTES.random(random),
             happenedAt = at,
-            followUpDate = if (number < FOLLOW_UPS) today.plusDays(random.nextLong(-10L..45L)) else null,
+            followUpDate = if (number < FOLLOW_UPS / divisor) today.plusDays(random.nextLong(-10L..45L)) else null,
             createdAt = at,
             updatedAt = at,
         )

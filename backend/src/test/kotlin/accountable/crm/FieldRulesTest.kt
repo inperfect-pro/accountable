@@ -39,15 +39,15 @@ class FieldRulesTest : ApiTest() {
 
     @Test
     fun `a new record needs its required fields`() {
-        assertEquals(mapOf("name" to REQUIRED), errorsOf { organizations.create(OrganizationFields()) })
-        assertEquals(mapOf("name" to REQUIRED), errorsOf { contacts.create(ContactFields()) })
+        assertEquals(mapOf("name" to REQUIRED), errorsOf { organizations.create(person, OrganizationFields()) })
+        assertEquals(mapOf("name" to REQUIRED), errorsOf { contacts.create(person, ContactFields()) })
         assertEquals(
             mapOf("name" to REQUIRED, "value_cents" to REQUIRED, "close_date" to REQUIRED),
-            errorsOf { deals.create(DealFields()) },
+            errorsOf { deals.create(person, DealFields()) },
         )
         assertEquals(
             mapOf("type" to REQUIRED, "description" to REQUIRED, "form" to "Choose either a contact or a deal."),
-            errorsOf { activities.create(ActivityFields()) },
+            errorsOf { activities.create(person, ActivityFields()) },
         )
     }
 
@@ -55,12 +55,13 @@ class FieldRulesTest : ApiTest() {
     fun `values that break a rule are all listed`() {
         assertEquals(
             mapOf("name" to REQUIRED, "email" to "Enter an email address like name@company.com."),
-            errorsOf { contacts.create(ContactFields(name = Given(" "), email = Given("ann@lumen"))) },
+            errorsOf { contacts.create(person, ContactFields(name = Given(" "), email = Given("ann@lumen"))) },
         )
         assertEquals(
             mapOf("value_cents" to "Must be 0 or more.", "probability" to "Must be 100 or less."),
             errorsOf {
                 deals.create(
+                    person,
                     DealFields(
                         name = Given("Kiosks"),
                         valueCents = Given(-1),
@@ -73,7 +74,7 @@ class FieldRulesTest : ApiTest() {
         val byHand = ActivityFields(type = Given(ActivityType.STAGE_CHANGE), description = Given(""))
         assertEquals(
             mapOf("type" to "Choose one of the options.", "description" to REQUIRED),
-            errorsOf { activities.create(byHand.copy(contactId = Given(createContact("name" to "Ann").id))) },
+            errorsOf { activities.create(person, byHand.copy(contactId = Given(createContact("name" to "Ann").id))) },
         )
     }
 
@@ -85,16 +86,16 @@ class FieldRulesTest : ApiTest() {
 
         assertEquals(
             mapOf("name" to REQUIRED),
-            errorsOf { organizations.update(organization, OrganizationFields(name = Given("")), Problems()) },
+            errorsOf { organizations.update(person, 1, organization, OrganizationFields(name = Given("")), Problems()) },
         )
         assertEquals(
             setOf("email"),
-            errorsOf { contacts.update(contact, ContactFields(email = Given("ann")), Problems()) }.keys,
+            errorsOf { contacts.update(person, 1, contact, ContactFields(email = Given("ann")), Problems()) }.keys,
         )
         assertEquals(
             mapOf("value_cents" to "Enter an amount up to $100,000,000,000.", "probability" to "Must be 0 or more."),
-            errorsOf { deals.update(deal, DealFields(valueCents = Given(Long.MAX_VALUE), probability = Given(-1))) },
+            errorsOf { deals.update(person, 1, deal, DealFields(valueCents = Given(Long.MAX_VALUE), probability = Given(-1))) },
         )
-        assertEquals("Ann", contacts.update(contact, ContactFields(), Problems()).name)
+        assertEquals("Ann", contacts.update(person, 1, contact, ContactFields(), Problems()).name)
     }
 }

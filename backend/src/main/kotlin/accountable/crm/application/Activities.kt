@@ -4,12 +4,14 @@ import accountable.crm.domain.Activity
 import accountable.crm.domain.ActivityType
 import accountable.crm.domain.RecordKind
 import accountable.crm.domain.RecordLink
+import accountable.crm.domain.Revision
 import accountable.crm.domain.loggedByHandProblem
 import accountable.shared.application.Field
 import accountable.shared.application.TimeSource
 import accountable.shared.application.or
 import accountable.shared.application.value
 import accountable.shared.domain.Invalid
+import accountable.shared.domain.Person
 import accountable.shared.domain.Problems
 import accountable.shared.domain.WHOLE_FORM
 import accountable.shared.domain.blankProblem
@@ -43,6 +45,7 @@ class Activities(
     private val time: TimeSource,
 ) {
     fun create(
+        person: Person,
         fields: ActivityFields,
         problems: Problems = Problems(),
     ): Activity {
@@ -55,6 +58,7 @@ class Activities(
         val now = time.now()
         val activity =
             Activity(
+                revision = Revision(person),
                 type = fields.type.value(),
                 record = checkNotNull(record),
                 description = fields.description.value(),
@@ -68,6 +72,8 @@ class Activities(
     }
 
     fun update(
+        person: Person,
+        version: Long,
         id: Long,
         fields: ActivityFields,
         problems: Problems,
@@ -85,6 +91,7 @@ class Activities(
         problems.throwIfAny()
         activities.update(
             current.copy(
+                revision = current.revision.changed(person, version),
                 type = fields.type.or(current.type),
                 description = fields.description.or(current.description),
                 happenedAt = fields.happenedAt.or(null) ?: current.happenedAt,
@@ -96,10 +103,12 @@ class Activities(
         return found(KIND, activities.find(id))
     }
 
-    fun delete(id: Long) {
+    fun get(id: Long) = found(KIND, activities.find(id))
+
+    fun delete(id: Long, version: Long) {
         val current = found(KIND, activities.find(id))
         if (current.type == ActivityType.STAGE_CHANGE) throw Invalid(WHOLE_FORM, BY_THE_APP)
-        activities.delete(id)
+        activities.delete(id, version)
     }
 
     fun ofContact(contactId: Long): List<Activity> {

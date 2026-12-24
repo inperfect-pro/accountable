@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { useVersionedForm } from "../../components/useVersionedForm";
 import { EntityPicker } from "../../components/EntityPicker";
 import { FormActions, FormRow, Input, Select, showServerErrors, TextArea } from "../../components/Form";
 import { SlideOver } from "../../components/SlideOver";
@@ -26,8 +27,13 @@ const defaults = (activity: Activity | undefined, fixed: Fixed | undefined): Act
   follow_up_date: activity?.follow_up_date ?? "",
 });
 
-export function ActivityForm({ record, activity, onClose }: Props) {
-  const save = useSaveActivity(activity?.id);
+export function ActivityForm(props: Props) {
+  const { record, loadLatest } = useVersionedForm(props.activity, "activities");
+  return <Editor key={record?.version} {...props} activity={record} loadLatest={loadLatest} />;
+}
+
+function Editor({ loadLatest, record, activity, onClose }: Props & { loadLatest: () => Promise<void> }) {
+  const save = useSaveActivity(activity?.id, activity?.version);
   const fixed = activity?.record ?? record;
   const form = useForm<ActivityFields, unknown, ActivityData>({
     resolver: zodResolver(activitySchema),
@@ -73,7 +79,7 @@ export function ActivityForm({ record, activity, onClose }: Props) {
         </FormRow>
         <TextArea form={form} name="description" label="Description" />
         <Input form={form} name="follow_up_date" label="Follow-up date" type="date" className="num" />
-        <FormActions error={errors.root?.message} saving={form.formState.isSubmitting} onCancel={onClose} />
+        <FormActions form={form} loadLatest={loadLatest} onCancel={onClose} />
       </form>
     </SlideOver>
   );

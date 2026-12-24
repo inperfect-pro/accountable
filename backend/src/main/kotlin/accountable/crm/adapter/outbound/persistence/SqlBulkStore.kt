@@ -17,19 +17,15 @@ class SqlBulkStore : BulkStore {
         activities: List<Activity>,
     ) {
         Organizations.batchInsert(organizations, shouldReturnGeneratedValues = false) {
-            this[Organizations.id] = it.id
             write(it)
         }
         Contacts.batchInsert(contacts, shouldReturnGeneratedValues = false) {
-            this[Contacts.id] = it.id
             write(it)
         }
         Deals.batchInsert(deals, shouldReturnGeneratedValues = false) {
-            this[Deals.id] = it.id
             write(it)
         }
         Activities.batchInsert(activities, shouldReturnGeneratedValues = false) {
-            this[Activities.id] = it.id
             write(it)
         }
     }

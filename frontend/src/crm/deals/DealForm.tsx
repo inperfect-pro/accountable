@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRef } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
+import { useVersionedForm } from "../../components/useVersionedForm";
 import { EntityPicker } from "../../components/EntityPicker";
 import { FormActions, FormRow, Input, Select, showServerErrors } from "../../components/Form";
 import { SlideOver } from "../../components/SlideOver";
@@ -25,8 +26,13 @@ type Props = {
 const picked = (id: number | null | undefined, name: string | null | undefined): Picked | null =>
   id ? { id, name: name! } : null;
 
-export function DealForm({ deal, stage = "new", onClose }: Props) {
-  const save = useSaveDeal(deal?.id);
+export function DealForm(props: Props) {
+  const { record, loadLatest } = useVersionedForm(props.deal, "deals");
+  return <Editor key={record?.version} {...props} deal={record} loadLatest={loadLatest} />;
+}
+
+function Editor({ loadLatest, deal, stage = "new", onClose }: Props & { loadLatest: () => Promise<void> }) {
+  const save = useSaveDeal(deal?.id, deal?.version);
   const form = useForm<DealFields, unknown, DealData>({
     resolver: zodResolver(dealSchema),
     defaultValues: deal
@@ -143,7 +149,7 @@ export function DealForm({ deal, stage = "new", onClose }: Props) {
           <Input form={form} name="value" label="Value ($)" inputMode="decimal" className="num" />
           <Input form={form} name="close_date" label="Close date" type="date" className="num" />
         </FormRow>
-        <FormActions error={errors.root?.message} saving={form.formState.isSubmitting} onCancel={onClose} />
+        <FormActions form={form} loadLatest={loadLatest} onCancel={onClose} />
       </form>
     </SlideOver>
   );

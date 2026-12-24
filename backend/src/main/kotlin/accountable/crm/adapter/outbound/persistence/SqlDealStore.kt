@@ -8,22 +8,24 @@ import accountable.crm.domain.Stage
 import accountable.shared.adapter.outbound.persistence.has
 import accountable.shared.adapter.outbound.persistence.page
 import accountable.shared.application.Listing
+import org.jetbrains.exposed.v1.core.CustomFunction
 import org.jetbrains.exposed.v1.core.Expression
 import org.jetbrains.exposed.v1.core.JoinType
 import org.jetbrains.exposed.v1.core.LongColumnType
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
+import org.jetbrains.exposed.v1.core.TextColumnType
 import org.jetbrains.exposed.v1.core.between
 import org.jetbrains.exposed.v1.core.castTo
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inList
+import org.jetbrains.exposed.v1.core.longLiteral
 import org.jetbrains.exposed.v1.core.lowerCase
 import org.jetbrains.exposed.v1.core.min
 import org.jetbrains.exposed.v1.core.or
 import org.jetbrains.exposed.v1.core.times
 import org.jetbrains.exposed.v1.jdbc.Query
 import org.jetbrains.exposed.v1.jdbc.andWhere
-import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insertReturning
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.update
@@ -37,11 +39,13 @@ class SqlDealStore : DealStore {
         Deals
             .join(Organizations, JoinType.LEFT, Deals.organizationId, Organizations.id)
             .join(Contacts, JoinType.LEFT, Deals.contactId, Contacts.id)
-            .select(Deals.columns + Organizations.name + Contacts.name)
+            .withPeople(Deals)
+            .select(Deals.recordColumns + Organizations.name + Contacts.name)
 
     private fun read(row: ResultRow) =
         Deal(
             id = row[Deals.id],
+            revision = Deals.revision(row),
             name = row[Deals.name],
             organizationId = row[Deals.organizationId],
             contactId = row[Deals.contactId],
@@ -103,11 +107,28 @@ class SqlDealStore : DealStore {
 
     override fun insert(deal: Deal) = Deals.insertReturning(listOf(Deals.id)) { it.write(deal) }.single()[Deals.id]
 
-    override fun update(deal: Deal) {
-        Deals.update({ Deals.id eq deal.id }) { it.write(deal) }
+    override fun lockBoard() {
+        // One transaction at a time computes card positions, even across app instances.
+        select(CustomFunction<String>("pg_advisory_xact_lock", TextColumnType(), longLiteral(27101))).single()
     }
 
-    override fun delete(id: Long) = Deals.deleteWhere { Deals.id eq id } > 0
+    override fun reorder(deal: Deal) {
+        val saved = Deals.update({ Deals.matches(deal.id, deal.revision.version) }) {
+            it[position] = deal.position
+            it[updatedAt] = deal.updatedAt
+            it[updatedBy] = deal.revision.updatedBy.id
+        }
+        checkSaved(saved)
+    }
+
+    override fun update(deal: Deal, moved: Boolean) {
+        val saved = Deals.update({ Deals.matches(deal.id, deal.revision.version - 1) }) {
+            it.write(deal, moved)
+        }
+        checkSaved(saved)
+    }
+
+    override fun delete(id: Long, version: Long) = Deals.remove(id, version)
 
     override fun highestCard(stage: Stage): Double? {
         val lowest = Deals.position.min()

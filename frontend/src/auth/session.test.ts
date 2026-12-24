@@ -1,0 +1,179 @@
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { failure, stubServer } from "../test/app";
+import { MAYA } from "../test/records";
+import { granted, openTab, refused, samples, signedInTab, signInRoutes } from "../test/signIn";
+
+beforeEach(() => localStorage.clear());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+test("a new browser is signed out, and knows the sample teammates", async () => {
+  stubServer(signInRoutes);
+  const tab = await openTab();
+  await tab.connect();
+
+  await vi.waitFor(() => expect(tab.session().ready).toBe(true));
+  expect(tab.session()).toMatchObject({ account: undefined, samples });
+  expect(tab.session().ended).toBeFalsy();
+});
+
+test("signing in tells the listeners who it is, and a refresh keeps them signed in", async () => {
+  stubServer(signInRoutes);
+  const tab = await openTab();
+  const listener = vi.fn();
+  const forget = tab.subscribe(listener);
+  await tab.connect();
+
+  expect(await tab.signIn(` ${MAYA} `, samples.password)).toBeUndefined();
+
+  expect(tab.session().account).toEqual({ id: "maya", email: MAYA, token: "token-1" });
+  expect(listener).toHaveBeenCalled();
+  forget();
+
+  const refreshed = await openTab();
+  await refreshed.connect();
+  await vi.waitFor(() => expect(refreshed.session().account?.email).toBe(MAYA));
+});
+
+test("a wrong password and an unreachable service each say so", async () => {
+  const answers = { token: refused() };
+  stubServer({ ...signInRoutes, "POST /auth/v1/token": () => answers.token });
+  const tab = await openTab();
+  expect(await tab.signIn(MAYA, "wrong")).toBe(tab.offline);
+  await tab.connect();
+
+  expect(await tab.signIn(MAYA, "wrong")).toBe("That email and password don't match. Try again.");
+  answers.token = new Response("", { status: 503 });
+  expect(await tab.signIn(MAYA, samples.password)).toBe(tab.offline);
+  expect(tab.session().account).toBeUndefined();
+});
+
+test("when the settings can't be loaded, it says so and can try again", async () => {
+  stubServer({ "GET /config.json": failure(503, {}) });
+  const tab = await openTab();
+  await tab.connect();
+  expect(tab.session().offline).toBe(true);
+
+  stubServer(signInRoutes);
+  await tab.connect();
+  await vi.waitFor(() => expect(tab.session()).toMatchObject({ ready: true, account: undefined }));
+  expect(tab.session().offline).toBeUndefined();
+});
+
+test("the shared app signs in at its Supabase project, with the publishable key", async () => {
+  const asked: { url: string; key: string | null }[] = [];
+  vi.stubGlobal("fetch", async (url: string, options?: RequestInit) => {
+    if (url === "/config.json") return new Response(JSON.stringify({ url: "https://team.supabase.co", key: "public" }));
+    asked.push({ url, key: new Headers(options?.headers).get("apikey") });
+    return new Response(JSON.stringify(granted()));
+  });
+  const tab = await openTab();
+  await tab.connect();
+  await tab.signIn(MAYA, "a password");
+
+  expect(asked).toEqual([{ url: "https://team.supabase.co/auth/v1/token?grant_type=password", key: "public" }]);
+  expect(tab.session().samples).toBeUndefined();
+});
+
+test("signing out ends the session here and in every other tab", async () => {
+  const { tab } = await signedInTab();
+  const other = await openTab();
+  await other.connect();
+  await vi.waitFor(() => expect(other.session().account).toBeDefined());
+
+  await tab.signOut();
+
+  expect(tab.session()).toMatchObject({ ready: true, account: undefined });
+  expect(tab.session().ended).toBeFalsy();
+  await vi.waitFor(() => expect(other.session().account).toBeUndefined());
+  const later = await openTab();
+  await later.connect();
+  await vi.waitFor(() => expect(later.session().ready).toBe(true));
+  expect(later.session().account).toBeUndefined();
+});
+
+test("signing out works without a connection", async () => {
+  const { tab } = await signedInTab();
+  vi.stubGlobal("fetch", async () => {
+    throw new TypeError("Failed to fetch");
+  });
+
+  await tab.signOut();
+
+  expect(tab.session().account).toBeUndefined();
+  expect(localStorage.getItem("accountable-local")).toBeNull();
+});
+
+test("a stored session that can't be renewed any more ends, and says so", async () => {
+  const old = { ...granted(), expires_at: Math.floor(Date.now() / 1000) - 60 };
+  localStorage.setItem("accountable-local", JSON.stringify(old));
+  stubServer({ ...signInRoutes, "POST /auth/v1/token": refused });
+  const tab = await openTab();
+  await tab.connect();
+
+  await vi.waitFor(() => expect(tab.session()).toMatchObject({ ready: true, account: undefined, ended: true }));
+});
+
+test("a request with a token that ran out renews it and goes again, once for several requests", async () => {
+  let token = "token-1";
+  const { tab, calls } = await signedInTab({
+    "GET /deals": (call: { token: string | null }) =>
+      call.token === "token-2" ? { items: [] } : failure(401, { form: "Sign in to continue." }),
+    "POST /auth/v1/token": () => {
+      const answer = granted(token);
+      token = "token-2";
+      return answer;
+    },
+  });
+
+  await expect(Promise.all([tab.api.get("/deals"), tab.api.get("/deals")])).resolves.toEqual([
+    { items: [] },
+    { items: [] },
+  ]);
+
+  expect(tab.session().account?.token).toBe("token-2");
+  // One to sign in and one to renew.
+  expect(calls.filter((call) => call.path === "/auth/v1/token")).toHaveLength(2);
+});
+
+test("a token that is still refused after it was renewed ends the session", async () => {
+  const { tab } = await signedInTab({ "GET /deals": () => failure(401, { form: "Sign in to continue." }) });
+
+  await expect(tab.api.get("/deals")).rejects.toMatchObject({ status: 401 });
+
+  expect(tab.session()).toMatchObject({ account: undefined, ended: true, samples });
+});
+
+test("a token that can't be renewed ends the session", async () => {
+  let first = true;
+  const { tab } = await signedInTab({
+    "GET /deals": () => failure(401, { form: "Sign in to continue." }),
+    "POST /auth/v1/token": () => {
+      if (!first) return refused();
+      first = false;
+      return granted();
+    },
+  });
+
+  await expect(tab.api.get("/deals")).rejects.toMatchObject({ status: 401 });
+
+  expect(tab.session()).toMatchObject({ account: undefined, ended: true });
+});
+
+test("when the token can't be renewed for want of a connection, the person stays signed in", async () => {
+  const { tab } = await signedInTab();
+  vi.stubGlobal("fetch", async (url: string) => {
+    if (url.startsWith("/api")) return failure(401, { form: "Sign in to continue." });
+    throw new TypeError("Failed to fetch");
+  });
+
+  vi.useFakeTimers();
+  const failed = expect(tab.api.get("/deals")).rejects.toMatchObject({ status: 0, message: tab.offline });
+  // The sign-in library tries again for half a minute first.
+  await vi.advanceTimersByTimeAsync(60_000);
+  await failed;
+
+  expect(tab.session().account?.email).toBe(MAYA);
+});

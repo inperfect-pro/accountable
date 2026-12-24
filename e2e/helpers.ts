@@ -20,3 +20,9 @@ export async function save(page: Page) {
   // The panel closes once the change is saved.
   await page.getByRole("dialog").waitFor({ state: "hidden" });
 }
+
+export async function signIn(page: Page, email: string, password = "sample teammate") {
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+}

@@ -1,6 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { failure, page, renderApp, stubServer } from "../../test/app";
+import { revision } from "../../test/records";
 import type { Contact } from "./api";
 import { ContactForm } from "./ContactForm";
 
@@ -10,6 +11,7 @@ const organizations = page([
 ]);
 
 const nora: Contact = {
+  ...revision,
   id: 3,
   name: "Nora Quinn",
   email: "nora@atlas.example",

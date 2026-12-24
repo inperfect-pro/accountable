@@ -21,7 +21,7 @@ type Values = z.infer<typeof schema>;
 type Props = {
   /** What saving throws, if anything. */
   failWith?: unknown;
-  onSaved?: (values: Values) => void;
+  onSaved?: (values: Values) => void | Promise<void>;
   onStatus?: (status: string) => void;
   onCancel?: () => void;
 };
@@ -51,11 +51,7 @@ function Example({ failWith, onSaved = () => {}, onStatus, onCancel = () => {} }
         labels={LABELS}
         onChange={onStatus && ((event) => onStatus(event.target.value))}
       />
-      <FormActions
-        error={form.formState.errors.root?.message}
-        saving={form.formState.isSubmitting}
-        onCancel={onCancel}
-      />
+      <FormActions form={form} onCancel={onCancel} />
     </form>
   );
 }
@@ -144,8 +140,14 @@ test("Cancel says so, and doesn't save", async () => {
   expect(onSaved).not.toHaveBeenCalled();
 });
 
-test("Save can't be pressed again while saving", () => {
-  renderApp(<FormActions saving onCancel={() => {}} />);
+test("Save can't be pressed again while saving", async () => {
+  let finish!: () => void;
+  const { user } = renderApp(<Example onSaved={() => new Promise<void>((resolve) => (finish = resolve))} />);
+  await user.type(screen.getByLabelText("Name"), "Nora");
 
+  await user.click(save());
   expect(save()).toBeDisabled();
+  finish();
+
+  await waitFor(() => expect(save()).toBeEnabled());
 });

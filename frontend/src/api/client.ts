@@ -1,3 +1,5 @@
+import { offline, renew, session, signOut } from "../auth/session";
+
 export type FieldErrors = Record<string, string>;
 
 export type Page<Item> = { items: Item[]; total: number; page: number; page_size: number };
@@ -15,16 +17,34 @@ export class ApiError extends Error {
   }
 }
 
-async function request<Result>(method: string, path: string, body?: unknown): Promise<Result> {
-  let response: Response;
+async function send(method: string, path: string, body: unknown, token: string | undefined): Promise<Response> {
+  const headers: Record<string, string> = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (body !== undefined) headers["Content-Type"] = "application/json";
   try {
-    response = await fetch(`/api${path}`, {
+    return await fetch(`/api${path}`, {
       method,
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      headers,
+      // The token goes to this server only, never on to another address.
+      redirect: "error",
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, { form: "Can't reach the server. Check that the app is running, then try again." });
+  }
+}
+
+async function request<Result>(method: string, path: string, body?: unknown): Promise<Result> {
+  const token = session().account?.token;
+  let response = await send(method, path, body, token);
+  if (response.status === 401 && token) {
+    const renewed = await renew(token).catch(() => {
+      throw new ApiError(0, { form: offline });
+    });
+    if (renewed) {
+      response = await send(method, path, body, renewed);
+      if (response.status === 401) await signOut(true);
+    }
   }
   if (response.status === 204) return undefined as Result;
   const data = await response.json().catch(() => null);
@@ -45,5 +65,14 @@ export const api = {
   get: <Result>(path: string, params?: Params) => request<Result>("GET", path + query(params)),
   post: <Result>(path: string, body: unknown) => request<Result>("POST", path, body),
   patch: <Result>(path: string, body: unknown) => request<Result>("PATCH", path, body),
-  delete: (path: string) => request<void>("DELETE", path),
+  delete: (path: string, version: number) => request<void>("DELETE", path + query({ version })),
 };
+
+export type Revision = { version: number; created_by: string; updated_by: string; created_at: string };
+
+/** What to say when an action outside a form fails: there is no form to load the latest version into. */
+export function actionError(error: Error) {
+  return error instanceof ApiError && error.status === 409
+    ? "This record has changed. Refresh the page and try again."
+    : error.message;
+}

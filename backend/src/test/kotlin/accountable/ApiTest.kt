@@ -1,5 +1,7 @@
 package accountable
 
+import accountable.shared.adapter.inbound.web.sampleToken
+import accountable.shared.application.SampleTeammates
 import accountable.shared.application.Storage
 import org.junit.jupiter.api.BeforeEach
 import org.springframework.beans.factory.annotation.Autowired
@@ -62,7 +64,7 @@ class Reply(
 }
 
 /** Tests through the API, on a database of its own that is empty at the start of every test. */
-@SpringBootTest(properties = ["DATABASE_URL=sqlite://"])
+@SpringBootTest(properties = ["DATABASE_URL=${TEST_URL}api_test", "spring.profiles.active=local"])
 @AutoConfigureMockMvc
 @Import(TestSetup::class)
 abstract class ApiTest {
@@ -76,11 +78,12 @@ abstract class ApiTest {
     protected lateinit var transactions: PlatformTransactionManager
 
     @Autowired
-    private lateinit var mvc: MockMvc
+    protected lateinit var mvc: MockMvc
 
     @Autowired
     private lateinit var mapper: JsonMapper
 
+    protected var person = SampleTeammates.all.first()
     private var made = 0
 
     @BeforeEach
@@ -102,7 +105,8 @@ abstract class ApiTest {
         headers: Map<String, String> = emptyMap(),
         params: Map<String, Any> = emptyMap(),
     ): Reply {
-        val request = request(method, "/api/$path")
+        val request = request(method, if (path.startsWith("/")) path else "/api/$path")
+        if (!path.startsWith("/")) request.header("Authorization", "Bearer ${sampleToken(person)}")
         headers.forEach { (name, value) -> request.header(name, value) }
         params.forEach { (name, value) -> request.param(name, value.toString()) }
         if (body != null) request.contentType(contentType).content(body)
@@ -117,17 +121,22 @@ abstract class ApiTest {
         vararg params: Pair<String, Any>,
     ) = send(HttpMethod.GET, path, params = params.toMap())
 
+    private fun currentVersion(path: String) = get(path).json.path("version").asLong(1)
+
     protected fun post(
         path: String,
         vararg fields: Pair<String, Any?>,
-    ) = send(HttpMethod.POST, path, mapper.writeValueAsString(fields.toMap()))
+    ): Reply {
+        val version = if (path.endsWith("/move")) mapOf("version" to currentVersion(path.removeSuffix("/move"))) else emptyMap()
+        return send(HttpMethod.POST, path, mapper.writeValueAsString(version + fields.toMap()))
+    }
 
     protected fun patch(
         path: String,
         vararg fields: Pair<String, Any?>,
-    ) = send(HttpMethod.PATCH, path, mapper.writeValueAsString(fields.toMap()))
+    ) = send(HttpMethod.PATCH, path, mapper.writeValueAsString(mapOf("version" to currentVersion(path)) + fields.toMap()))
 
-    protected fun delete(path: String) = send(HttpMethod.DELETE, path)
+    protected fun delete(path: String) = send(HttpMethod.DELETE, path, params = mapOf("version" to currentVersion(path)))
 
     /** The names on the first page of a list. */
     protected fun names(

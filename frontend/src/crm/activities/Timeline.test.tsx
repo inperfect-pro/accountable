@@ -4,11 +4,13 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { expect, test, vi } from "vitest";
 import type { Activity } from "./api";
+import { revision } from "../../test/records";
 import { Timeline } from "./Timeline";
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const entry = (id: number, type: "note" | "call", description: string): Activity => ({
+  ...revision,
   id,
   type,
   record: { kind: "contact", id: 7, name: "Nora Quinn", organization_name: null },

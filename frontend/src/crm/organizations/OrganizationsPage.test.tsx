@@ -1,12 +1,14 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { type Call, failure, page, renderApp, stubServer } from "../../test/app";
+import { revision } from "../../test/records";
 import type { Organization } from "./api";
 import { OrganizationsPage } from "./OrganizationsPage";
 
 const stamp = { created_at: "2026-11-02T09:30:00Z", updated_at: "2026-12-01T14:05:00Z" };
 
 const atlas: Organization = {
+  ...revision,
   id: 1,
   name: "Atlas Dental Group",
   website: "atlasdental.com",
@@ -18,6 +20,7 @@ const atlas: Organization = {
   ...stamp,
 };
 const lumen: Organization = {
+  ...revision,
   id: 2,
   name: "Lumen Energy",
   website: null,

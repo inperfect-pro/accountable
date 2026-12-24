@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { failure, page, renderApp, stubServer } from "../../test/app";
+import { revision } from "../../test/records";
 import type { Deal } from "./api";
 import { DealsPage } from "./DealsPage";
 
@@ -9,6 +10,7 @@ afterEach(() => {
 });
 
 const deal = (id: number, name: string, changes: Partial<Deal> = {}): Deal => ({
+  ...revision,
   id,
   name,
   organization_id: 1,

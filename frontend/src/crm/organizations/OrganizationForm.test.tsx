@@ -1,10 +1,12 @@
 import { screen, waitFor } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { failure, renderApp, stubServer } from "../../test/app";
+import { revision } from "../../test/records";
 import type { Organization } from "./api";
 import { OrganizationForm } from "./OrganizationForm";
 
 const atlas: Organization = {
+  ...revision,
   id: 4,
   name: "Atlas Dental Group",
   website: null,

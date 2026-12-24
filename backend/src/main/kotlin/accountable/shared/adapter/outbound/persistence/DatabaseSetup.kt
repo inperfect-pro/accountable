@@ -2,94 +2,77 @@ package accountable.shared.adapter.outbound.persistence
 
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
-import org.springframework.beans.factory.annotation.Value
-import org.springframework.boot.context.properties.source.InvalidConfigurationPropertyValueException
+import org.postgresql.ds.PGSimpleDataSource
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
-import org.sqlite.SQLiteConfig
-import org.sqlite.SQLiteDataSource
-import java.nio.file.Path
-import kotlin.io.path.Path
-import kotlin.io.path.createDirectories
-import kotlin.io.path.exists
+import org.springframework.dao.DataAccessResourceFailureException
+import java.net.URI
+import java.nio.file.Files
+import java.sql.Connection
+import java.sql.SQLException
 
-private const val DEFAULT_URL = "sqlite:///backend/data/accountable.db"
+private const val LOCAL_URL = "postgresql://postgres:local@127.0.0.1:5433/accountable"
 
-/** Only the project's main folder has this file. */
-private const val IN_MAIN_FOLDER = "backend/build.gradle.kts"
-private const val BUSY_TIMEOUT_MS = 5_000
-
-/**
- * An SQLite address: sqlite:/// and then a path, relative to where the app runs or absolute.
- * Without a path, the database is in memory.
- */
-class DatabaseAddress(
-    val url: String,
-) {
-    private val name = url.removePrefix("sqlite://").removePrefix("/").ifEmpty { ":memory:" }
+class DatabaseAddress(url: String, local: Boolean) {
+    private val uri = runCatching { URI(url.ifEmpty { if (local) LOCAL_URL else "" }) }.getOrNull()
+    private val address = requireNotNull(uri?.takeIf(::valid)) { "Check DATABASE_URL." }
 
     init {
-        if (!url.startsWith("sqlite://")) refuse(url, "It must start with sqlite:///.")
-        // SQLite's driver would act on either, and open another file than the one in [file].
-        if ('?' in name) refuse(url, "It can't have options (from the ? on).")
-        if (name.startsWith("file:")) refuse(url, "Give the path without file:.")
+        require(!local || address.host in setOf("localhost", "127.0.0.1")) {
+            "Development and seed require a DATABASE_URL on this computer."
+        }
     }
 
-    val file: Path? = if (name == ":memory:") null else Path(name)
-    val jdbcUrl = "jdbc:sqlite:$name"
+    private fun valid(value: URI) =
+        value.scheme == "postgresql" && value.host != null && value.port in 1..65535 &&
+            value.rawPath.matches(Regex("/[a-zA-Z0-9_]+")) && value.rawUserInfo?.matches(Regex("[^:]+:.+")) == true &&
+            value.query == null && value.fragment == null
 
-    /** Asked before anything connects: connecting creates the file. */
-    val isNew = file != null && !file.exists()
-}
+    val display = "${address.host}:${address.port}${address.path}"
 
-/** The database at [url] or, without one, the default, which is in the project's main folder. */
-fun addressFor(
-    url: String,
-    startedIn: Path,
-): DatabaseAddress {
-    // Anywhere else, the app would make a new database, and the user's records would seem to be gone.
-    if (url.isEmpty() && !startedIn.resolve(IN_MAIN_FOLDER).exists()) {
-        refuse(
-            url,
-            "Without it, the app must start in the project's main folder, but it started in " +
-                "${startedIn.toAbsolutePath()}. Start it there, or set DATABASE_URL to sqlite:///path/to/file.db.",
-        )
+    val source = PGSimpleDataSource().apply {
+        serverNames = arrayOf(address.host)
+        portNumbers = intArrayOf(address.port)
+        databaseName = address.path.drop(1)
+        user = address.userInfo.substringBefore(':')
+        password = address.userInfo.substringAfter(':')
+        setReWriteBatchedInserts(true)
+        setSslMode(if (local) "disable" else "verify-full")
+        connectTimeout = 5
+        if (!local) {
+            val certificate = DatabaseAddress::class.java.getResourceAsStream("/supabase-ca.crt")
+            if (certificate != null) {
+                val path = Files.createTempFile("accountable-ca", ".crt")
+                path.toFile().deleteOnExit()
+                certificate.use { Files.write(path, it.readBytes()) }
+                setSslRootCert(path.toString())
+            } else {
+                setSslfactory("org.postgresql.ssl.DefaultJavaSSLFactory")
+            }
+        }
     }
-    return DatabaseAddress(url.ifEmpty { DEFAULT_URL })
 }
 
-/** Stops the start. Spring shows the reason in place of a stack trace. */
-private fun refuse(
-    url: String,
-    reason: String,
-): Nothing = throw InvalidConfigurationPropertyValueException("DATABASE_URL", url, reason)
+/** Says that the database can't be reached in a way that other layers can handle: they don't know SQL's errors. */
+private class ConnectionPool(config: HikariConfig) : HikariDataSource(config) {
+    override fun getConnection(): Connection =
+        try {
+            super.getConnection()
+        } catch (error: SQLException) {
+            throw DataAccessResourceFailureException("Can't reach the database.", error)
+        }
+}
 
 @Configuration
 class DatabaseSetup {
     @Bean
-    fun databaseAddress(
-        @Value("\${DATABASE_URL:}") url: String,
-    ) = addressFor(url, startedIn = Path(""))
-
-    @Bean
-    fun dataSource(address: DatabaseAddress): HikariDataSource {
-        address.file
-            ?.toAbsolutePath()
-            ?.parent
-            ?.createDirectories()
-        val settings = SQLiteConfig()
-        // SQLite leaves foreign keys off unless each connection asks.
-        settings.enforceForeignKeys(true)
-        settings.busyTimeout = BUSY_TIMEOUT_MS
-        val sqlite = SQLiteDataSource(settings).apply { url = address.jdbcUrl }
-        return HikariDataSource(
+    fun dataSource(address: DatabaseAddress): HikariDataSource =
+        ConnectionPool(
             HikariConfig().apply {
-                dataSource = sqlite
-                // SQLite has one writer at a time, so requests take turns instead of locking each other out.
-                maximumPoolSize = 1
-                // An SQLite connection doesn't go stale, and a database in memory lives as long as its connection.
-                maxLifetime = 0
+                dataSource = address.source
+                maximumPoolSize = 4
+                minimumIdle = 1
+                connectionTimeout = 5_000
             },
         )
-    }
 }

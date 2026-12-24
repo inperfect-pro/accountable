@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { failure, renderApp, stubServer } from "../../test/app";
+import { MAYA, revision, TOM } from "../../test/records";
 import type { Activity } from "./api";
 import { Timeline } from "./Timeline";
 
@@ -12,6 +13,7 @@ const nora = { kind: "contact" as const, id: 7, name: "Nora Quinn", organization
 const renewal = { kind: "deal" as const, id: 3, name: "Renewal", organization_name: "Atlas Dental Group" };
 
 const entry = (id: number, changes: Partial<Activity> = {}): Activity => ({
+  ...revision,
   id,
   type: "note",
   record: nora,
@@ -97,7 +99,30 @@ test("marking a follow-up done saves it and says so", async () => {
   await user.click(screen.getByRole("button", { name: /Mark done/ }));
 
   expect(await screen.findByText("Marked done")).toBeVisible();
-  expect(calls).toMatchObject([{ method: "PATCH", path: "/activities/1", body: { done: true } }]);
+  expect(calls).toMatchObject([{ method: "PATCH", path: "/activities/1", body: { done: true, version: 1 } }]);
+});
+
+test("Mark done can't be clicked again while it is saved", async () => {
+  stubServer({ "PATCH /activities/1": () => new Promise(() => {}) });
+  const { user } = renderApp(<Timeline entries={[entry(1, { type: "call", follow_up_date: "2099-03-02" })]} />);
+
+  await user.click(screen.getByRole("button", { name: /Mark done/ }));
+
+  await waitFor(() => expect(screen.getByRole("button", { name: /Mark done/ })).toBeDisabled());
+});
+
+test("each entry says who added it, also a stage change", () => {
+  renderApp(
+    <Timeline
+      entries={[
+        entry(1, { description: "On Nora" }),
+        entry(2, { type: "stage_change", record: renewal, description: "Moved", created_by: TOM }),
+      ]}
+    />,
+  );
+
+  expect(within(item("On Nora")).getByText(`by ${MAYA}`)).toBeVisible();
+  expect(within(item("Moved")).getByText(`by ${TOM}`)).toBeVisible();
 });
 
 test("a follow-up that couldn't be marked done says why", async () => {
@@ -107,6 +132,23 @@ test("a follow-up that couldn't be marked done says why", async () => {
   await user.click(screen.getByRole("button", { name: /Mark done/ }));
 
   expect(await screen.findByText("It wasn't marked done. This activity no longer exists.")).toBeVisible();
+});
+
+test("a follow-up or an entry that a teammate has changed asks for a refresh", async () => {
+  const changed = () => failure(409, { form: "This record has changed since you opened it. Load the latest version." });
+  stubServer({ "PATCH /activities/1": changed, "DELETE /activities/1": changed });
+  const { user } = renderApp(<Timeline entries={[entry(1, { follow_up_date: "2099-03-02" })]} />);
+
+  await user.click(screen.getByRole("button", { name: /Mark done/ }));
+  expect(
+    await screen.findByText("It wasn't marked done. This record has changed. Refresh the page and try again."),
+  ).toBeVisible();
+
+  await user.click(screen.getByRole("button", { name: "Delete note" }));
+  await user.click(screen.getByRole("button", { name: "Delete" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "This record has changed. Refresh the page and try again.",
+  );
 });
 
 test("deleting an entry asks first, then deletes it and says so", async () => {
@@ -121,6 +163,7 @@ test("deleting an entry asks first, then deletes it and says so", async () => {
   expect(await screen.findByText("Activity deleted")).toBeVisible();
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   expect(calls).toMatchObject([{ method: "DELETE", path: "/activities/2" }]);
+  expect(calls[0].search.get("version")).toBe("1");
 });
 
 test("a delete can be cancelled without asking the server", async () => {

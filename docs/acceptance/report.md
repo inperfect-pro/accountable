@@ -69,6 +69,33 @@ Fixed during the check: the axis labels, the hovered month's line and box, and t
 
 Not checked by eye: the browser's own date picker and dropdown lists when open, which screenshots don't show. The browser is told to draw them dark.
 
-The light screenshots above were re-taken. The dark ones have the same names, in [dark/](dark/): start with the [dashboard](dark/dashboard.png), the [pipeline](dark/pipeline.png) and the [deal form](dark/deal-form.png).
+The dark screenshots have the same names, in [dark/](dark/): start with the [dashboard](dark/dashboard.png), the [pipeline](dark/pipeline.png) and the [deal form](dark/deal-form.png).
 
-Still to do: your own check of the app.
+## Sign-in, search and the user menu
+
+Dec 24, 2026. Chrome at 1440x900 on fresh sample data, in both modes, with a script that worked through the app as two sample teammates, and by looking at its screenshots. The `ui-check` subagent then went through the app on its own, at 1280px wide.
+
+**No failures left.** The only console errors were the ones the spec allows: a refused password, a record changed by someone else, and a deal that doesn't exist. No requests left the computer.
+
+| Check, in both modes | Result |
+|---|---|
+| Signed out, a page shows the sign-in screen, and opens after signing in | Pass |
+| An empty form and a wrong password each say so | Pass |
+| The menu shows the email and the chosen theme; signing out, then in as someone else | Pass |
+| Search by part of a name, in capitals and lower case, with the mouse and the keyboard; nothing found | Pass |
+| Record pages and timelines say who added what | Pass |
+| Two people edit one contact: the second save is refused, keeps what was typed and can load the latest version | Pass |
+| Add an organization and a deal; the delete dialog; drag a card with the mouse and move one with the keyboard; charts; empty states | Pass |
+
+Fixed during the check:
+
+- In a long list of search results, the arrow keys could move to a result that was out of sight.
+- A long email hid the date in "Added by".
+
+The image for Render, run on this computer with a tenth of a processor, 512 MB and an encrypted test database: it starts in 48 seconds, or 68 on a new database, and uses about 200 MB. It answers only at its own address over HTTPS, refuses sample teammates, doesn't run as root, and names each setting that is missing.
+
+On Supabase: `npm start` made the tables and the sample data, and the publishable key alone gets nothing from any table.
+
+New screenshots, with dark ones of the same names in [dark/](dark/): [sign-in](sign-in.png), [refused password](sign-in-refused.png), [menu](menu.png), [search results](search-results.png), [nothing found](search-nothing-found.png), [changed record](changed-record.png). All the others were re-taken, since the top bar is on every screen, except the mockup comparison.
+
+Still to do: your own check of the app with your real account, and the first deploy on Render.

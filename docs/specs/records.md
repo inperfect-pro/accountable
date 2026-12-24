@@ -29,7 +29,7 @@ For Organizations, Contacts and Deals:
 
 - Lists of contacts and deals on a record page show 25 at a time, with page controls when there are more.
 - Every record page has Edit and Delete.
-- The details end with who added the record and when: "Added by jane.smith@acme.com, Dec 20, 2026". Who last changed it is recorded, but not shown. Tables and pipeline cards show neither.
+- The details end with who added the record and when: "Added by jane.smith@acme.com, Dec 20, 2026". A long address is cut, but never the date. Who last changed it is recorded, but not shown. Tables and pipeline cards show neither.
 
 ## API
 

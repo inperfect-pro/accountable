@@ -1,0 +1,14 @@
+# Only what the build needs, so that settings and secrets can't end up in the image.
+*
+!package.json
+!package-lock.json
+!frontend
+!backend/build.gradle.kts
+!backend/settings.gradle.kts
+!backend/gradle.properties
+!backend/gradle
+!backend/src/main
+
+frontend/node_modules
+frontend/dist
+frontend/coverage

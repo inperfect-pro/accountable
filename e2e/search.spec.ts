@@ -44,6 +44,21 @@ test("the keyboard chooses a result, and Escape closes the list", async ({ page 
   await expect(page.getByRole("heading", { level: 1, name: "Priya Raman" })).toBeVisible();
 });
 
+test("the arrows keep the chosen result in sight in a long list", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/");
+  await box(page).fill("a");
+  const options = list(page).getByRole("option");
+  await expect(options.nth(14)).toBeAttached();
+
+  await page.keyboard.press("ArrowUp");
+  await expect(options.last()).toHaveAttribute("aria-selected", "true");
+  await expect(options.last()).toBeInViewport({ ratio: 1 });
+
+  await page.keyboard.press("ArrowDown");
+  await expect(options.first()).toBeInViewport({ ratio: 1 });
+});
+
 test("the box is on every page, and says when nothing is found", async ({ page }) => {
   for (const path of ["/", "/pipeline", "/deals", "/deals/1", "/contacts", "/organizations", "/nowhere"]) {
     await page.goto(path);

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { failure, stubServer } from "../test/app";
-import { MAYA } from "../test/records";
+import { MAYA, TOM } from "../test/records";
 import { granted, openTab, refused, samples, signedInTab, signInRoutes } from "../test/signIn";
 
 beforeEach(() => localStorage.clear());
@@ -37,7 +37,7 @@ test("signing in tells the listeners who it is, and a refresh keeps them signed 
   await vi.waitFor(() => expect(refreshed.session().account?.email).toBe(MAYA));
 });
 
-test("a wrong password and an unreachable service each say so", async () => {
+test("a wrong password, too many tries and an unreachable service each say so", async () => {
   const answers = { token: refused() };
   stubServer({ ...signInRoutes, "POST /auth/v1/token": () => answers.token });
   const tab = await openTab();
@@ -45,6 +45,8 @@ test("a wrong password and an unreachable service each say so", async () => {
   await tab.connect();
 
   expect(await tab.signIn(MAYA, "wrong")).toBe("That email and password don't match. Try again.");
+  answers.token = new Response(JSON.stringify({ code: "over_request_rate_limit" }), { status: 429 });
+  expect(await tab.signIn(MAYA, "wrong")).toBe("Too many tries. Wait a few minutes, then try again.");
   answers.token = new Response("", { status: 503 });
   expect(await tab.signIn(MAYA, samples.password)).toBe(tab.offline);
   expect(tab.session().account).toBeUndefined();
@@ -136,6 +138,24 @@ test("a request with a token that ran out renews it and goes again, once for sev
   expect(tab.session().account?.token).toBe("token-2");
   // One to sign in and one to renew.
   expect(calls.filter((call) => call.path === "/auth/v1/token")).toHaveLength(2);
+});
+
+test("a request that was sent as one person is never sent again as the next", async () => {
+  const { tab, calls } = await signedInTab({
+    "POST /auth/v1/token": ({ body }: { body: unknown }) =>
+      (body as { email: string }).email === TOM ? granted("token-tom", TOM, "tom") : granted(),
+    "POST /deals": async () => {
+      // Meanwhile Maya signs out and Tom signs in.
+      await tab.signOut();
+      await tab.signIn(TOM, samples.password);
+      return failure(401, { form: "Sign in to continue." });
+    },
+  });
+
+  await expect(tab.api.post("/deals", { name: "Maya's" })).rejects.toMatchObject({ status: 401 });
+
+  expect(calls.filter((call) => call.path === "/deals").map((call) => call.token)).toEqual(["token-1"]);
+  expect(tab.session().account?.email).toBe(TOM);
 });
 
 test("a token that is still refused after it was renewed ends the session", async () => {

@@ -13,7 +13,7 @@ Logging an activity is in `docs/specs/activities.md`.
 - **Bar chart:** deals won and lost by month over the last 12 months, side by side on one axis, with a legend.
 - **Funnel:** for deals created in the last 12 months, the value that reached each stage from New to Won (decision 4). A tapered funnel, one band per stage, each labelled with its stage, value and its share of the previous stage.
 - **Pipeline by stage:** one horizontal bar of the open stages, each segment sized by value and labelled. Clicking it opens the Pipeline.
-- **Follow-ups:** overdue first, then due today and in the next 7 days. Each one shows its contact or deal with a link, and a checkbox marks it done. A follow-up stays until it is marked done. The list holds the whole team's follow-ups, and each one shows who added it.
+- **Follow-ups:** overdue first, then due today and in the next 7 days. Each one shows its contact or deal with a link, and a checkbox marks it done. A follow-up stays until it is marked done. Once ticked, it can't be ticked again while that is saved. The list holds the whole team's follow-ups, and each one shows who added it.
 - **Recent activity:** the latest 20 entries of any type, stage changes included, each linking to its contact or deal and showing who added it.
 - Every chart has a hover tooltip with exact figures and a "Table" toggle that shows its numbers.
 - Follow-ups and recent activity show 8 entries, then "Show more".

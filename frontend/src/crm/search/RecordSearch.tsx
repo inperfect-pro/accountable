@@ -70,7 +70,7 @@ export function RecordSearch() {
         />
       </div>
       <div className={open ? styles.panel : styles.closed}>
-        <div {...combobox.getMenuProps({ "aria-label": "Search results" })}>
+        <div {...combobox.getMenuProps({ "aria-label": "Search results" })} className={styles.results}>
           {open &&
             groups.map((group) => (
               <Group key={group.label} label={group.label} total={group.total} shown={group.results.length}>

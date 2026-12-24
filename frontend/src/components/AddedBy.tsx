@@ -9,10 +9,16 @@ type Props = {
 };
 
 export function AddedBy({ email, date }: Props) {
-  return (
-    <span className={date ? styles.record : styles.entry} title={email}>
+  const who = (
+    <span className={styles.who} title={email}>
       {date ? "Added by" : "by"} {email}
-      {date && `, ${formatDate(toISODate(new Date(date)))}`}
+    </span>
+  );
+  if (!date) return who;
+  return (
+    <span className={styles.record}>
+      {who}
+      <span className={styles.date}>, {formatDate(toISODate(new Date(date)))}</span>
     </span>
   );
 }

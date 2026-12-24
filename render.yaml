@@ -1,0 +1,22 @@
+# The shared app on Render's free plan. See Hosting in docs/specs/platform.md.
+services:
+  - type: web
+    name: accountable
+    runtime: docker
+    plan: free
+    region: frankfurt # the nearest to the Supabase project, which is in Ireland
+    branch: main
+    autoDeployTrigger: checksPass
+    healthCheckPath: /health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: TZ
+        value: Europe/Warsaw
+      # Entered in Render, never here.
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

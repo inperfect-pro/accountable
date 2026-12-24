@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { toast } from "sonner";
 import { AddedBy } from "../../components/AddedBy";
 import { EmptyState } from "../../components/EmptyState";
 import { today } from "../../lib/dates";
@@ -13,7 +12,7 @@ const SHOWN = 8;
 
 export function FollowUps({ groups }: { groups: Dashboard["follow_ups"] }) {
   const [all, setAll] = useState(false);
-  const markDone = useMarkDone();
+  const { markDone, isMarked } = useMarkDone();
   const items = [...groups.overdue, ...groups.today, ...groups.next_7_days];
   const now = today();
 
@@ -29,7 +28,7 @@ export function FollowUps({ groups }: { groups: Dashboard["follow_ups"] }) {
       <ul>
         {items.slice(0, all ? undefined : SHOWN).map((item) => {
           const date = item.follow_up_date!;
-          const saving = markDone.isPending && markDone.variables.id === item.id;
+          const saving = isMarked(item);
           const tone = date < now ? styles.overdue : date === now ? styles.today : "";
           return (
             <li key={item.id} className={`${styles.row} ${styles.followUp}`}>
@@ -39,7 +38,7 @@ export function FollowUps({ groups }: { groups: Dashboard["follow_ups"] }) {
                 aria-label={`Mark done: ${item.description}`}
                 checked={saving}
                 disabled={saving}
-                onChange={() => markDone.mutate(item, { onSuccess: () => toast.success("Marked done") })}
+                onChange={() => markDone(item)}
               />
               <div className={styles.main}>
                 <p className={styles.what}>{item.description}</p>

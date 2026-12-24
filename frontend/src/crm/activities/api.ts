@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useMutationState, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { actionError, type Revision, api } from "../../api/client";
 import type { ActivityData, ACTIVITY_TYPES } from "./schema";
@@ -42,12 +42,22 @@ export const useSaveActivity = (id?: number, version?: number) =>
     },
   });
 
-/** Marks a follow-up done. A failure says so, wherever the checkbox or button is. */
-export const useMarkDone = () =>
-  useMutation({
+/** Marks a follow-up done and says how it went, wherever the checkbox or button is. */
+export function useMarkDone() {
+  const { mutate } = useMutation({
+    mutationKey: ["mark-done"],
     mutationFn: ({ id, version }: Activity) => api.patch<Activity>(`/activities/${id}`, { done: true, version }),
+    onSuccess: () => toast.success("Marked done"),
     onError: (error) => toast.error(`It wasn't marked done. ${actionError(error)}`),
   });
+  const sent = useMutationState({
+    filters: { mutationKey: ["mark-done"], predicate: ({ state }) => state.status !== "error" },
+    select: ({ state }) => state.variables as Activity,
+  });
+  /** Until the page shows its next version, a follow-up that was sent can't be sent again. */
+  const isMarked = ({ id, version }: Activity) => sent.some((one) => one.id === id && one.version === version);
+  return { markDone: (activity: Activity) => mutate(activity), isMarked };
+}
 
 export const useDeleteActivity = () =>
   useMutation({ mutationFn: ({ id, version }: Activity) => api.delete(`/activities/${id}`, version) });

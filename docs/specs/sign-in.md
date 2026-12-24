@@ -17,9 +17,9 @@ Who can use Accountable, how they sign in and out, and how they are shown. The m
 
 - Signed out, every page address shows the sign-in screen, including a record's page and an address that matches no page. After signing in, the page that was asked for opens.
 - The screen asks for an email and a password. Under the form it says "No account, or forgot your password? Ask the person who runs your Accountable."
-- An empty field is pointed out next to it. A wrong email or password says "That email and password don't match. Try again." without saying which one is wrong. If the sign-in service can't be reached, it says "Can't reach the sign-in service. Check your connection and try again."
+- An empty field is pointed out next to it. A wrong email or password says "That email and password don't match. Try again." without saying which one is wrong. After too many tries in a short time, Supabase refuses more, and it says "Too many tries. Wait a few minutes, then try again." If the sign-in service can't be reached, it says "Can't reach the sign-in service. Check your connection and try again."
 - People stay signed in on that browser, after a refresh and after closing it, until they sign out.
-- A token that has run out, such as after the computer slept, is renewed and the request sent again, without the person noticing.
+- A token that has run out, such as after the computer slept, is renewed and the request sent again, without the person noticing. It is never sent again if someone else has signed in meanwhile.
 - If a session ends some other way, the sign-in screen says "You've been signed out. Sign in again." Signing in goes back to the same page.
 - If the app can't be reached when a page opens, the page says "Can't reach the sign-in service. Check your connection and try again." with a "Try again" button.
 

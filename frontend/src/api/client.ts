@@ -35,13 +35,14 @@ async function send(method: string, path: string, body: unknown, token: string |
 }
 
 async function request<Result>(method: string, path: string, body?: unknown): Promise<Result> {
-  const token = session().account?.token;
-  let response = await send(method, path, body, token);
-  if (response.status === 401 && token) {
-    const renewed = await renew(token).catch(() => {
+  const { account } = session();
+  let response = await send(method, path, body, account?.token);
+  if (response.status === 401 && account) {
+    const renewed = await renew(account.token).catch(() => {
       throw new ApiError(0, { form: offline });
     });
-    if (renewed) {
+    // Someone else may have signed in meanwhile: this request isn't theirs.
+    if (renewed && session().account?.id === account.id) {
       response = await send(method, path, body, renewed);
       if (response.status === 401) await signOut(true);
     }

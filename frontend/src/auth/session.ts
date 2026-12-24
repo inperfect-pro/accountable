@@ -6,6 +6,7 @@ type Account = { id: string; email: string; token: string };
 type State = { account?: Account; samples?: Samples; ended?: boolean; ready?: boolean; offline?: boolean };
 export const offline = "Can't reach the sign-in service. Check your connection and try again.";
 const wrong = "That email and password don't match. Try again.";
+const tooMany = "Too many tries. Wait a few minutes, then try again.";
 
 let state: State = {};
 let client: GoTrueClient | undefined;
@@ -64,6 +65,7 @@ export async function signIn(email: string, password: string): Promise<string | 
   if (!client) return offline;
   try {
     const { error } = await client.signInWithPassword({ email: email.trim(), password });
+    if (error?.status === 429) return tooMany;
     if (error) return error.status === 400 || error.status === 401 ? wrong : offline;
   } catch {
     return offline;

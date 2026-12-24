@@ -29,15 +29,16 @@ How Accountable runs and is built: commands, settings, data, security, hosting, 
 - **Settings in Supabase,** made by hand once: the Data API is off, sign-ups and anonymous sign-ins are off, passwords need at least 12 characters, and the database refuses connections that aren't encrypted. Supabase checks new passwords against known leaks only on its paid plans, so that stays off.
 - **In the browser:** the app's pages may load scripts, styles and fonts only from the app itself, as files of their own, may contact only the app and the Supabase project, and can't be shown inside another site. On Render, browsers are told to always use HTTPS. The backend refuses requests from other sites' pages.
 - **Secrets:** the database address is the only one. It is in `.env` or in Render's settings, never in git, a message, a log or the browser. The password of the local Postgres is not a secret, since it answers only on this computer.
-- **The container** on Render doesn't run as the root user.
+- **The container** on Render doesn't run as the root user, and the app can't change its own files.
 
 ## Hosting
 
 - The app runs on Render's free plan as one web service. Spring Boot serves the built frontend and the API from one address. An address that belongs to a page gets the app, so that refresh and links work.
-- `render.yaml` describes the service, including its region (the one nearest the Supabase project) and the team's time zone (`TZ`, set to Europe/Warsaw). The three settings are entered in Render, and the file only names them.
-- Render has no Java runtime of its own, so it builds and runs the app from a `Dockerfile`. `npm start` makes the same build on this computer without Docker.
+- `render.yaml` describes the service, including its region (Frankfurt, the one nearest the Supabase project, which is in Ireland) and the team's time zone (`TZ`, set to Europe/Warsaw). The three settings are entered in Render, and the file only names them.
+- Render has no Java runtime of its own, so it builds and runs the app from a `Dockerfile`. `npm start` makes the same build on this computer without Docker. `.dockerignore` lets only the files the build needs into it, so no settings or secrets end up in the image.
+- The free plan gives the app a tenth of a processor and 512 MB. To start quickly there, the image holds a start-up cache: while it is built, the app runs once on a Postgres that is thrown away, and Java saves what it loaded. Java also uses only its quick compiler and at most 256 MB for the app's objects. The build fails if the cache can't be used.
 - A push to `main` is deployed once its checks on GitHub pass. Visitors move to the new version when its `/health` answers.
-- On the free plan, the app sleeps after 15 minutes without a visit. The next visit wakes it, which takes a minute or more, and Render shows its own waiting page until then. Nothing is lost, since nothing is kept on Render.
+- On the free plan, the app sleeps after 15 minutes without a visit. The next visit wakes it, which takes about a minute or more (the app's own start took 48 seconds under the same limits on this computer, and 68 on a new database), and Render shows its own waiting page until then. Nothing is lost, since nothing is kept on Render.
 
 ## Architecture
 

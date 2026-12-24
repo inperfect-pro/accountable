@@ -76,7 +76,7 @@ test("shows the contact's details, deals and activity", async () => {
   expect(within(details).getByText("Qualified")).toBeVisible();
   expect(within(details).getByText("555-0142")).toBeVisible();
   expect(within(details).getByText("nora@atlasdental.com")).toBeVisible();
-  expect(within(details).getByText(/^Added by maya\.collins@accountable\.example, /)).toBeVisible();
+  expect(details).toHaveTextContent(/Added by maya\.collins@accountable\.example, \w+ \d+, \d{4}/);
   expect(await within(panel("Deals")).findByRole("link", { name: "Atlas renewal" })).toHaveAttribute(
     "href",
     "/deals/3",

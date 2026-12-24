@@ -179,6 +179,14 @@ class StartAndSeedTest {
     }
 
     @Test
+    fun `the log of a start never shows the database's address`(output: CapturedOutput) {
+        app { _, _, _, _ -> }
+
+        assertContains(output.all, "HikariPool")
+        assertFalse("jdbc:postgresql" in output.all)
+    }
+
+    @Test
     fun `the seed command prints the counts and the database`(output: CapturedOutput) {
         app("seed") { counts, _, _, _ -> assertEquals(45, counts()["contacts"]) }
 

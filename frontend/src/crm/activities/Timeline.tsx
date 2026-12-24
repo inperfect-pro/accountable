@@ -24,7 +24,7 @@ type Props = {
 export function Timeline({ entries, own }: Props) {
   const [editing, setEditing] = useState<Activity>();
   const [deleting, setDeleting] = useState<Activity>();
-  const markDone = useMarkDone();
+  const { markDone, isMarked } = useMarkDone();
   const remove = useDeleteActivity();
 
   if (entries.length === 0) return <EmptyState message="Nothing logged yet." />;
@@ -63,8 +63,8 @@ export function Timeline({ entries, own }: Props) {
                     <button
                       type="button"
                       className={styles.markDone}
-                      disabled={markDone.isPending && markDone.variables.id === entry.id}
-                      onClick={() => markDone.mutate(entry, { onSuccess: () => toast.success("Marked done") })}
+                      disabled={isMarked(entry)}
+                      onClick={() => markDone(entry)}
                     >
                       <Check size={14} aria-hidden /> Mark done
                     </button>

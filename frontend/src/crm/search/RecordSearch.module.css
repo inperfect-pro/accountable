@@ -13,12 +13,16 @@
   right: 0;
   left: 0;
   z-index: 3;
-  max-height: 70vh;
-  overflow-y: auto;
   padding: var(--space-2);
   border-radius: var(--radius-panel);
   background: var(--floating);
   box-shadow: var(--shadow-lifted);
+}
+
+/* The list scrolls, and not the panel: Downshift keeps the chosen result in sight inside the list. */
+.results {
+  max-height: 70vh;
+  overflow-y: auto;
 }
 
 .closed {

@@ -12,7 +12,7 @@ What's done, in short. The details are in `docs/spec.md` and `docs/specs/`, each
 - **Fixed after that run:** pipeline cards no longer show through an open panel, the activity form's When field shows its whole time, and the two Stop hooks no longer miss new files, committed work or edits made after a reminder.
 - **Kotlin backend** (`docs/changes/kotlin-build/`): Kotlin and Spring Boot replace Python, with a clean architecture that ArchUnit enforces. It answered the same as the old backend in a side-by-side comparison, and now lists every problem with a request at once. The four findings of its full code review are fixed.
 - **Spec split by area:** `docs/spec.md` is now a summary with an index, and the detail is in `docs/specs/`, with the wording unchanged.
-- **Multi-user, in progress** (`docs/changes/multi-user/`): local development and tests use PostgreSQL 17 in Docker with Flyway migrations. The old SQLite file stays untouched. Phase 1 is done: sign-in, sample teammates, who added each record, and refused edits to a changed record. `npm start` has made the tables and the sample data on Supabase, so V1 and V2 are final. Phase 2 is done: the search box in the top bar. Phase 3 is done: the user menu with the email, the theme (light, dark or system) and "Sign out", in place of the dark mode button. Render and the final acceptance come next.
+- **Multi-user, in progress** (`docs/changes/multi-user/`): local development and tests use PostgreSQL 17 in Docker with Flyway migrations. The old SQLite file stays untouched. Phase 1 is done: sign-in, sample teammates, who added each record, and refused edits to a changed record. `npm start` has made the tables and the sample data on Supabase, so V1 and V2 are final. Phase 2 is done: the search box in the top bar. Phase 3 is done: the user menu with the email, the theme (light, dark or system) and "Sign out", in place of the dark mode button. Phase 4 is built: `Dockerfile` and `render.yaml`, tried on this computer under Render's limits, with the walk-through in `docs/acceptance/report.md`. The findings of `ui-check` and `reviewer` are fixed, except one rare case: saving a record at the moment a teammate deletes the one it links to gives a general error the first time. Still to do: the merge, then the first deploy (below).
 
 ## Run it
 
@@ -26,3 +26,15 @@ npm run seed       # reset to the sample data (add -- --large for the large set)
 npm run check      # every check; check:quick skips end to end
 npm run format     # fix the formatting
 ```
+
+`npm start` needs `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in `.env`. The settings to make in Supabase are under Security in `docs/specs/platform.md`.
+
+## Put it on Render
+
+Once, after `render.yaml` is on `main`:
+
+1. In Render, choose New, then Blueprint, and pick this repository.
+2. Enter the same three settings as in `.env`.
+3. Wait for the first deploy, then open the onrender.com address and sign in.
+
+After that, every push to `main` whose GitHub checks pass is deployed by itself.
